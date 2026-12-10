@@ -16,6 +16,10 @@ export type Theme = {
   rise: number;
   /** what appears as you progress */
   props: 'trees' | 'island' | 'lanterns' | 'stars' | 'summit';
+  /** rock spires lining the path */
+  walls: string;
+  /** ambient particles */
+  particles: 'embers' | 'fireflies' | 'none';
 };
 
 export type WaqtGame = {
@@ -34,7 +38,7 @@ export const WAQT_GAMES: Record<WaqtId, WaqtGame> = {
     segments: [{ dua: 'astaghfirullah', count: 100 }],
     theme: {
       surface: 'lava', skyFrom: '#120806', skyTo: '#f6c99b', fogFrom: '#2a0d06', fogTo: '#cfe8d0',
-      hazardA: '#1a0a05', hazardB: '#ff5a12', peace: '#5f9b4a', stone: '#9a928a', rise: 0, props: 'trees',
+      hazardA: '#1a0a05', hazardB: '#ff5a12', peace: '#5f9b4a', stone: '#9a928a', rise: 0, props: 'trees', walls: '#6a5a52', particles: 'embers',
     },
   },
   dhuhr: {
@@ -48,7 +52,7 @@ export const WAQT_GAMES: Record<WaqtId, WaqtGame> = {
     ],
     theme: {
       surface: 'abyss', skyFrom: '#3a3f4a', skyTo: '#8fd0ff', fogFrom: '#5b606b', fogTo: '#d8f0ff',
-      hazardA: '#2b2f38', hazardB: '#7b8090', peace: '#e9f4ff', stone: '#8a8172', rise: 0.35, props: 'summit',
+      hazardA: '#2b2f38', hazardB: '#7b8090', peace: '#e9f4ff', stone: '#8a8172', rise: 0.35, props: 'summit', walls: '#4a4f5a', particles: 'none',
     },
   },
   asr: {
@@ -58,7 +62,7 @@ export const WAQT_GAMES: Record<WaqtId, WaqtGame> = {
     segments: [{ dua: 'tahlil', count: 100 }],
     theme: {
       surface: 'sea', skyFrom: '#1d2630', skyTo: '#ffd9a0', fogFrom: '#26313d', fogTo: '#ffe6c2',
-      hazardA: '#0d1820', hazardB: '#3e6478', peace: '#2fb3b0', stone: '#7a5a3a', rise: 0, props: 'island',
+      hazardA: '#0d1820', hazardB: '#3e6478', peace: '#2fb3b0', stone: '#7a5a3a', rise: 0, props: 'island', walls: '#2c3238', particles: 'none',
     },
   },
   maghrib: {
@@ -68,7 +72,7 @@ export const WAQT_GAMES: Record<WaqtId, WaqtGame> = {
     segments: [{ dua: 'subhanallahi_wabihamdihi', count: 100 }],
     theme: {
       surface: 'dusk', skyFrom: '#2a1630', skyTo: '#f08a4b', fogFrom: '#2a1630', fogTo: '#f3b27a',
-      hazardA: '#140c18', hazardB: '#3a2140', peace: '#c98b4e', stone: '#a08a6e', rise: 0, props: 'lanterns',
+      hazardA: '#140c18', hazardB: '#3a2140', peace: '#c98b4e', stone: '#a08a6e', rise: 0, props: 'lanterns', walls: '#2a1c2a', particles: 'fireflies',
     },
   },
   isha: {
@@ -78,7 +82,7 @@ export const WAQT_GAMES: Record<WaqtId, WaqtGame> = {
     segments: [{ dua: 'salawat_short', count: 100 }],
     theme: {
       surface: 'night', skyFrom: '#02030a', skyTo: '#14214a', fogFrom: '#02030a', fogTo: '#1b2a55',
-      hazardA: '#020308', hazardB: '#0b1230', peace: '#1f3b3a', stone: '#6a7080', rise: 0, props: 'stars',
+      hazardA: '#020308', hazardB: '#0b1230', peace: '#1f3b3a', stone: '#6a7080', rise: 0, props: 'stars', walls: '#141a2c', particles: 'none',
     },
   },
 };

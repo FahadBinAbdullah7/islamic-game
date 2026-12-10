@@ -43,7 +43,7 @@ export default function WaqtGameScreen() {
       const c = st === 'open' ? 'on_time' : 'late';
       completeWaqt(day, id, c);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      setTimeout(() => setResult(c), 1400);
+      setTimeout(() => setResult(c), 3600);
     }
   };
 
