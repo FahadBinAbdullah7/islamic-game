@@ -1,0 +1,245 @@
+import type { L10n } from '@/lib/i18n';
+
+export type ArtKind =
+  | 'bed' | 'door' | 'water' | 'clothes' | 'mirror' | 'street' | 'bus' | 'market'
+  | 'meal' | 'home' | 'moon' | 'mosque' | 'lantern' | 'dates' | 'stars' | 'mountain'
+  | 'crescent' | 'gift' | 'sea';
+
+export type TimeOfDay = 'dawn' | 'morning' | 'day' | 'sunset' | 'night';
+
+export type Scene = {
+  id: string;
+  art: ArtKind;
+  time: TimeOfDay;
+  title: L10n;
+  text: L10n;
+  duas: string[];
+  /** set for scenes that only appear on an occasion */
+  occasion?: string;
+};
+
+const s = (x: Scene) => x;
+
+export const SCENES: Record<string, Scene> = {
+  // ───────── Base day ─────────
+  wake: s({
+    id: 'wake', art: 'bed', time: 'dawn', duas: ['wake_up'],
+    title: { en: 'Waking up', bn: 'ঘুম থেকে জাগা', ar: 'الاستيقاظ' },
+    text: {
+      en: 'The sky is still blue-grey. You open your eyes — another day, a gift you did not earn. Before anything else, thank the One who returned your soul.',
+      bn: 'আকাশ এখনো নীলচে-ধূসর। চোখ খুললেন — আরেকটি দিন, এক অযাচিত উপহার। সবকিছুর আগে, যিনি আপনার প্রাণ ফিরিয়ে দিলেন তাঁর শুকরিয়া আদায় করুন।',
+      ar: 'السماء ما زالت رمادية زرقاء. تفتح عينيك — يوم جديد، هدية لم تكسبها. قبل كل شيء، احمد الذي ردّ عليك روحك.',
+    },
+  }),
+  toilet: s({
+    id: 'toilet', art: 'door', time: 'dawn', duas: ['enter_toilet', 'leave_toilet'],
+    title: { en: 'The washroom', bn: 'শৌচাগার', ar: 'الخلاء' },
+    text: {
+      en: 'Even the smallest moments have a Sunnah. Step in with your left foot and seek refuge; step out with your right and seek forgiveness.',
+      bn: 'ছোট ছোট মুহূর্তেরও সুন্নাহ আছে। বাম পা দিয়ে প্রবেশ করে আশ্রয় চান; ডান পা দিয়ে বের হয়ে ক্ষমা চান।',
+      ar: 'حتى أصغر اللحظات لها سنّة. ادخل برجلك اليسرى مستعيذًا، واخرج باليمنى مستغفرًا.',
+    },
+  }),
+  wudu: s({
+    id: 'wudu', art: 'water', time: 'dawn', duas: ['after_wudu'],
+    title: { en: 'Wudu', bn: 'অযু', ar: 'الوضوء' },
+    text: {
+      en: 'Cool water on your hands, face and feet. With every drop, small sins fall away. Finish with the testimony — the gates of Jannah open for it.',
+      bn: 'হাত, মুখ ও পায়ে শীতল পানি। প্রতিটি ফোঁটার সাথে ছোট গুনাহগুলো ঝরে যায়। শেষে সাক্ষ্য দিন — এর জন্য জান্নাতের দরজাগুলো খুলে যায়।',
+      ar: 'ماء بارد على يديك ووجهك وقدميك. مع كل قطرة تتساقط الخطايا. اختم بالشهادة — تُفتح لها أبواب الجنة.',
+    },
+  }),
+  dress: s({
+    id: 'dress', art: 'clothes', time: 'morning', duas: ['wear_clothes'],
+    title: { en: 'Getting dressed', bn: 'পোশাক পরা', ar: 'لبس الثياب' },
+    text: {
+      en: 'Clean clothes, ready for the day. You did not weave the cloth or grow the cotton — it was provided. Say so.',
+      bn: 'পরিষ্কার পোশাক, দিনের জন্য প্রস্তুত। কাপড় আপনি বোনেননি, তুলাও ফলাননি — এটি দান করা হয়েছে। সেটাই স্বীকার করুন।',
+      ar: 'ثياب نظيفة، مستعدًا ليومك. لم تنسج القماش ولم تزرع القطن — بل رُزقته. فاحمد الله.',
+    },
+  }),
+  mirror: s({
+    id: 'mirror', art: 'mirror', time: 'morning', duas: ['mirror'],
+    title: { en: 'At the mirror', bn: 'আয়নার সামনে', ar: 'أمام المرآة' },
+    text: {
+      en: 'A quick look before you go. Ask for more than a good appearance — ask for good character, the heaviest thing on the Scale.',
+      bn: 'বের হওয়ার আগে এক নজর। শুধু সুন্দর চেহারা নয় — সুন্দর চরিত্র চান, যা মীযানে সবচেয়ে ভারী।',
+      ar: 'نظرة سريعة قبل الخروج. اسأل أكثر من حسن المظهر — اسأل حسن الخلق، أثقل ما في الميزان.',
+    },
+  }),
+  leave: s({
+    id: 'leave', art: 'street', time: 'morning', duas: ['leave_home'],
+    title: { en: 'Leaving home', bn: 'ঘর থেকে বের হওয়া', ar: 'الخروج من المنزل' },
+    text: {
+      en: 'The street is waking up too. Whoever says this dua is told: you are guided, sufficed and protected — and the devil turns away.',
+      bn: 'রাস্তাও জেগে উঠছে। যে এই দোয়া পড়ে, তাকে বলা হয়: তুমি হিদায়াতপ্রাপ্ত, তোমার জন্য যথেষ্ট এবং তুমি সুরক্ষিত — আর শয়তান সরে যায়।',
+      ar: 'الشارع يستيقظ أيضًا. من قال هذا الدعاء قيل له: هُديت وكُفيت ووُقيت، وتنحّى عنه الشيطان.',
+    },
+  }),
+  ride: s({
+    id: 'ride', art: 'bus', time: 'morning', duas: ['ride_vehicle'],
+    title: { en: 'On the way', bn: 'পথে', ar: 'في الطريق' },
+    text: {
+      en: 'A bus, a rickshaw, a car — machines far stronger than you, made to carry you. Remember who made them subservient.',
+      bn: 'বাস, রিকশা, গাড়ি — আপনার চেয়ে বহু শক্তিশালী যন্ত্র, আপনাকে বহন করার জন্য তৈরি। স্মরণ করুন কে এদের বশীভূত করেছেন।',
+      ar: 'حافلة أو سيارة — آلات أقوى منك بكثير، سُخّرت لتحملك. تذكّر من سخّرها.',
+    },
+  }),
+  market: s({
+    id: 'market', art: 'market', time: 'day', duas: ['enter_market'],
+    title: { en: 'Through the market', bn: 'বাজারের ভেতর দিয়ে', ar: 'في السوق' },
+    text: {
+      en: 'Noise, bargaining, distraction — the market is where hearts forget. Remember Allah here, and a great reward is written for you.',
+      bn: 'কোলাহল, দরদাম, অমনোযোগ — বাজারে অন্তর ভুলে যায়। এখানে আল্লাহকে স্মরণ করুন, আপনার জন্য বিশাল সওয়াব লেখা হবে।',
+      ar: 'ضجيج ومساومة وغفلة — السوق موضع نسيان القلوب. اذكر الله هنا يُكتب لك أجر عظيم.',
+    },
+  }),
+  eat: s({
+    id: 'eat', art: 'meal', time: 'day', duas: ['before_eating'],
+    title: { en: 'Lunch', bn: 'দুপুরের খাবার', ar: 'الغداء' },
+    text: {
+      en: 'A plate in front of you. Say Bismillah, eat with your right hand, and from what is nearest to you.',
+      bn: 'সামনে খাবারের প্লেট। বিসমিল্লাহ বলুন, ডান হাতে খান, এবং নিজের সামনে থেকে খান।',
+      ar: 'طبق أمامك. سمِّ الله، وكل بيمينك، وكل مما يليك.',
+    },
+  }),
+  ate: s({
+    id: 'ate', art: 'meal', time: 'day', duas: ['after_eating'],
+    title: { en: 'After the meal', bn: 'খাওয়ার পরে', ar: 'بعد الطعام' },
+    text: {
+      en: 'Full and grateful. This short praise after eating is a reason for past sins to be forgiven.',
+      bn: 'তৃপ্ত ও কৃতজ্ঞ। খাওয়ার পর এই ছোট প্রশংসা অতীতের গুনাহ মাফের কারণ।',
+      ar: 'شبعان شاكر. هذا الحمد القصير بعد الطعام سبب لمغفرة ما تقدّم من الذنوب.',
+    },
+  }),
+  home: s({
+    id: 'home', art: 'home', time: 'sunset', duas: ['enter_home'],
+    title: { en: 'Coming home', bn: 'ঘরে ফেরা', ar: 'العودة إلى البيت' },
+    text: {
+      en: 'The door, the familiar smell of home. Mention Allah as you enter and the devil finds no place to stay. Greet your family with salam.',
+      bn: 'দরজা, ঘরের চেনা গন্ধ। প্রবেশের সময় আল্লাহর নাম নিন, শয়তান থাকার জায়গা পাবে না। পরিবারকে সালাম দিন।',
+      ar: 'الباب ورائحة البيت المألوفة. اذكر الله عند الدخول فلا يجد الشيطان مبيتًا. وسلّم على أهلك.',
+    },
+  }),
+  sleep: s({
+    id: 'sleep', art: 'moon', time: 'night', duas: ['before_sleep'],
+    title: { en: 'Before sleep', bn: 'ঘুমানোর আগে', ar: 'قبل النوم' },
+    text: {
+      en: 'Lie on your right side. Sleep is a small death; waking is a small resurrection. Hand your soul to the One who keeps it.',
+      bn: 'ডান কাতে শুয়ে পড়ুন। ঘুম ছোট মৃত্যু; জেগে ওঠা ছোট পুনরুত্থান। আপনার প্রাণ তাঁর কাছে সঁপে দিন, যিনি তা রক্ষা করেন।',
+      ar: 'اضطجع على شقك الأيمن. النوم موتة صغرى والاستيقاظ بعث صغير. سلّم روحك لمن يحفظها.',
+    },
+  }),
+
+  // ───────── Occasion scenes ─────────
+  jumuah_morning: s({
+    id: 'jumuah_morning', art: 'mosque', time: 'morning', occasion: 'jumuah', duas: ['salawat_ibrahimiyyah'],
+    title: { en: 'Jumuʿah — the best day', bn: 'জুমা — শ্রেষ্ঠ দিন', ar: 'الجمعة — خير يوم' },
+    text: {
+      en: 'Today is Friday, the best day the sun rises on. Take a ghusl, wear your best, read Surah al-Kahf, and send abundant blessings on the Prophet ﷺ — they are presented to him.',
+      bn: 'আজ জুমার দিন, সূর্য উদিত হওয়া দিনগুলোর মধ্যে শ্রেষ্ঠ। গোসল করুন, সবচেয়ে ভালো পোশাক পরুন, সূরা কাহফ পড়ুন, এবং নবী ﷺ-এর উপর বেশি বেশি দরূদ পাঠ করুন — তা তাঁর কাছে পেশ করা হয়।',
+      ar: 'اليوم الجمعة، خير يوم طلعت عليه الشمس. اغتسل والبس أحسن ثيابك واقرأ سورة الكهف وأكثر من الصلاة على النبي ﷺ فإنها معروضة عليه.',
+    },
+  }),
+  jumuah_hour: s({
+    id: 'jumuah_hour', art: 'lantern', time: 'sunset', occasion: 'jumuah', duas: ['rabbana_atina'],
+    title: { en: 'The hour of acceptance', bn: 'কবুলের মুহূর্ত', ar: 'ساعة الإجابة' },
+    text: {
+      en: 'There is an hour on Friday when no Muslim asks Allah for good except that it is given — many scholars hold it is the last hour before Maghrib. Raise your hands.',
+      bn: 'জুমার দিনে এমন একটি মুহূর্ত আছে, যখন কোনো মুসলিম আল্লাহর কাছে কল্যাণ চাইলে তা দেওয়া হয় — অনেক আলেমের মতে তা মাগরিবের আগের শেষ সময়। হাত তুলুন।',
+      ar: 'في الجمعة ساعة لا يسأل فيها مسلم الله خيرًا إلا أعطاه — ورجّح كثير من العلماء أنها آخر ساعة قبل المغرب. ارفع يديك.',
+    },
+  }),
+  suhoor: s({
+    id: 'suhoor', art: 'dates', time: 'dawn', occasion: 'ramadan', duas: ['before_eating'],
+    title: { en: 'Suhoor', bn: 'সাহরি', ar: 'السحور' },
+    text: {
+      en: 'Ramadan. The house is quiet before Fajr. Eat suhoor — the Prophet ﷺ said there is blessing in it — even if only a few dates and water.',
+      bn: 'রমজান। ফজরের আগে ঘর নিস্তব্ধ। সাহরি খান — নবী ﷺ বলেছেন এতে বরকত আছে — কয়েকটি খেজুর আর পানি হলেও।',
+      ar: 'رمضان. البيت هادئ قبل الفجر. تسحّر — قال النبي ﷺ إن في السحور بركة — ولو بتمرات وماء.',
+    },
+  }),
+  iftar: s({
+    id: 'iftar', art: 'dates', time: 'sunset', occasion: 'fast', duas: ['iftar'],
+    title: { en: 'Iftar', bn: 'ইফতার', ar: 'الإفطار' },
+    text: {
+      en: 'The adhan of Maghrib. Break your fast quickly, with a date or water. The fasting person has a dua that is not rejected at this moment.',
+      bn: 'মাগরিবের আযান। দ্রুত ইফতার করুন, খেজুর বা পানি দিয়ে। এই মুহূর্তে রোজাদারের দোয়া ফিরিয়ে দেওয়া হয় না।',
+      ar: 'أذان المغرب. عجّل الفطر بتمرة أو ماء. للصائم عند فطره دعوة لا تُرد.',
+    },
+  }),
+  qadr_night: s({
+    id: 'qadr_night', art: 'stars', time: 'night', occasion: 'odd_night', duas: ['laylatul_qadr'],
+    title: { en: 'An odd night', bn: 'বেজোড় রাত', ar: 'ليلة وتر' },
+    text: {
+      en: 'Tonight is one of the odd nights of the last ten. Laylat al-Qadr is better than a thousand months. Aisha (ra) asked what to say if she found it — this is what she was taught.',
+      bn: 'আজ রাত শেষ দশকের বেজোড় রাতগুলোর একটি। লাইলাতুল কদর হাজার মাসের চেয়ে উত্তম। আয়েশা (রা.) জিজ্ঞেস করেছিলেন তা পেলে কী বলবেন — তাঁকে এটিই শেখানো হয়েছিল।',
+      ar: 'الليلة إحدى ليالي الوتر من العشر الأواخر. ليلة القدر خير من ألف شهر. سألت عائشة رضي الله عنها ماذا تقول إن وافقتها — فعُلّمت هذا.',
+    },
+  }),
+  white_fast: s({
+    id: 'white_fast', art: 'moon', time: 'dawn', occasion: 'white_days', duas: ['before_eating'],
+    title: { en: 'The white days', bn: 'আইয়ামে বীয', ar: 'الأيام البيض' },
+    text: {
+      en: 'The moon is full this week — the 13th, 14th and 15th. Fasting these three days is like fasting the whole month. Take suhoor if you are fasting.',
+      bn: 'এ সপ্তাহে পূর্ণিমা — ১৩, ১৪ ও ১৫ তারিখ। এই তিন দিন রোজা রাখা পুরো মাস রোজা রাখার মতো। রোজা রাখলে সাহরি খান।',
+      ar: 'القمر بدر هذا الأسبوع — الثالث عشر والرابع عشر والخامس عشر. صيامها كصيام الشهر كله. تسحّر إن كنت صائمًا.',
+    },
+  }),
+  dh_ten: s({
+    id: 'dh_ten', art: 'mountain', time: 'day', occasion: 'dhul_hijjah_ten', duas: ['takbir_eid'],
+    title: { en: 'The best ten days', bn: 'শ্রেষ্ঠ দশ দিন', ar: 'خير عشرة أيام' },
+    text: {
+      en: 'These are the first ten days of Dhul Hijjah — no good deeds are more beloved to Allah than in these days. Fill them with takbir, tahlil and tahmid, out loud in the streets.',
+      bn: 'এগুলো জিলহজ্জের প্রথম দশ দিন — এই দিনগুলোর নেক আমল আল্লাহর কাছে সবচেয়ে প্রিয়। তাকবীর, তাহলীল ও তাহমীদে ভরিয়ে দিন, রাস্তায়ও উচ্চস্বরে।',
+      ar: 'هذه عشر ذي الحجة — ما من أيام العمل الصالح فيها أحب إلى الله من هذه الأيام. أكثروا فيها من التكبير والتهليل والتحميد.',
+    },
+  }),
+  arafah: s({
+    id: 'arafah', art: 'mountain', time: 'day', occasion: 'arafah', duas: ['arafah'],
+    title: { en: 'The Day of Arafah', bn: 'আরাফার দিন', ar: 'يوم عرفة' },
+    text: {
+      en: 'Millions of pilgrims stand on the plain of Arafah today. Fasting it expiates two years of sins. The best dua is the dua of this day.',
+      bn: 'আজ লক্ষ লক্ষ হাজী আরাফার ময়দানে দাঁড়িয়ে। এই দিনের রোজা দুই বছরের গুনাহের কাফফারা। সর্বোত্তম দোয়া এই দিনের দোয়া।',
+      ar: 'يقف ملايين الحجاج اليوم على صعيد عرفات. صيامه يكفّر سنتين. وخير الدعاء دعاء يوم عرفة.',
+    },
+  }),
+  eid_morning: s({
+    id: 'eid_morning', art: 'mosque', time: 'morning', occasion: 'eid', duas: ['takbir_eid'],
+    title: { en: 'Eid morning', bn: 'ঈদের সকাল', ar: 'صباح العيد' },
+    text: {
+      en: 'Eid Mubarak! Wear your best, walk to the prayer ground saying the takbir, and return by a different road.',
+      bn: 'ঈদ মুবারক! সবচেয়ে ভালো পোশাক পরুন, তাকবীর বলতে বলতে ঈদগাহে হেঁটে যান, আর ভিন্ন পথে ফিরে আসুন।',
+      ar: 'عيد مبارك! البس أحسن ثيابك، وامشِ إلى المصلى مكبّرًا، وارجع من طريق آخر.',
+    },
+  }),
+  eid_visit: s({
+    id: 'eid_visit', art: 'gift', time: 'day', occasion: 'eid', duas: ['eid_greeting'],
+    title: { en: 'Visiting family', bn: 'আত্মীয়দের বাড়ি', ar: 'زيارة الأهل' },
+    text: {
+      en: 'Hugs, sweets, children in new clothes. The Companions greeted each other on Eid with these words.',
+      bn: 'কোলাকুলি, মিষ্টি, নতুন জামায় শিশুরা। সাহাবীরা ঈদে এই কথা বলে একে অপরকে শুভেচ্ছা জানাতেন।',
+      ar: 'عناق وحلوى وأطفال بثياب جديدة. كان الصحابة يتهادون التهنئة يوم العيد بهذه الكلمات.',
+    },
+  }),
+  ashura: s({
+    id: 'ashura', art: 'sea', time: 'morning', occasion: 'ashura', duas: ['musa_dua'],
+    title: { en: 'Ashura', bn: 'আশুরা', ar: 'عاشوراء' },
+    text: {
+      en: 'On this day Allah split the sea for Musa (as) and saved him. The Prophet ﷺ fasted it and hoped it expiates the year before — fast the 9th and 10th.',
+      bn: 'এই দিনে আল্লাহ মূসা (আ.)-এর জন্য সাগর বিভক্ত করে তাঁকে রক্ষা করেছিলেন। নবী ﷺ এ দিন রোজা রেখেছেন এবং আশা করেছেন এটি আগের বছরের গুনাহ মিটিয়ে দেয় — ৯ ও ১০ তারিখ রোজা রাখুন।',
+      ar: 'في هذا اليوم فلق الله البحر لموسى عليه السلام ونجّاه. صامه النبي ﷺ واحتسب أن يكفّر السنة التي قبله — صم التاسع والعاشر.',
+    },
+  }),
+  crescent: s({
+    id: 'crescent', art: 'crescent', time: 'sunset', occasion: 'new_month', duas: ['new_moon'],
+    title: { en: 'A new month', bn: 'নতুন মাস', ar: 'شهر جديد' },
+    text: {
+      en: 'A thin crescent hangs low in the west after sunset — a new Hijri month has begun. The Prophet ﷺ greeted it with this dua.',
+      bn: 'সূর্যাস্তের পর পশ্চিম আকাশে সরু এক বাঁকা চাঁদ — নতুন হিজরি মাস শুরু হলো। নবী ﷺ এই দোয়া দিয়ে তাকে স্বাগত জানাতেন।',
+      ar: 'هلال رقيق منخفض في الغرب بعد الغروب — بدأ شهر هجري جديد. كان النبي ﷺ يستقبله بهذا الدعاء.',
+    },
+  }),
+};
+
+export const BASE_DAY = ['wake', 'toilet', 'wudu', 'dress', 'mirror', 'leave', 'ride', 'market', 'eat', 'ate', 'home', 'sleep'];

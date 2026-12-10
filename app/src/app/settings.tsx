@@ -1,0 +1,69 @@
+import { Pressable, Text, View } from 'react-native';
+import { LangPicker, LocationPicker } from '@/components/LocationPicker';
+import { UpdateCard } from '@/components/UpdateCard';
+import { C, Card, Screen, Txt, s } from '@/components/ui';
+import { useT } from '@/lib/i18n';
+import { METHODS, type MethodId } from '@/lib/prayer';
+import { useApp } from '@/lib/store';
+
+function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={{
+        paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20, borderWidth: 1,
+        borderColor: active ? C.gold : C.line, backgroundColor: active ? '#2a2414' : C.card,
+      }}
+    >
+      <Text style={{ color: active ? C.gold : C.text, fontSize: 13 }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export default function SettingsScreen() {
+  const { t, n } = useT();
+  const st = useApp();
+  return (
+    <Screen title={t('settings')}>
+      <Txt style={{ fontWeight: '600' }}>{t('language')}</Txt>
+      <LangPicker />
+
+      <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('location')} — {st.location?.label}</Txt>
+      <Card>
+        <LocationPicker />
+      </Card>
+
+      <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('method')}</Txt>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {(Object.keys(METHODS) as MethodId[]).map((m) => (
+          <Chip key={m} label={METHODS[m]} active={st.method === m} onPress={() => st.set({ method: m })} />
+        ))}
+      </View>
+
+      <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('asr')}</Txt>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <Chip label={t('hanafi')} active={st.madhab === 'hanafi'} onPress={() => st.set({ madhab: 'hanafi' })} />
+        <Chip label={t('shafi')} active={st.madhab === 'shafi'} onPress={() => st.set({ madhab: 'shafi' })} />
+      </View>
+
+      <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('hijriAdjust')}</Txt>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {[-2, -1, 0, 1, 2].map((o) => (
+          <Chip key={o} label={o > 0 ? `+${n(o)}` : n(o)} active={st.hijriOffset === o} onPress={() => st.set({ hijriOffset: o })} />
+        ))}
+      </View>
+
+      <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('notifications')}</Txt>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Chip label={t('on')} active={st.notify} onPress={() => st.set({ notify: true })} />
+        <Chip label={t('off')} active={!st.notify} onPress={() => st.set({ notify: false })} />
+      </View>
+
+      <View style={{ marginTop: 12 }}>
+        <UpdateCard manual />
+      </View>
+
+      <Txt style={[s.muted, { marginTop: 20, textAlign: 'center' }]}>{t('reviewNote')}</Txt>
+    </Screen>
+  );
+}

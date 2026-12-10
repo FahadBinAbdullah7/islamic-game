@@ -1,0 +1,86 @@
+# Builds the signed Android APK and attaches it to a GitHub release, together with
+# version.json — the file installed apps read to offer "⬇ Update".
+# Start it by publishing a release with a tag like v1.2.0 (or by pushing that tag).
+name: Build & release APK
+
+on:
+  push:
+    tags: ["v*"]
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Version from the tag
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          echo "$V" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "Tag must look like v1.2.3 (got $GITHUB_REF_NAME)"; exit 1; }
+          echo "APP_VERSION=$V" >> "$GITHUB_ENV"
+
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.DJ_KEYSTORE_BASE64 }}
+        run: |
+          [ -n "$KEYSTORE_B64" ] || { echo "Secret DJ_KEYSTORE_BASE64 is missing"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "DJ_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Install
+        run: npm ci
+
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Build signed APK
+        working-directory: app/android
+        env:
+          DJ_KEYSTORE_PASSWORD: ${{ secrets.DJ_KEYSTORE_PASSWORD }}
+          DJ_KEY_ALIAS: ${{ secrets.DJ_KEY_ALIAS }}
+          DJ_KEY_PASSWORD: ${{ secrets.DJ_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/DhikrJourney-v$APP_VERSION.apk"
+
+      - name: Publish APK + version.json to the release
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK="DhikrJourney-v$APP_VERSION.apk"
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --title "Dhikr Journey $APP_VERSION" --generate-notes
+          fi
+          NOTES=$(gh release view "$GITHUB_REF_NAME" --json body -q .body | head -c 600)
+          jq -n --arg v "$APP_VERSION" \
+                --arg apk "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/${APK}" \
+                --argjson size "$(stat -c %s "$APK")" \
+                --arg notes "$NOTES" \
+                '{version: $v, apk: $apk, size: $size, notes: $notes}' > version.json
+          cat version.json
+          gh release upload "$GITHUB_REF_NAME" "$APK" version.json --clobber

@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "Dhikr Journey",
+    "slug": "dhikr-journey",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.dhikrjourney.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Your location is used only on this phone to calculate prayer times."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.dhikrjourney.app",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-localization",
+      "expo-font",
+      "expo-splash-screen",
+      "expo-asset",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Your location is used only on this phone to calculate prayer times."
+        }
+      ],
+      "expo-notifications"
+    ],
+    "scheme": "dhikrjourney"
+  }
+}

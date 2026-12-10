@@ -1,0 +1,103 @@
+import type { L10n } from '@/lib/i18n';
+import { addDays, toHijri, type Hijri } from '@/lib/hijri';
+import { BASE_DAY } from './scenes';
+
+export type OccasionId =
+  | 'jumuah' | 'white_days' | 'ramadan' | 'odd_night' | 'dhul_hijjah_ten' | 'arafah'
+  | 'eid_fitr' | 'eid_adha' | 'new_year' | 'ashura' | 'new_month';
+
+export const OCCASION_NAMES: Record<OccasionId, L10n> = {
+  jumuah: { en: 'Jumuʿah', bn: 'জুমা', ar: 'الجمعة' },
+  white_days: { en: 'White Days', bn: 'আইয়ামে বীয', ar: 'الأيام البيض' },
+  ramadan: { en: 'Ramadan', bn: 'রমজান', ar: 'رمضان' },
+  odd_night: { en: 'Odd night of the last ten', bn: 'শেষ দশকের বেজোড় রাত', ar: 'ليلة وتر من العشر' },
+  dhul_hijjah_ten: { en: 'First ten of Dhul Hijjah', bn: 'জিলহজ্জের প্রথম দশক', ar: 'عشر ذي الحجة' },
+  arafah: { en: 'Day of Arafah', bn: 'আরাফার দিন', ar: 'يوم عرفة' },
+  eid_fitr: { en: 'Eid al-Fitr', bn: 'ঈদুল ফিতর', ar: 'عيد الفطر' },
+  eid_adha: { en: 'Eid al-Adha', bn: 'ঈদুল আযহা', ar: 'عيد الأضحى' },
+  new_year: { en: 'Islamic New Year', bn: 'হিজরি নববর্ষ', ar: 'رأس السنة الهجرية' },
+  ashura: { en: 'Ashura', bn: 'আশুরা', ar: 'عاشوراء' },
+  new_month: { en: 'New Hijri month', bn: 'নতুন হিজরি মাস', ar: 'شهر هجري جديد' },
+};
+
+/** Occasions that "headline" a day (shown in the calendar & banner). Weekly/monthly ones are minor. */
+export const MAJOR: OccasionId[] = ['ramadan', 'odd_night', 'dhul_hijjah_ten', 'arafah', 'eid_fitr', 'eid_adha', 'new_year', 'ashura'];
+
+export function occasionsOn(date: Date, h: Hijri): OccasionId[] {
+  const o: OccasionId[] = [];
+  const { day, month } = h;
+  if (date.getDay() === 5) o.push('jumuah');
+  if (month === 9) o.push('ramadan');
+  // The night of the 21st begins at Maghrib on the 20th, etc.
+  if (month === 9 && [20, 22, 24, 26, 28].includes(day)) o.push('odd_night');
+  if (month === 12 && day <= 9) o.push('dhul_hijjah_ten');
+  if (month === 12 && day === 9) o.push('arafah');
+  if (month === 10 && day === 1) o.push('eid_fitr');
+  if (month === 12 && day === 10) o.push('eid_adha');
+  if (month === 1 && day === 1) o.push('new_year');
+  if (month === 1 && (day === 9 || day === 10)) o.push('ashura');
+  // White days; the 13th of Dhul Hijjah is a day of Tashriq (no fasting); none in Ramadan (already fasting).
+  if (day >= 13 && day <= 15 && month !== 9 && !(month === 12 && day === 13)) o.push('white_days');
+  if (day === 1) o.push('new_month');
+  return o;
+}
+
+/** Assemble the story for a given date from the base day and that day's occasions. */
+export function buildDayStory(date: Date, hijriOffset: number): { scenes: string[]; occasions: OccasionId[]; hijri: Hijri } {
+  const hijri = toHijri(date, hijriOffset);
+  const occ = occasionsOn(date, hijri);
+  let day = [...BASE_DAY];
+  const has = (x: OccasionId) => occ.includes(x);
+  const after = (anchor: string, ...ids: string[]) => {
+    const i = day.indexOf(anchor);
+    day.splice(i === -1 ? day.length : i + 1, 0, ...ids);
+  };
+  const before = (anchor: string, ...ids: string[]) => {
+    const i = day.indexOf(anchor);
+    day.splice(i === -1 ? day.length : i, 0, ...ids);
+  };
+  const remove = (...ids: string[]) => (day = day.filter((x) => !ids.includes(x)));
+
+  const eid = has('eid_fitr') || has('eid_adha');
+  const fasting = !eid && (has('ramadan') || has('white_days') || has('arafah') || has('ashura'));
+
+  if (fasting) {
+    if (has('ramadan')) after('wudu', 'suhoor');
+    else if (has('white_days')) after('wudu', 'white_fast');
+    remove('eat', 'ate');
+    after('home', 'iftar');
+  }
+  if (has('ashura')) after('wudu', 'ashura');
+  if (has('arafah')) after('market', 'arafah');
+  else if (has('dhul_hijjah_ten')) after('ride', 'dh_ten');
+  if (has('jumuah')) {
+    after('dress', 'jumuah_morning');
+    before('home', 'jumuah_hour');
+  }
+  if (eid) {
+    after('dress', 'eid_morning');
+    day = day.map((x) => (x === 'market' ? 'eid_visit' : x));
+  }
+  if (has('odd_night')) before('sleep', 'qadr_night');
+  if (has('new_month') || has('new_year')) before('sleep', 'crescent');
+
+  // white_fast scene replaced by suhoor on Ramadan; avoid duplicates
+  day = day.filter((x, i) => day.indexOf(x) === i);
+  return { scenes: day, occasions: occ, hijri };
+}
+
+/** Next occurrences of major occasions, for the calendar's "upcoming" list. */
+export function upcoming(from: Date, hijriOffset: number, days = 400) {
+  const out: { id: OccasionId; date: Date }[] = [];
+  const seen = new Set<string>();
+  for (let i = 0; i < days; i++) {
+    const d = addDays(from, i);
+    const occ = occasionsOn(d, toHijri(d, hijriOffset));
+    for (const id of occ) {
+      if (!MAJOR.includes(id) || seen.has(id)) continue;
+      seen.add(id);
+      out.push({ id, date: d });
+    }
+  }
+  return out.sort((a, b) => a.date.getTime() - b.date.getTime());
+}
