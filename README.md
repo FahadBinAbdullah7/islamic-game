@@ -2,7 +2,11 @@
 
 Native Android app (Expo / React Native). Five 3D dhikr journeys unlocked by real prayer times, a story of the day's duas that follows the Hijri calendar, a calendar, a dua journal and a garden. English, বাংলা, العربية. No backend, no database — everything stays on the phone.
 
-**Download the APK:** https://github.com/FahadBinAbdullah7/islamic-game/releases/latest
+## ⬇ Download the APK
+
+### [**Download Dhikr Journey (Android APK)**](https://github.com/FahadBinAbdullah7/islamic-game/releases/latest/download/DhikrJourney.apk)
+
+Always the newest version · [all releases](https://github.com/FahadBinAbdullah7/islamic-game/releases)
 
 - App code: [`app/`](app/) — see [app/README.md](app/README.md)
 - Design: [`docs/superpowers/specs/`](docs/superpowers/specs/)

@@ -83,4 +83,6 @@ jobs:
                 --arg notes "$NOTES" \
                 '{version: $v, apk: $apk, size: $size, notes: $notes}' > version.json
           cat version.json
-          gh release upload "$GITHUB_REF_NAME" "$APK" version.json --clobber
+          # fixed-name copy so README's releases/latest/download/DhikrJourney.apk always gets the newest
+          cp "$APK" DhikrJourney.apk
+          gh release upload "$GITHUB_REF_NAME" "$APK" DhikrJourney.apk version.json --clobber
