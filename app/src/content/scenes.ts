@@ -7,8 +7,14 @@ export type ArtKind =
 
 export type TimeOfDay = 'dawn' | 'morning' | 'day' | 'sunset' | 'night';
 
+/** What the character does: walk in and raise hands, or a scene-specific action. */
+export type Act = 'walk' | 'wake' | 'enter' | 'wash' | 'sit' | 'board' | 'lie';
+
 export type Scene = {
   id: string;
+  /** character action, and where (0..1 across the stage) it stops */
+  act: Act;
+  at: number;
   art: ArtKind;
   time: TimeOfDay;
   title: L10n;
@@ -23,7 +29,7 @@ const s = (x: Scene) => x;
 export const SCENES: Record<string, Scene> = {
   // ───────── Base day ─────────
   wake: s({
-    id: 'wake', art: 'bed', time: 'dawn', duas: ['wake_up'],
+    id: 'wake', act: 'wake', at: 0.55, art: 'bed', time: 'dawn', duas: ['wake_up'],
     title: { en: 'Waking up', bn: 'ঘুম থেকে জাগা', ar: 'الاستيقاظ' },
     text: {
       en: 'The sky is still blue-grey. You open your eyes — another day, a gift you did not earn. Before anything else, thank the One who returned your soul.',
@@ -32,7 +38,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   toilet: s({
-    id: 'toilet', art: 'door', time: 'dawn', duas: ['enter_toilet', 'leave_toilet'],
+    id: 'toilet', act: 'enter', at: 0.49, art: 'door', time: 'dawn', duas: ['enter_toilet', 'leave_toilet'],
     title: { en: 'The washroom', bn: 'শৌচাগার', ar: 'الخلاء' },
     text: {
       en: 'Even the smallest moments have a Sunnah. Step in with your left foot and seek refuge; step out with your right and seek forgiveness.',
@@ -41,7 +47,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   wudu: s({
-    id: 'wudu', art: 'water', time: 'dawn', duas: ['after_wudu'],
+    id: 'wudu', act: 'wash', at: 0.38, art: 'water', time: 'dawn', duas: ['after_wudu'],
     title: { en: 'Wudu', bn: 'অযু', ar: 'الوضوء' },
     text: {
       en: 'Cool water on your hands, face and feet. With every drop, small sins fall away. Finish with the testimony — the gates of Jannah open for it.',
@@ -50,7 +56,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   dress: s({
-    id: 'dress', art: 'clothes', time: 'morning', duas: ['wear_clothes'],
+    id: 'dress', act: 'walk', at: 0.28, art: 'clothes', time: 'morning', duas: ['wear_clothes'],
     title: { en: 'Getting dressed', bn: 'পোশাক পরা', ar: 'لبس الثياب' },
     text: {
       en: 'Clean clothes, ready for the day. You did not weave the cloth or grow the cotton — it was provided. Say so.',
@@ -59,7 +65,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   mirror: s({
-    id: 'mirror', art: 'mirror', time: 'morning', duas: ['mirror'],
+    id: 'mirror', act: 'walk', at: 0.3, art: 'mirror', time: 'morning', duas: ['mirror'],
     title: { en: 'At the mirror', bn: 'আয়নার সামনে', ar: 'أمام المرآة' },
     text: {
       en: 'A quick look before you go. Ask for more than a good appearance — ask for good character, the heaviest thing on the Scale.',
@@ -68,7 +74,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   leave: s({
-    id: 'leave', art: 'street', time: 'morning', duas: ['leave_home'],
+    id: 'leave', act: 'walk', at: 0.5, art: 'street', time: 'morning', duas: ['leave_home'],
     title: { en: 'Leaving home', bn: 'ঘর থেকে বের হওয়া', ar: 'الخروج من المنزل' },
     text: {
       en: 'The street is waking up too. Whoever says this dua is told: you are guided, sufficed and protected — and the devil turns away.',
@@ -77,7 +83,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   ride: s({
-    id: 'ride', art: 'bus', time: 'morning', duas: ['ride_vehicle'],
+    id: 'ride', act: 'board', at: 0.2, art: 'bus', time: 'morning', duas: ['ride_vehicle'],
     title: { en: 'On the way', bn: 'পথে', ar: 'في الطريق' },
     text: {
       en: 'A bus, a rickshaw, a car — machines far stronger than you, made to carry you. Remember who made them subservient.',
@@ -86,7 +92,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   market: s({
-    id: 'market', art: 'market', time: 'day', duas: ['enter_market'],
+    id: 'market', act: 'walk', at: 0.45, art: 'market', time: 'day', duas: ['enter_market'],
     title: { en: 'Through the market', bn: 'বাজারের ভেতর দিয়ে', ar: 'في السوق' },
     text: {
       en: 'Noise, bargaining, distraction — the market is where hearts forget. Remember Allah here, and a great reward is written for you.',
@@ -95,7 +101,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   eat: s({
-    id: 'eat', art: 'meal', time: 'day', duas: ['before_eating'],
+    id: 'eat', act: 'sit', at: 0.22, art: 'meal', time: 'day', duas: ['before_eating'],
     title: { en: 'Lunch', bn: 'দুপুরের খাবার', ar: 'الغداء' },
     text: {
       en: 'A plate in front of you. Say Bismillah, eat with your right hand, and from what is nearest to you.',
@@ -104,7 +110,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   ate: s({
-    id: 'ate', art: 'meal', time: 'day', duas: ['after_eating'],
+    id: 'ate', act: 'sit', at: 0.22, art: 'meal', time: 'day', duas: ['after_eating'],
     title: { en: 'After the meal', bn: 'খাওয়ার পরে', ar: 'بعد الطعام' },
     text: {
       en: 'Full and grateful. This short praise after eating is a reason for past sins to be forgiven.',
@@ -113,7 +119,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   home: s({
-    id: 'home', art: 'home', time: 'sunset', duas: ['enter_home'],
+    id: 'home', act: 'enter', at: 0.5, art: 'home', time: 'sunset', duas: ['enter_home'],
     title: { en: 'Coming home', bn: 'ঘরে ফেরা', ar: 'العودة إلى البيت' },
     text: {
       en: 'The door, the familiar smell of home. Mention Allah as you enter and the devil finds no place to stay. Greet your family with salam.',
@@ -122,7 +128,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   sleep: s({
-    id: 'sleep', art: 'moon', time: 'night', duas: ['before_sleep'],
+    id: 'sleep', act: 'lie', at: 0.45, art: 'moon', time: 'night', duas: ['before_sleep'],
     title: { en: 'Before sleep', bn: 'ঘুমানোর আগে', ar: 'قبل النوم' },
     text: {
       en: 'Lie on your right side. Sleep is a small death; waking is a small resurrection. Hand your soul to the One who keeps it.',
@@ -133,7 +139,7 @@ export const SCENES: Record<string, Scene> = {
 
   // ───────── Occasion scenes ─────────
   jumuah_morning: s({
-    id: 'jumuah_morning', art: 'mosque', time: 'morning', occasion: 'jumuah', duas: ['salawat_ibrahimiyyah'],
+    id: 'jumuah_morning', act: 'walk', at: 0.5, art: 'mosque', time: 'morning', occasion: 'jumuah', duas: ['salawat_ibrahimiyyah'],
     title: { en: 'Jumuʿah — the best day', bn: 'জুমা — শ্রেষ্ঠ দিন', ar: 'الجمعة — خير يوم' },
     text: {
       en: 'Today is Friday, the best day the sun rises on. Take a ghusl, wear your best, read Surah al-Kahf, and send abundant blessings on the Prophet ﷺ — they are presented to him.',
@@ -142,7 +148,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   jumuah_hour: s({
-    id: 'jumuah_hour', art: 'lantern', time: 'sunset', occasion: 'jumuah', duas: ['rabbana_atina'],
+    id: 'jumuah_hour', act: 'walk', at: 0.3, art: 'lantern', time: 'sunset', occasion: 'jumuah', duas: ['rabbana_atina'],
     title: { en: 'The hour of acceptance', bn: 'কবুলের মুহূর্ত', ar: 'ساعة الإجابة' },
     text: {
       en: 'There is an hour on Friday when no Muslim asks Allah for good except that it is given — many scholars hold it is the last hour before Maghrib. Raise your hands.',
@@ -151,7 +157,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   suhoor: s({
-    id: 'suhoor', art: 'dates', time: 'dawn', occasion: 'ramadan', duas: ['before_eating'],
+    id: 'suhoor', act: 'sit', at: 0.2, art: 'dates', time: 'dawn', occasion: 'ramadan', duas: ['before_eating'],
     title: { en: 'Suhoor', bn: 'সাহরি', ar: 'السحور' },
     text: {
       en: 'Ramadan. The house is quiet before Fajr. Eat suhoor — the Prophet ﷺ said there is blessing in it — even if only a few dates and water.',
@@ -160,7 +166,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   iftar: s({
-    id: 'iftar', art: 'dates', time: 'sunset', occasion: 'fast', duas: ['iftar'],
+    id: 'iftar', act: 'sit', at: 0.2, art: 'dates', time: 'sunset', occasion: 'fast', duas: ['iftar'],
     title: { en: 'Iftar', bn: 'ইফতার', ar: 'الإفطار' },
     text: {
       en: 'The adhan of Maghrib. Break your fast quickly, with a date or water. The fasting person has a dua that is not rejected at this moment.',
@@ -169,7 +175,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   qadr_night: s({
-    id: 'qadr_night', art: 'stars', time: 'night', occasion: 'odd_night', duas: ['laylatul_qadr'],
+    id: 'qadr_night', act: 'walk', at: 0.5, art: 'stars', time: 'night', occasion: 'odd_night', duas: ['laylatul_qadr'],
     title: { en: 'An odd night', bn: 'বেজোড় রাত', ar: 'ليلة وتر' },
     text: {
       en: 'Tonight is one of the odd nights of the last ten. Laylat al-Qadr is better than a thousand months. Aisha (ra) asked what to say if she found it — this is what she was taught.',
@@ -178,7 +184,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   white_fast: s({
-    id: 'white_fast', art: 'moon', time: 'dawn', occasion: 'white_days', duas: ['before_eating'],
+    id: 'white_fast', act: 'walk', at: 0.35, art: 'moon', time: 'dawn', occasion: 'white_days', duas: ['before_eating'],
     title: { en: 'The white days', bn: 'আইয়ামে বীয', ar: 'الأيام البيض' },
     text: {
       en: 'The moon is full this week — the 13th, 14th and 15th. Fasting these three days is like fasting the whole month. Take suhoor if you are fasting.',
@@ -187,7 +193,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   dh_ten: s({
-    id: 'dh_ten', art: 'mountain', time: 'day', occasion: 'dhul_hijjah_ten', duas: ['takbir_eid'],
+    id: 'dh_ten', act: 'walk', at: 0.6, art: 'mountain', time: 'day', occasion: 'dhul_hijjah_ten', duas: ['takbir_eid'],
     title: { en: 'The best ten days', bn: 'শ্রেষ্ঠ দশ দিন', ar: 'خير عشرة أيام' },
     text: {
       en: 'These are the first ten days of Dhul Hijjah — no good deeds are more beloved to Allah than in these days. Fill them with takbir, tahlil and tahmid, out loud in the streets.',
@@ -196,7 +202,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   arafah: s({
-    id: 'arafah', art: 'mountain', time: 'day', occasion: 'arafah', duas: ['arafah'],
+    id: 'arafah', act: 'walk', at: 0.55, art: 'mountain', time: 'day', occasion: 'arafah', duas: ['arafah'],
     title: { en: 'The Day of Arafah', bn: 'আরাফার দিন', ar: 'يوم عرفة' },
     text: {
       en: 'Millions of pilgrims stand on the plain of Arafah today. Fasting it expiates two years of sins. The best dua is the dua of this day.',
@@ -205,7 +211,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   eid_morning: s({
-    id: 'eid_morning', art: 'mosque', time: 'morning', occasion: 'eid', duas: ['takbir_eid'],
+    id: 'eid_morning', act: 'walk', at: 0.5, art: 'mosque', time: 'morning', occasion: 'eid', duas: ['takbir_eid'],
     title: { en: 'Eid morning', bn: 'ঈদের সকাল', ar: 'صباح العيد' },
     text: {
       en: 'Eid Mubarak! Wear your best, walk to the prayer ground saying the takbir, and return by a different road.',
@@ -214,7 +220,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   eid_visit: s({
-    id: 'eid_visit', art: 'gift', time: 'day', occasion: 'eid', duas: ['eid_greeting'],
+    id: 'eid_visit', act: 'walk', at: 0.25, art: 'gift', time: 'day', occasion: 'eid', duas: ['eid_greeting'],
     title: { en: 'Visiting family', bn: 'আত্মীয়দের বাড়ি', ar: 'زيارة الأهل' },
     text: {
       en: 'Hugs, sweets, children in new clothes. The Companions greeted each other on Eid with these words.',
@@ -223,7 +229,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   ashura: s({
-    id: 'ashura', art: 'sea', time: 'morning', occasion: 'ashura', duas: ['musa_dua'],
+    id: 'ashura', act: 'walk', at: 0.5, art: 'sea', time: 'morning', occasion: 'ashura', duas: ['musa_dua'],
     title: { en: 'Ashura', bn: 'আশুরা', ar: 'عاشوراء' },
     text: {
       en: 'On this day Allah split the sea for Musa (as) and saved him. The Prophet ﷺ fasted it and hoped it expiates the year before — fast the 9th and 10th.',
@@ -232,7 +238,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   crescent: s({
-    id: 'crescent', art: 'crescent', time: 'sunset', occasion: 'new_month', duas: ['new_moon'],
+    id: 'crescent', act: 'walk', at: 0.4, art: 'crescent', time: 'sunset', occasion: 'new_month', duas: ['new_moon'],
     title: { en: 'A new month', bn: 'নতুন মাস', ar: 'شهر جديد' },
     text: {
       en: 'A thin crescent hangs low in the west after sunset — a new Hijri month has begun. The Prophet ﷺ greeted it with this dua.',

@@ -34,7 +34,7 @@ export const WAQT_GAMES: Record<WaqtId, WaqtGame> = {
     segments: [{ dua: 'astaghfirullah', count: 100 }],
     theme: {
       surface: 'lava', skyFrom: '#120806', skyTo: '#f6c99b', fogFrom: '#2a0d06', fogTo: '#cfe8d0',
-      hazardA: '#1a0a05', hazardB: '#ff5a12', peace: '#5f9b4a', stone: '#6b6560', rise: 0, props: 'trees',
+      hazardA: '#1a0a05', hazardB: '#ff5a12', peace: '#5f9b4a', stone: '#9a928a', rise: 0, props: 'trees',
     },
   },
   dhuhr: {
@@ -78,7 +78,7 @@ export const WAQT_GAMES: Record<WaqtId, WaqtGame> = {
     segments: [{ dua: 'salawat_short', count: 100 }],
     theme: {
       surface: 'night', skyFrom: '#02030a', skyTo: '#14214a', fogFrom: '#02030a', fogTo: '#1b2a55',
-      hazardA: '#020308', hazardB: '#0b1230', peace: '#1f3b3a', stone: '#4a5060', rise: 0, props: 'stars',
+      hazardA: '#020308', hazardB: '#0b1230', peace: '#1f3b3a', stone: '#6a7080', rise: 0, props: 'stars',
     },
   },
 };

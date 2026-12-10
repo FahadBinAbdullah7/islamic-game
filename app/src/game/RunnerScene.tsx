@@ -355,6 +355,7 @@ function Rig({ theme, count, total, pRef }: { theme: Theme; count: number; total
   const look = useMemo(() => new THREE.Vector3(), []);
   const hemi = useRef<THREE.HemisphereLight>(null);
   const sunL = useRef<THREE.DirectionalLight>(null);
+  const glow = useRef<THREE.PointLight>(null);
 
   const bg = useRef<THREE.Color>(null);
   const fog = useRef<THREE.Fog>(null);
@@ -384,17 +385,21 @@ function Rig({ theme, count, total, pRef }: { theme: Theme; count: number; total
     const s = smooth(0.15, 1, p);
     bg.current?.copy(skyFrom).lerp(skyTo, s);
     fog.current?.color.copy(fogFrom).lerp(fogTo, s);
-    if (hemi.current) hemi.current.intensity = 0.45 + 0.9 * s;
-    if (sunL.current) sunL.current.intensity = 0.3 + 1.4 * s;
+    if (hemi.current) hemi.current.intensity = 1.3 + 1.7 * s;
+    if (sunL.current) sunL.current.intensity = 1.6 + 2.4 * s;
+    if (glow.current) {
+      glow.current.position.set(pos.x, pos.y - 0.2, pos.z - 5);
+      glow.current.intensity = 90 * (1 - s);
+    }
   });
 
   return (
     <>
       <color ref={bg} attach="background" args={[theme.skyFrom]} />
       <fog ref={fog} attach="fog" args={[theme.fogFrom, 16, 70]} />
-      <hemisphereLight ref={hemi} args={['#ffffff', '#3a2a20', 0.5]} />
-      <directionalLight ref={sunL} position={[6, 12, 4]} intensity={0.4} />
-      {theme.surface === 'lava' && <pointLight position={[0, -0.3, -6]} color="#ff5a12" intensity={8} distance={18} />}
+      <hemisphereLight ref={hemi} args={['#ffffff', '#5a4030', 1.3]} />
+      <directionalLight ref={sunL} position={[6, 12, 4]} intensity={1.6} />
+      {theme.surface === 'lava' && <pointLight ref={glow} color="#ff6a22" intensity={90} distance={30} decay={1.6} />}
     </>
   );
 }

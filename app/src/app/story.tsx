@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
-import { SceneArt } from '@/components/SceneArt';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Animated, Pressable, View } from 'react-native';
+import { StoryStage } from '@/components/StoryStage';
 import { Button, C, Card, DuaBlock, Screen, Txt, s } from '@/components/ui';
 import { buildDayStory, OCCASION_NAMES } from '@/content/occasions';
 import { SCENES } from '@/content/scenes';
@@ -29,6 +29,16 @@ export default function StoryScreen() {
   const isRead = readList.includes(scene.id);
   const h = story.hijri;
 
+  // the character acts first; the narration + dua slide in when it finishes
+  const [shownFor, setShownFor] = useState<string | null>(null);
+  const shown = shownFor === scene.id;
+  const reveal = useState(() => new Animated.Value(0))[0];
+  const onActed = useCallback(() => setShownFor(scene.id), [scene.id]);
+  useEffect(() => {
+    reveal.setValue(0);
+    if (shown) Animated.timing(reveal, { toValue: 1, duration: 450, useNativeDriver: true }).start();
+  }, [shown, reveal]);
+
   const onRead = () => {
     let done = false;
     if (isToday && !isRead) done = readScene(key, scene.id, scene.duas, scene.occasion, story.scenes.length);
@@ -55,9 +65,7 @@ export default function StoryScreen() {
         ))}
       </View>
 
-      <View style={{ height: 210, borderRadius: 18, overflow: 'hidden' }}>
-        <SceneArt kind={scene.art} time={scene.time} />
-      </View>
+      <StoryStage key={scene.id} scene={scene} onDone={onActed} />
 
       {scene.occasion && (
         <Txt style={{ color: C.gold, fontWeight: '600' }}>
@@ -65,21 +73,24 @@ export default function StoryScreen() {
         </Txt>
       )}
       <Txt style={[s.h1, { fontSize: 22 }]}>{l(scene.title)}</Txt>
-      <Txt style={{ fontSize: 16, lineHeight: 25, opacity: 0.92 }}>{l(scene.text)}</Txt>
 
-      {scene.duas.map((id) => (
-        <Card key={id}>
-          <DuaBlock id={id} />
-        </Card>
-      ))}
-
-      {finished ? (
-        <Card style={{ borderColor: C.green, gap: 12 }}>
-          <Txt style={{ color: C.green, fontSize: 16, fontWeight: '600', textAlign: 'center' }}>🌿 {t('storyDone')}</Txt>
-          <Button label={t('garden')} onPress={() => router.replace('/garden')} />
-        </Card>
-      ) : (
-        <Button label={isRead || !isToday ? (last ? t('finish') : t('next')) : t('readIt')} onPress={onRead} />
+      {shown && (
+        <Animated.View style={{ gap: 14, opacity: reveal, transform: [{ translateY: reveal.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] }}>
+          <Txt style={{ fontSize: 16, lineHeight: 25, opacity: 0.92 }}>{l(scene.text)}</Txt>
+          {scene.duas.map((id) => (
+            <Card key={id}>
+              <DuaBlock id={id} />
+            </Card>
+          ))}
+          {finished ? (
+            <Card style={{ borderColor: C.green, gap: 12 }}>
+              <Txt style={{ color: C.green, fontSize: 16, fontWeight: '600', textAlign: 'center' }}>🌿 {t('storyDone')}</Txt>
+              <Button label={t('garden')} onPress={() => router.replace('/garden')} />
+            </Card>
+          ) : (
+            <Button label={isRead || !isToday ? (last ? t('finish') : t('next')) : t('readIt')} onPress={onRead} />
+          )}
+        </Animated.View>
       )}
       <Txt style={[s.muted, { textAlign: 'center', fontSize: 11 }]}>{t('reviewNote')}</Txt>
     </Screen>

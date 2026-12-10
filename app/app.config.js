@@ -12,6 +12,22 @@ module.exports = ({ config }) => {
       versionCode: a * 10000 + b * 100 + c,
       permissions: [...(config.android?.permissions ?? []), 'REQUEST_INSTALL_PACKAGES'],
     },
-    plugins: [...(config.plugins ?? []), './plugins/withReleaseSigning'],
+    plugins: [
+      ...(config.plugins ?? []).filter((p) => p !== 'expo-build-properties'),
+      [
+        'expo-build-properties',
+        {
+          android: {
+            // R8 shrinks release builds; Expo creates native views (GLView for the 3D games)
+            // by reflection, so their constructors must survive shrinking.
+            extraProguardRules: [
+              '-keep class expo.modules.gl.** { *; }',
+              '-keepclassmembers class * extends expo.modules.kotlin.views.ExpoView { <init>(...); }',
+            ].join('\n'),
+          },
+        },
+      ],
+      './plugins/withReleaseSigning',
+    ],
   };
 };
