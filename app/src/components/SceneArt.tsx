@@ -12,7 +12,7 @@ const SKY: Record<TimeOfDay, [string, string, string]> = {
 const ink = '#1d1a22';
 const warm = '#f3d9a4';
 
-function Motif({ kind }: { kind: ArtKind }) {
+export function Motif({ kind }: { kind: ArtKind }) {
   switch (kind) {
     case 'bed':
       return (
@@ -200,6 +200,220 @@ function Motif({ kind }: { kind: ArtKind }) {
           <Path d="M0 120 q60 -40 120 0 v120 h-120z" fill="#2f6f8a" />
           <Path d="M380 120 q-60 -40 -120 0 v120 h120z" fill="#2f6f8a" />
           <Path d="M120 240 L160 120 h60 L260 240z" fill="#e2cf98" />
+        </G>
+      );
+    case 'office':
+      return (
+        <G>
+          {/* wall clock */}
+          <Circle cx={90} cy={60} r={20} fill="#f4efe4" stroke="#6b4a2e" strokeWidth={3} />
+          <Path d="M90 60 v-12 M90 60 h9" stroke={ink} strokeWidth={2.5} strokeLinecap="round" />
+          {/* desk */}
+          <Rect x={150} y={150} width={200} height={12} rx={3} fill="#8a6040" />
+          <Rect x={160} y={162} width={10} height={64} fill="#6b4a2e" />
+          <Rect x={330} y={162} width={10} height={64} fill="#6b4a2e" />
+          <Rect x={268} y={162} width={60} height={40} rx={3} fill="#7a5636" />
+          {/* laptop */}
+          <Path d="M210 148 l8 -50 h76 l-8 50z" fill="#2c3440" />
+          <Path d="M214 144 l7 -42 h68 l-7 42z" fill="#8fd0ff" opacity={0.85} />
+          <Path d="M200 150 h96 v4 h-96z" fill="#3c4450" />
+          {/* mug and plant */}
+          <Rect x={306} y={128} width={16} height={22} rx={3} fill="#e8c27a" />
+          <Path d="M322 134 q8 4 0 10" stroke="#e8c27a" strokeWidth={3} fill="none" />
+          <Rect x={164} y={128} width={18} height={22} rx={3} fill="#b0623a" />
+          <Path d="M173 128 q-14 -20 -4 -34 M173 128 q2 -24 14 -30 M173 128 q-4 -16 -16 -18" stroke="#5f9a4a" strokeWidth={5} fill="none" strokeLinecap="round" />
+          {/* chair */}
+          <Rect x={120} y={150} width={44} height={10} rx={4} fill="#3a3f4a" />
+          <Rect x={124} y={110} width={10} height={44} rx={4} fill="#3a3f4a" />
+          <Rect x={138} y={160} width={6} height={64} fill="#2b2f38" />
+        </G>
+      );
+    case 'school':
+      return (
+        <G>
+          <Rect x={60} y={30} width={260} height={112} rx={4} fill="#8a6040" />
+          <Rect x={68} y={38} width={244} height={96} fill="#2f4a3c" />
+          <Path d="M90 64 q20 -14 40 0 t40 0" stroke="#e9f0e6" strokeWidth={3} fill="none" opacity={0.85} />
+          <Path d="M90 90 h70 M90 108 h110 M230 60 l20 40 l20 -40" stroke="#e9f0e6" strokeWidth={3} opacity={0.75} strokeLinecap="round" />
+          <Rect x={92} y={138} width={30} height={5} fill="#f4efe4" />
+          {[0, 1].map((k) => (
+            <G key={k} transform={`translate(${150 + k * 110} 0)`}>
+              <Rect x={0} y={176} width={84} height={10} rx={3} fill="#c9a26a" />
+              <Rect x={6} y={186} width={8} height={40} fill="#8a6040" />
+              <Rect x={70} y={186} width={8} height={40} fill="#8a6040" />
+              <Rect x={18} y={166} width={30} height={10} rx={2} fill={k ? '#c4553a' : '#3f7f9a'} />
+              <Rect x={22} y={160} width={26} height={6} rx={2} fill="#e8c27a" />
+            </G>
+          ))}
+        </G>
+      );
+    case 'family':
+      return (
+        <G>
+          {/* framed calligraphy */}
+          <Rect x={150} y={36} width={90} height={56} rx={3} fill="#6b4a2e" />
+          <Rect x={156} y={42} width={78} height={44} fill="#f4efe4" />
+          <Path d="M170 70 q12 -18 24 0 q10 10 22 -6" stroke="#2f6f5a" strokeWidth={3} fill="none" />
+          {/* sofa */}
+          <Rect x={150} y={140} width={190} height={50} rx={14} fill="#5f8a7a" />
+          <Rect x={150} y={118} width={190} height={40} rx={14} fill="#6f9a8a" />
+          <Rect x={140} y={140} width={26} height={60} rx={10} fill="#527a6c" />
+          <Rect x={324} y={140} width={26} height={60} rx={10} fill="#527a6c" />
+          <Rect x={190} y={126} width={36} height={26} rx={8} fill="#e8c27a" />
+          {/* rug, broom and basket */}
+          <Ellipse cx={210} cy={226} rx={150} ry={12} fill="#b0623a" opacity={0.7} />
+          <Path d="M96 80 l10 130" stroke="#8a6040" strokeWidth={5} strokeLinecap="round" />
+          <Path d="M98 206 l-12 22 h40 l-14 -24z" fill="#d9b46a" />
+          <Path d="M30 180 h56 l-6 44 h-44z" fill="#c9a26a" />
+          <Path d="M36 176 q22 -14 44 0" stroke="#f4efe4" strokeWidth={8} fill="none" />
+        </G>
+      );
+    case 'masjid_in':
+      return (
+        <G>
+          {/* mihrab */}
+          <Path d="M140 226 v-120 q50 -90 100 0 v120z" fill="#d9c79c" />
+          <Path d="M156 226 v-112 q34 -66 68 0 v112z" fill="#2f6f8a" />
+          <Path d="M168 226 v-104 q22 -46 44 0 v104z" fill="#e8c27a" opacity={0.25} />
+          <Path d="M140 106 h100" stroke="#e8c27a" strokeWidth={4} />
+          {/* minbar */}
+          <Path d="M270 226 v-30 h20 v-24 h20 v-24 h20 v78z" fill="#8a6040" />
+          <Path d="M330 148 v-26" stroke="#8a6040" strokeWidth={4} />
+          {/* hanging lamps */}
+          {[60, 190, 320].map((x, k) => (
+            <G key={k}>
+              <Path d={`M${x} 0 v${36 + (k % 2) * 14}`} stroke="#8a6a2a" strokeWidth={2} />
+              <Path d={`M${x - 12} ${36 + (k % 2) * 14} h24 l-6 18 h-12z`} fill="#ffcf6b" />
+              <Circle cx={x} cy={46 + (k % 2) * 14} r={26} fill="#ffcf6b" opacity={0.16} />
+            </G>
+          ))}
+          {/* prayer rows on the carpet */}
+          {[0, 1, 2].map((k) => (
+            <Rect key={k} x={0} y={206 + k * 10} width={380} height={4} fill="#7a1f2a" opacity={0.6} />
+          ))}
+        </G>
+      );
+    case 'sickbed':
+      return (
+        <G>
+          <Rect x={150} y={160} width={200} height={40} rx={8} fill="#e8e1d2" />
+          <Rect x={150} y={196} width={200} height={10} fill="#6b4a2e" />
+          <Rect x={340} y={130} width={12} height={96} rx={4} fill="#6b4a2e" />
+          <Rect x={150} y={150} width={60} height={24} rx={10} fill="#ffffff" />
+          {/* friend resting (faceless) */}
+          <Circle cx={186} cy={146} r={16} fill="#c99a72" />
+          <Path d="M202 156 q60 -20 130 0 v14 h-130z" fill="#9ab0d0" />
+          {/* bedside table, flowers and a cup */}
+          <Rect x={60} y={168} width={70} height={58} rx={4} fill="#8a6040" />
+          <Rect x={80} y={140} width={18} height={28} rx={6} fill="#cfe8f0" opacity={0.9} />
+          {[0, 1, 2].map((k) => (
+            <G key={k}>
+              <Path d={`M89 142 q${-14 + k * 14} -20 ${-10 + k * 10} -34`} stroke="#5f9a4a" strokeWidth={3} fill="none" />
+              <Circle cx={79 + k * 10} cy={106 + (k % 2) * 6} r={7} fill={['#e45a7a', '#f2b33a', '#e47a5a'][k]} />
+            </G>
+          ))}
+          <Rect x={106} y={154} width={16} height={14} rx={3} fill="#f4efe4" />
+        </G>
+      );
+    case 'graveyard':
+      return (
+        <G>
+          <Path d="M0 226 q190 -12 380 0 v14 h-380z" fill="#5a7a4a" />
+          {/* low wall and a tree */}
+          <Rect x={0} y={196} width={380} height={10} fill="#9a8a72" opacity={0.7} />
+          <Rect x={318} y={120} width={10} height={100} fill="#5a4030" />
+          <Circle cx={323} cy={112} r={34} fill="#4a7040" />
+          {/* plain mounds with simple upright stones */}
+          {[[70, 0.9], [150, 1], [232, 0.85]].map(([x, k], i) => (
+            <G key={i}>
+              <Path d={`M${x - 34 * k} 222 q${34 * k} ${-22 * k} ${68 * k} 0z`} fill="#7a6a52" />
+              <Rect x={x - 4} y={222 - 34 * k} width={8} height={18 * k} rx={2} fill="#c8c0b0" />
+            </G>
+          ))}
+        </G>
+      );
+    case 'park':
+      return (
+        <G>
+          <Path d="M0 226 q190 -16 380 0 v14 h-380z" fill="#4f8a44" />
+          {[[60, 120, 44], [300, 110, 52], [200, 140, 30]].map(([x, y, r], k) => (
+            <G key={k}>
+              <Rect x={x - 6} y={y} width={12} height={226 - y} fill="#6b4a2e" />
+              <Circle cx={x} cy={y - r * 0.3} r={r} fill={k === 2 ? '#5f9a4a' : '#4a8a40'} />
+              <Circle cx={x - r * 0.5} cy={y + r * 0.1} r={r * 0.7} fill="#3f7a38" />
+            </G>
+          ))}
+          {/* bench */}
+          <Rect x={130} y={190} width={90} height={8} rx={3} fill="#8a6040" />
+          <Rect x={130} y={174} width={90} height={6} rx={3} fill="#8a6040" />
+          <Rect x={138} y={198} width={6} height={26} fill="#4a3a2a" />
+          <Rect x={206} y={198} width={6} height={26} fill="#4a3a2a" />
+          {/* lamp post */}
+          <Rect x={248} y={110} width={5} height={116} fill="#2b2f38" />
+          <Circle cx={250} cy={106} r={9} fill="#ffe7a8" />
+        </G>
+      );
+    case 'friends':
+      return (
+        <G>
+          <Ellipse cx={200} cy={222} rx={160} ry={14} fill="#3f7f9a" opacity={0.5} />
+          {/* low table with tea */}
+          <Rect x={150} y={184} width={110} height={10} rx={4} fill="#8a6040" />
+          <Rect x={160} y={194} width={8} height={28} fill="#6b4a2e" />
+          <Rect x={242} y={194} width={8} height={28} fill="#6b4a2e" />
+          <Path d="M184 184 q0 -26 22 -26 q22 0 22 26z" fill="#c4553a" />
+          <Path d="M228 172 l14 -8" stroke="#c4553a" strokeWidth={4} strokeLinecap="round" />
+          <Rect x={162} y={174} width={12} height={10} rx={2} fill="#f4efe4" />
+          <Rect x={238} y={174} width={12} height={10} rx={2} fill="#f4efe4" />
+          {/* two friends sitting (faceless) */}
+          {[[296, '#d9cfbf', '#c4a888'], [352, '#9ab0d0', '#b98a66']].map(([x, robe, skin], k) => (
+            <G key={k}>
+              <Rect x={(x as number) - 22} y={196} width={44} height={22} rx={10} fill={robe as string} />
+              <Path d={`M${(x as number) - 18} 200 q18 -60 36 0z`} fill={robe as string} />
+              <Circle cx={x as number} cy={142} r={14} fill={skin as string} />
+              <Path d={`M${(x as number) - 14} 138 q14 -14 28 0z`} fill="#ffffff" />
+            </G>
+          ))}
+          <Rect x={260} y={210} width={120} height={14} rx={7} fill="#c9a26a" />
+        </G>
+      );
+    case 'relatives':
+      return (
+        <G>
+          <Path d="M70 120 L190 46 L310 120z" fill="#5a3a3a" />
+          <Rect x={92} y={120} width={196} height={106} fill="#d9c7a2" />
+          <Rect x={108} y={140} width={40} height={34} fill="#ffcf6b" />
+          <Rect x={232} y={140} width={40} height={34} fill="#ffcf6b" />
+          <Path d="M128 140 v34 M108 157 h40 M252 140 v34 M232 157 h40" stroke="#8a6040" strokeWidth={3} />
+          {/* open door spilling light */}
+          <Rect x={170} y={160} width={40} height={66} fill="#ffe7a8" />
+          <Path d="M210 160 l16 6 v60 l-16 0z" fill="#7a5636" />
+          <Path d="M170 226 h40 l40 14 h-120z" fill="#ffe7a8" opacity={0.45} />
+          {/* string lights */}
+          <Path d="M70 120 q60 18 120 0 q60 18 120 0" stroke="#3a2a20" strokeWidth={1.5} fill="none" />
+          {Array.from({ length: 11 }, (_, k) => (
+            <Circle key={k} cx={80 + k * 22} cy={124 + Math.sin((k / 10) * Math.PI * 2) * 4 + 4} r={3.5} fill={['#ffcf6b', '#ff9a7a', '#9fe0ff'][k % 3]} />
+          ))}
+          <Rect x={50} y={196} width={26} height={30} rx={4} fill="#8a5a3a" />
+          <Circle cx={63} cy={186} r={16} fill="#3f7a38" />
+          <Rect x={304} y={196} width={26} height={30} rx={4} fill="#8a5a3a" />
+          <Circle cx={317} cy={186} r={16} fill="#3f7a38" />
+        </G>
+      );
+    case 'evening':
+      return (
+        <G>
+          <Path d="M0 214 q100 -30 190 -6 t190 -10 v42 h-380z" fill="#3a2234" />
+          <Path d="M150 240 q30 -30 40 -60 q10 30 40 60z" fill="#5a3a4a" opacity={0.8} />
+          {[[40, 150, 26], [90, 170, 18], [320, 140, 30], [270, 176, 16]].map(([x, y, r], k) => (
+            <G key={k}>
+              <Rect x={x - 3} y={y} width={6} height={214 - y + 4} fill="#24141f" />
+              <Circle cx={x} cy={y - r * 0.4} r={r} fill="#24141f" />
+            </G>
+          ))}
+          {[0, 1, 2].map((k) => (
+            <Path key={k} d={`M${200 + k * 34} ${60 + k * 12} q6 -6 12 0 q6 -6 12 0`} stroke="#24141f" strokeWidth={2.5} fill="none" />
+          ))}
         </G>
       );
   }

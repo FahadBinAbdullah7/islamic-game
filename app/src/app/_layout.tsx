@@ -17,9 +17,10 @@ function Reminders() {
   const settings = usePrayerSettings();
   const lang = useApp((s) => s.lang);
   const notify = useApp((s) => s.notify);
+  const hijriOffset = useApp((s) => s.hijriOffset);
   useEffect(() => {
-    if (settings) scheduleReminders(settings, lang, notify);
-  }, [settings, lang, notify]);
+    if (settings) scheduleReminders(settings, lang, notify, hijriOffset);
+  }, [settings, lang, notify, hijriOffset]);
   return null;
 }
 

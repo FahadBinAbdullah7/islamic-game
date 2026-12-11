@@ -5,6 +5,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Lang } from './i18n';
 import type { Completion, History, MethodId, PrayerSettings, WaqtId } from './prayer';
 
+export type MoonView = 'location' | 'north' | 'south';
 export type GardenKind = 'tree' | 'flower' | 'lantern' | 'bench' | 'stream' | 'palm' | 'star' | 'crescent';
 export type GardenItem = { kind: GardenKind; at: string };
 
@@ -22,16 +23,27 @@ type State = {
   madhab: 'hanafi' | 'shafi';
   hijriOffset: number;
   notify: boolean;
+  sound: boolean;
+  /** how the moon is drawn: as seen from the saved location, or by hemisphere */
+  moonView: MoonView;
+  /** show the moon screen each time the app opens */
+  moonOnOpen: boolean;
 
   history: History;
   storyRead: Record<string, string[]>;
   storyDone: Record<string, true>;
+  /** choices made in the day story: dayKey → choiceId → optionId */
+  storyPicks: Record<string, Record<string, string>>;
   journal: Record<string, { first: string; count: number }>;
   garden: GardenItem[];
+  /** reminder pop-ups already shown: "occasion:date:daysBefore" */
+  eventAlerts: Record<string, true>;
 
-  set: (p: Partial<Pick<State, 'lang' | 'onboarded' | 'location' | 'method' | 'madhab' | 'hijriOffset' | 'notify'>>) => void;
+  set: (p: Partial<Pick<State, 'lang' | 'onboarded' | 'location' | 'method' | 'madhab' | 'hijriOffset' | 'notify' | 'sound' | 'moonView' | 'moonOnOpen'>>) => void;
   completeWaqt: (dayKey: string, w: WaqtId, c: Completion) => void;
   readScene: (dayKey: string, sceneId: string, duaIds: string[], occasion: string | undefined, totalScenes: number) => boolean;
+  pickChoice: (dayKey: string, choiceId: string, optionId: string) => void;
+  markAlert: (key: string) => void;
 };
 
 export const useApp = create<State>()(
@@ -44,13 +56,19 @@ export const useApp = create<State>()(
       madhab: 'hanafi',
       hijriOffset: 0,
       notify: true,
+      sound: true,
+      moonView: 'location',
+      moonOnOpen: true,
       history: {},
       storyRead: {},
       storyDone: {},
+      storyPicks: {},
       journal: {},
       garden: [],
+      eventAlerts: {},
 
       set: (p) => set(p),
+      markAlert: (key) => set((s) => ({ eventAlerts: { ...s.eventAlerts, [key]: true } })),
 
       completeWaqt: (dayKey, w, c) => {
         const prev = get().history[dayKey]?.[w];
@@ -62,6 +80,12 @@ export const useApp = create<State>()(
         }));
       },
 
+      pickChoice: (dayKey, choiceId, optionId) =>
+        set((s) => {
+          const day = s.storyPicks[dayKey] ?? {};
+          if (day[choiceId]) return s; // a choice is final for the day
+          return { storyPicks: { ...s.storyPicks, [dayKey]: { ...day, [choiceId]: optionId } } };
+        }),
       /** returns true when this read completed the day's story */
       readScene: (dayKey, sceneId, duaIds, occasion, totalScenes) => {
         const s = get();
@@ -88,7 +112,7 @@ export const useApp = create<State>()(
       name: 'dhikr-journey',
       version: 1,
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: ({ set: _s, completeWaqt: _c, readScene: _r, ...rest }) => rest,
+      partialize: ({ set: _s, completeWaqt: _c, readScene: _r, pickChoice: _p, markAlert: _m, ...rest }) => rest,
     },
   ),
 );

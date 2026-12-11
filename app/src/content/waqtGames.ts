@@ -2,7 +2,13 @@ import type { L10n } from '@/lib/i18n';
 import type { WaqtId } from '@/lib/prayer';
 
 /** Visual mode of the hazard surface shader. */
-export type Surface = 'lava' | 'sea' | 'abyss' | 'dusk' | 'night';
+export type Surface = 'lava' | 'sea' | 'abyss' | 'dusk' | 'night' | 'desert' | 'river' | 'ice';
+
+/** Weather over the path; it thins as the journey nears its end. */
+export type Weather = 'none' | 'rain' | 'snow' | 'sand';
+
+/** The path's shape: side-to-side sway, how often it bends, and a step-to-step zigzag. */
+export type PathShape = { wind: number; freq: number; zig: number };
 
 export type Theme = {
   surface: Surface;
@@ -20,6 +26,8 @@ export type Theme = {
   walls: string;
   /** ambient particles */
   particles: 'embers' | 'fireflies' | 'none';
+  weather?: Weather;
+  path?: PathShape;
 };
 
 export type WaqtGame = {
@@ -51,7 +59,7 @@ export const WAQT_GAMES: Record<WaqtId, WaqtGame> = {
       { dua: 'allahuakbar', count: 34 },
     ],
     theme: {
-      surface: 'abyss', skyFrom: '#3a3f4a', skyTo: '#8fd0ff', fogFrom: '#5b606b', fogTo: '#d8f0ff',
+      surface: 'abyss', skyFrom: '#5c6f86', skyTo: '#8fd0ff', fogFrom: '#6b7b8e', fogTo: '#d8f0ff',
       hazardA: '#2b2f38', hazardB: '#7b8090', peace: '#e9f4ff', stone: '#8a8172', rise: 0.35, props: 'summit', walls: '#4a4f5a', particles: 'none',
     },
   },
@@ -62,7 +70,7 @@ export const WAQT_GAMES: Record<WaqtId, WaqtGame> = {
     segments: [{ dua: 'tahlil', count: 100 }],
     theme: {
       surface: 'sea', skyFrom: '#1d2630', skyTo: '#ffd9a0', fogFrom: '#26313d', fogTo: '#ffe6c2',
-      hazardA: '#0d1820', hazardB: '#3e6478', peace: '#2fb3b0', stone: '#7a5a3a', rise: 0, props: 'island', walls: '#2c3238', particles: 'none',
+      hazardA: '#0d1820', hazardB: '#3e6478', peace: '#2fb3b0', stone: '#7a5a3a', rise: 0, props: 'island', walls: '#2c3238', particles: 'none', weather: 'rain',
     },
   },
   maghrib: {
@@ -81,7 +89,7 @@ export const WAQT_GAMES: Record<WaqtId, WaqtGame> = {
     tagline: { en: 'Each salawat lights a star.', bn: 'প্রতিটি দরূদে একটি তারা জ্বলে।', ar: 'كل صلاة على النبي تضيء نجمة.' },
     segments: [{ dua: 'salawat_short', count: 100 }],
     theme: {
-      surface: 'night', skyFrom: '#02030a', skyTo: '#14214a', fogFrom: '#02030a', fogTo: '#1b2a55',
+      surface: 'night', skyFrom: '#081030', skyTo: '#1a2a5c', fogFrom: '#0a1434', fogTo: '#1b2a55',
       hazardA: '#020308', hazardB: '#0b1230', peace: '#1f3b3a', stone: '#6a7080', rise: 0, props: 'stars', walls: '#141a2c', particles: 'none',
     },
   },

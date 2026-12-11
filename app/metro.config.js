@@ -4,6 +4,9 @@ const path = require('path');
 
 const config = getDefaultConfig(__dirname);
 
+// 3D models ship as assets
+if (!config.resolver.assetExts.includes('glb')) config.resolver.assetExts.push('glb');
+
 // three's CommonJS build calls Node's process.emitWarning, which React Native lacks.
 // Always resolve `three` to its ES module build.
 const threeModule = path.resolve(__dirname, 'node_modules/three/build/three.module.js');

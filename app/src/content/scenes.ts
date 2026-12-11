@@ -1,9 +1,17 @@
 import type { L10n } from '@/lib/i18n';
+import { DAY_EVENTS } from './dayEvents';
 
 export type ArtKind =
   | 'bed' | 'door' | 'water' | 'clothes' | 'mirror' | 'street' | 'bus' | 'market'
   | 'meal' | 'home' | 'moon' | 'mosque' | 'lantern' | 'dates' | 'stars' | 'mountain'
-  | 'crescent' | 'gift' | 'sea';
+  | 'crescent' | 'gift' | 'sea'
+  // branching-day scenes
+  | 'office' | 'school' | 'family' | 'masjid_in' | 'sickbed' | 'park' | 'friends' | 'relatives' | 'evening'
+  // day events
+  | 'graveyard';
+
+/** Scenes drawn inside a room (window + floor) rather than outdoors (hills + ground). */
+export const INDOOR: ArtKind[] = ['bed', 'door', 'water', 'clothes', 'mirror', 'meal', 'dates', 'office', 'school', 'family', 'masjid_in', 'sickbed', 'friends'];
 
 export type TimeOfDay = 'dawn' | 'morning' | 'day' | 'sunset' | 'night';
 
@@ -22,6 +30,8 @@ export type Scene = {
   duas: string[];
   /** set for scenes that only appear on an occasion */
   occasion?: string;
+  /** weather over the scene */
+  fx?: 'rain' | 'wind' | 'storm';
 };
 
 const s = (x: Scene) => x;
@@ -246,6 +256,92 @@ export const SCENES: Record<string, Scene> = {
       ar: 'هلال رقيق منخفض في الغرب بعد الغروب — بدأ شهر هجري جديد. كان النبي ﷺ يستقبله بهذا الدعاء.',
     },
   }),
+  // ───────── Branching day: what you chose ─────────
+  work: s({
+    id: 'work', act: 'sit', at: 0.3, art: 'office', time: 'morning', duas: ['work_rizq'],
+    title: { en: 'At work', bn: 'কর্মস্থলে', ar: 'في العمل' },
+    text: {
+      en: 'Your desk, your tools, your tasks. Work done honestly is worship. Ask for knowledge that benefits, provision that is pure, and deeds that are accepted.',
+      bn: 'আপনার ডেস্ক, আপনার কাজ। সততার সাথে করা কাজও ইবাদত। উপকারী জ্ঞান, পবিত্র রিজিক আর কবুল আমল চেয়ে নিন।',
+      ar: 'مكتبك وأدواتك ومهامك. العمل بأمانة عبادة. اسأل علمًا نافعًا ورزقًا طيبًا وعملًا متقبلًا.',
+    },
+  }),
+  school: s({
+    id: 'school', act: 'sit', at: 0.3, art: 'school', time: 'morning', duas: ['rabbi_zidni'],
+    title: { en: 'In class', bn: 'ক্লাসে', ar: 'في الفصل' },
+    text: {
+      en: 'Books open, the lesson begins. The Prophet ﷺ was told to ask for an increase in only one thing: knowledge.',
+      bn: 'বই খোলা, পাঠ শুরু হলো। নবী ﷺ-কে কেবল একটি জিনিসের বৃদ্ধি চাইতে বলা হয়েছিল: জ্ঞান।',
+      ar: 'الكتب مفتوحة والدرس يبدأ. أُمر النبي ﷺ أن يسأل الزيادة من شيء واحد: العلم.',
+    },
+  }),
+  help_home: s({
+    id: 'help_home', act: 'walk', at: 0.32, art: 'family', time: 'morning', duas: ['family_dua'],
+    title: { en: 'Helping at home', bn: 'ঘরের কাজে সাহায্য', ar: 'في خدمة الأهل' },
+    text: {
+      en: 'The Prophet ﷺ used to help his family at home. Sweep, carry, smile — and pray that your family be the coolness of your eyes.',
+      bn: 'নবী ﷺ ঘরে পরিবারের কাজে সাহায্য করতেন। ঝাড়ু দিন, বোঝা বইুন, হাসুন — আর দোয়া করুন পরিবার যেন হয় চোখের শীতলতা।',
+      ar: 'كان النبي ﷺ في مهنة أهله. اكنس واحمل وابتسم — وادعُ أن يكون أهلك قرة عين.',
+    },
+  }),
+  masjid: s({
+    id: 'masjid', act: 'walk', at: 0.36, art: 'masjid_in', time: 'day', duas: ['enter_masjid', 'leave_masjid'],
+    title: { en: 'Dhuhr at the masjid', bn: 'মসজিদে যোহর', ar: 'الظهر في المسجد' },
+    text: {
+      en: 'Right foot first through the door, asking for His mercy. After the prayer, left foot out, asking for His bounty.',
+      bn: 'ডান পা দিয়ে দরজা পেরোন, তাঁর রহমত চেয়ে। নামাজ শেষে বাম পা দিয়ে বের হন, তাঁর অনুগ্রহ চেয়ে।',
+      ar: 'قدّم رجلك اليمنى سائلًا رحمته، وبعد الصلاة اخرج باليسرى سائلًا فضله.',
+    },
+  }),
+  visit_sick: s({
+    id: 'visit_sick', act: 'sit', at: 0.26, art: 'sickbed', time: 'day', duas: ['visit_sick'],
+    title: { en: 'Visiting a sick friend', bn: 'অসুস্থ বন্ধুকে দেখতে', ar: 'عيادة صديق مريض' },
+    text: {
+      en: 'Your friend is pale but smiles when you walk in. Sit close, and say what the Prophet ﷺ used to say to the sick.',
+      bn: 'বন্ধু ফ্যাকাশে, তবু আপনাকে দেখে হাসলেন। কাছে বসুন, আর বলুন যা নবী ﷺ অসুস্থদের বলতেন।',
+      ar: 'صديقك شاحب لكنه يبتسم حين تدخل. اجلس قريبًا وقل ما كان النبي ﷺ يقوله للمريض.',
+    },
+  }),
+  park: s({
+    id: 'park', act: 'walk', at: 0.5, art: 'park', time: 'day', fx: 'rain', duas: ['rain'],
+    title: { en: 'Rain in the park', bn: 'পার্কে বৃষ্টি', ar: 'مطر في الحديقة' },
+    text: {
+      en: 'The clouds open. Children run for cover, the grass darkens, the air smells new. Rain is a mercy — ask that it be a beneficial one.',
+      bn: 'মেঘ ভেঙে বৃষ্টি নামল। শিশুরা দৌড়ে আশ্রয় খোঁজে, ঘাস গাঢ় হয়, বাতাসে নতুন গন্ধ। বৃষ্টি রহমত — চান যেন তা উপকারী হয়।',
+      ar: 'انفتحت الغيوم. يركض الأطفال، ويغمق العشب، وللهواء رائحة جديدة. المطر رحمة — فاسأل أن يكون نافعًا.',
+    },
+  }),
+  friends: s({
+    id: 'friends', act: 'sit', at: 0.24, art: 'friends', time: 'day', duas: ['sneeze'],
+    title: { en: 'With friends', bn: 'বন্ধুদের সাথে', ar: 'مع الأصدقاء' },
+    text: {
+      en: 'Tea, laughter, an old story. A friend sneezes and praises Allah — and the reply becomes a small gift of dua between you.',
+      bn: 'চা, হাসি, পুরোনো গল্প। এক বন্ধু হাঁচি দিয়ে আলহামদুলিল্লাহ বললেন — আর উত্তরটি হয়ে উঠল দোয়ার এক ছোট উপহার।',
+      ar: 'شاي وضحك وحكاية قديمة. يعطس صديق فيحمد الله — فيصير الرد هدية دعاء بينكما.',
+    },
+  }),
+  relatives: s({
+    id: 'relatives', act: 'enter', at: 0.48, art: 'relatives', time: 'night', duas: ['guest_dua'],
+    title: { en: 'Visiting relatives', bn: 'আত্মীয়ের বাড়িতে', ar: 'زيارة الأقارب' },
+    text: {
+      en: 'Lights in the window, food on the table, an aunt insisting you take more. Before you leave, pray for the household that fed you.',
+      bn: 'জানালায় আলো, টেবিলে খাবার, খালা জোর করছেন আরও নিতে। বিদায়ের আগে যাঁরা খাওয়ালেন তাঁদের জন্য দোয়া করুন।',
+      ar: 'أضواء في النافذة وطعام على المائدة وعمّة تُلحّ عليك أن تأكل المزيد. قبل أن تغادر، ادعُ لأهل البيت الذي أطعمك.',
+    },
+  }),
+  evening_walk: s({
+    id: 'evening_walk', act: 'walk', at: 0.55, art: 'evening', time: 'sunset', duas: ['evening'],
+    title: { en: 'Evening remembrance', bn: 'সন্ধ্যার যিকির', ar: 'أذكار المساء' },
+    text: {
+      en: 'The sky turns orange, then violet. Birds fly home. Walk slowly and hand your evening to the One who brings every night.',
+      bn: 'আকাশ কমলা থেকে বেগুনি হয়। পাখিরা ঘরে ফেরে। ধীরে হাঁটুন, আর সন্ধ্যাটা তাঁর কাছে সঁপে দিন যিনি প্রতিটি রাত আনেন।',
+      ar: 'تحمرّ السماء ثم تبنفسج. تعود الطيور إلى أعشاشها. امشِ على مهل وسلّم مساءك لمن يأتي بكل ليلة.',
+    },
+  }),
 };
 
-export const BASE_DAY = ['wake', 'toilet', 'wudu', 'dress', 'mirror', 'leave', 'ride', 'market', 'eat', 'ate', 'home', 'sleep'];
+// the thirty day events are scenes too
+for (const { slot: _slot, ...ev } of DAY_EVENTS) SCENES[ev.id] = ev;
+
+/** The shape of a day. Entries starting with '?' are choices (see choices.ts). */
+export const DAY_TEMPLATE = ['wake', 'toilet', 'wudu', 'dress', 'mirror', '?morning', '?midday', '?afternoon', 'home', '?evening', 'sleep'];

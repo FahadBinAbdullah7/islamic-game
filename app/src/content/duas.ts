@@ -1,3 +1,5 @@
+import { DAY_DUAS } from './dayDuas';
+import { TR_BN } from './trBn';
 /**
  * Dua & dhikr content.
  * Arabic, transliteration and translations are taken from Hisn al-Muslim and the cited
@@ -282,10 +284,105 @@ export const DUAS: Record<string, Dua> = {
     when: { en: 'The dua of Prophet Musa (as) — remembered on Ashura, the day Allah saved him.', bn: 'নবী মূসা (আ.)-এর দোয়া — আশুরায় স্মরণীয়, যেদিন আল্লাহ তাঁকে রক্ষা করেছিলেন।', ar: 'دعاء موسى عليه السلام — يُذكر في عاشوراء يوم نجّاه الله.' },
     source: 'Quran 28:24; Ashura: Sahih al-Bukhari 2004',
   },
+
+  // ───────── Branching-day duas ─────────
+  work_rizq: {
+    id: 'work_rizq',
+    ar: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا',
+    tr: "Allahumma inni as'aluka 'ilman nafi'an, wa rizqan tayyiban, wa 'amalan mutaqabbalan",
+    en: 'O Allah, I ask You for beneficial knowledge, good and pure provision, and deeds that are accepted.',
+    bn: 'হে আল্লাহ, আমি তোমার কাছে উপকারী জ্ঞান, পবিত্র রিজিক এবং কবুলযোগ্য আমল চাই।',
+    when: { en: 'The Prophet ﷺ said it in the morning, after Fajr — a good start to a working day.', bn: 'নবী ﷺ সকালে ফজরের পর এটি বলতেন — কাজের দিনের সুন্দর শুরু।', ar: 'كان النبي ﷺ يقوله صباحًا بعد الفجر — بداية طيبة ليوم العمل.' },
+    source: 'Sunan Ibn Majah 925',
+  },
+  rabbi_zidni: {
+    id: 'rabbi_zidni',
+    ar: 'رَبِّ زِدْنِي عِلْمًا',
+    tr: "Rabbi zidni 'ilma",
+    en: 'My Lord, increase me in knowledge.',
+    bn: 'হে আমার রব, আমার জ্ঞান বৃদ্ধি করে দাও।',
+    when: { en: 'Before study and learning — the one thing the Prophet ﷺ was told to ask for more of.', bn: 'পড়াশোনা ও শেখার আগে — একমাত্র জিনিস যা বেশি চাইতে নবী ﷺ-কে বলা হয়েছিল।', ar: 'قبل الدراسة والتعلّم — الشيء الوحيد الذي أُمر النبي ﷺ أن يستزيد منه.' },
+    source: 'Quran 20:114',
+  },
+  family_dua: {
+    id: 'family_dua',
+    ar: 'رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا',
+    tr: "Rabbana hab lana min azwajina wa dhurriyyatina qurrata a'yunin waj'alna lil-muttaqina imama",
+    en: 'Our Lord, grant us from our spouses and children comfort to our eyes, and make us an example for the righteous.',
+    bn: 'হে আমাদের রব, আমাদের স্ত্রী ও সন্তানদের আমাদের চোখের শীতলতা বানিয়ে দাও এবং আমাদের মুত্তাকীদের জন্য আদর্শ বানাও।',
+    when: { en: 'For your family — any time, especially when you are together.', bn: 'পরিবারের জন্য — যেকোনো সময়, বিশেষ করে একসাথে থাকলে।', ar: 'للأهل — في أي وقت، لا سيما عند الاجتماع.' },
+    source: 'Quran 25:74',
+  },
+  visit_sick: {
+    id: 'visit_sick',
+    ar: 'لَا بَأْسَ، طَهُورٌ إِنْ شَاءَ اللَّهُ',
+    tr: "La ba'sa, tahurun in sha' Allah",
+    en: 'No harm — it is a purification, if Allah wills.',
+    bn: 'কোনো ক্ষতি নেই — ইনশাআল্লাহ এটি পবিত্রতা (গুনাহ থেকে)।',
+    when: { en: 'What the Prophet ﷺ said when he visited someone who was ill.', bn: 'অসুস্থকে দেখতে গেলে নবী ﷺ এটি বলতেন।', ar: 'كان النبي ﷺ يقوله إذا دخل على مريض يعوده.' },
+    source: 'Sahih al-Bukhari 5656',
+  },
+  enter_masjid: {
+    id: 'enter_masjid',
+    ar: 'اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ',
+    tr: 'Allahumma-ftah li abwaba rahmatik',
+    en: 'O Allah, open for me the doors of Your mercy.',
+    bn: 'হে আল্লাহ, আমার জন্য তোমার রহমতের দরজাগুলো খুলে দাও।',
+    when: { en: 'Entering the masjid, right foot first.', bn: 'মসজিদে প্রবেশের সময়, ডান পা আগে দিয়ে।', ar: 'عند دخول المسجد، بالرجل اليمنى.' },
+    source: 'Sahih Muslim 713',
+  },
+  leave_masjid: {
+    id: 'leave_masjid',
+    ar: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ',
+    tr: "Allahumma inni as'aluka min fadlik",
+    en: 'O Allah, I ask You of Your bounty.',
+    bn: 'হে আল্লাহ, আমি তোমার অনুগ্রহ চাই।',
+    when: { en: 'Leaving the masjid, left foot first.', bn: 'মসজিদ থেকে বের হওয়ার সময়, বাম পা আগে দিয়ে।', ar: 'عند الخروج من المسجد، بالرجل اليسرى.' },
+    source: 'Sahih Muslim 713',
+  },
+  rain: {
+    id: 'rain',
+    ar: 'اللَّهُمَّ صَيِّبًا نَافِعًا',
+    tr: "Allahumma sayyiban nafi'a",
+    en: 'O Allah, (make it) a beneficial rain.',
+    bn: 'হে আল্লাহ, এটিকে উপকারী বৃষ্টি বানাও।',
+    when: { en: 'When it rains.', bn: 'বৃষ্টি হলে।', ar: 'عند نزول المطر.' },
+    source: 'Sahih al-Bukhari 1032',
+  },
+  guest_dua: {
+    id: 'guest_dua',
+    ar: 'اللَّهُمَّ بَارِكْ لَهُمْ فِيمَا رَزَقْتَهُمْ، وَاغْفِرْ لَهُمْ وَارْحَمْهُمْ',
+    tr: 'Allahumma barik lahum fima razaqtahum, waghfir lahum warhamhum',
+    en: 'O Allah, bless them in what You have provided for them, and forgive them and have mercy on them.',
+    bn: 'হে আল্লাহ, তুমি তাদের যে রিজিক দিয়েছ তাতে বরকত দাও, তাদের ক্ষমা করো এবং তাদের প্রতি দয়া করো।',
+    when: { en: 'A guest’s dua for the hosts after eating with them.', bn: 'মেহমান হয়ে খাওয়ার পর মেজবানের জন্য দোয়া।', ar: 'دعاء الضيف لأهل البيت بعد الطعام.' },
+    source: 'Sahih Muslim 2042',
+  },
+  sneeze: {
+    id: 'sneeze',
+    ar: 'الْحَمْدُ لِلَّهِ ・ يَرْحَمُكَ اللَّهُ ・ يَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ',
+    tr: 'Alhamdulillah · Yarhamuk-Allah · Yahdikumullahu wa yuslihu balakum',
+    en: 'The one who sneezes: “All praise is for Allah.” You reply: “May Allah have mercy on you.” They answer: “May Allah guide you and set your affairs right.”',
+    bn: 'হাঁচিদাতা: “আলহামদুলিল্লাহ।” আপনি: “আল্লাহ আপনার প্রতি রহম করুন।” তিনি: “আল্লাহ আপনাকে হেদায়েত দিন ও আপনার অবস্থা সুন্দর করুন।”',
+    when: { en: 'When someone sneezes and praises Allah.', bn: 'কেউ হাঁচি দিয়ে আলহামদুলিল্লাহ বললে।', ar: 'إذا عطس أحد وحمد الله.' },
+    source: 'Sahih al-Bukhari 6224',
+  },
+  evening: {
+    id: 'evening',
+    ar: 'اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ',
+    tr: 'Allahumma bika amsayna, wa bika asbahna, wa bika nahya, wa bika namutu, wa ilaykal-masir',
+    en: 'O Allah, by You we enter the evening and by You we enter the morning; by You we live and by You we die, and to You is the return.',
+    bn: 'হে আল্লাহ, তোমার নামে আমরা সন্ধ্যায় উপনীত হই ও সকালে উপনীত হই, তোমার নামে বাঁচি ও মরি, এবং তোমার কাছেই প্রত্যাবর্তন।',
+    when: { en: 'In the evening remembrance.', bn: 'সন্ধ্যার যিকিরে।', ar: 'في أذكار المساء.' },
+    source: 'Jami at-Tirmidhi 3391; Sunan Abi Dawud 5068',
+  },
 };
 
 export const dua = (id: string): Dua => {
-  const d = DUAS[id];
+  const d = DUAS[id] ?? DAY_DUAS[id];
   if (!d) throw new Error(`Unknown dua: ${id}`);
   return d;
 };
+
+/** how to pronounce it, written in the reader's script: Bangla letters in Bangla, Latin otherwise */
+export const translit = (d: Dua, lang: string) => (lang === 'bn' ? (TR_BN[d.id] ?? d.tr) : d.tr);

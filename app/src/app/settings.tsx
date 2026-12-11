@@ -53,6 +53,19 @@ export default function SettingsScreen() {
         ))}
       </View>
 
+      <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('moonView')}</Txt>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <Chip label={`📍 ${t('moonMyLocation')}`} active={st.moonView === 'location'} onPress={() => st.set({ moonView: 'location' })} />
+        <Chip label={t('moonNorth')} active={st.moonView === 'north'} onPress={() => st.set({ moonView: 'north' })} />
+        <Chip label={t('moonSouth')} active={st.moonView === 'south'} onPress={() => st.set({ moonView: 'south' })} />
+      </View>
+
+      <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('moonOnOpen')}</Txt>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Chip label={t('on')} active={st.moonOnOpen} onPress={() => st.set({ moonOnOpen: true })} />
+        <Chip label={t('off')} active={!st.moonOnOpen} onPress={() => st.set({ moonOnOpen: false })} />
+      </View>
+
       <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('notifications')}</Txt>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Chip label={t('on')} active={st.notify} onPress={() => st.set({ notify: true })} />

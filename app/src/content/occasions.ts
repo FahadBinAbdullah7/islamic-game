@@ -1,6 +1,8 @@
 import type { L10n } from '@/lib/i18n';
 import { addDays, toHijri, type Hijri } from '@/lib/hijri';
-import { BASE_DAY } from './scenes';
+import { CHOICES, type Choice } from './choices';
+import { DAY_EVENTS } from './dayEvents';
+import { DAY_TEMPLATE, SCENES } from './scenes';
 
 export type OccasionId =
   | 'jumuah' | 'white_days' | 'ramadan' | 'odd_night' | 'dhul_hijjah_ten' | 'arafah'
@@ -42,11 +44,24 @@ export function occasionsOn(date: Date, h: Hijri): OccasionId[] {
   return o;
 }
 
-/** Assemble the story for a given date from the base day and that day's occasions. */
-export function buildDayStory(date: Date, hijriOffset: number): { scenes: string[]; occasions: OccasionId[]; hijri: Hijri } {
+export type Step =
+  | { kind: 'scene'; id: string }
+  | { kind: 'choice'; id: string; choice: Choice; picked?: string };
+
+export type DayStory = {
+  /** what the player walks through: scenes, and choices; stops at the first unanswered choice */
+  steps: Step[];
+  /** every scene of the day, unanswered choices filled with their first option (for totals) */
+  scenes: string[];
+  occasions: OccasionId[];
+  hijri: Hijri;
+};
+
+/** Assemble the day for a date: the template, that day's occasions, and the choices made so far. */
+export function buildDayStory(date: Date, hijriOffset: number, picks: Record<string, string> = {}): DayStory {
   const hijri = toHijri(date, hijriOffset);
   const occ = occasionsOn(date, hijri);
-  let day = [...BASE_DAY];
+  let day = [...DAY_TEMPLATE];
   const has = (x: OccasionId) => occ.includes(x);
   const after = (anchor: string, ...ids: string[]) => {
     const i = day.indexOf(anchor);
@@ -64,26 +79,67 @@ export function buildDayStory(date: Date, hijriOffset: number): { scenes: string
   if (fasting) {
     if (has('ramadan')) after('wudu', 'suhoor');
     else if (has('white_days')) after('wudu', 'white_fast');
-    remove('eat', 'ate');
     after('home', 'iftar');
   }
   if (has('ashura')) after('wudu', 'ashura');
-  if (has('arafah')) after('market', 'arafah');
-  else if (has('dhul_hijjah_ten')) after('ride', 'dh_ten');
+  if (has('arafah')) after('?midday', 'arafah');
+  else if (has('dhul_hijjah_ten')) after('?morning', 'dh_ten');
   if (has('jumuah')) {
     after('dress', 'jumuah_morning');
     before('home', 'jumuah_hour');
   }
   if (eid) {
     after('dress', 'eid_morning');
-    day = day.map((x) => (x === 'market' ? 'eid_visit' : x));
+    remove('?morning'); // no work or school on Eid
   }
+  // this day's own event: thirty days, thirty different things
+  const ev = DAY_EVENTS[(hijri.day - 1) % DAY_EVENTS.length];
+  const anchor = { morning: '?morning', midday: '?midday', afternoon: '?afternoon', night: '' }[ev.slot];
+  if (anchor && day.includes(anchor)) after(anchor, ev.id);
+  else if (ev.slot === 'night') before('sleep', ev.id);
+  else before('home', ev.id);
   if (has('odd_night')) before('sleep', 'qadr_night');
   if (has('new_month') || has('new_year')) before('sleep', 'crescent');
 
-  // white_fast scene replaced by suhoor on Ramadan; avoid duplicates
-  day = day.filter((x, i) => day.indexOf(x) === i);
-  return { scenes: day, occasions: occ, hijri };
+  // the options a choice offers today: no lunch while fasting, Eid visits instead of the market
+  const optionsFor = (ch: Choice): Choice => ({
+    ...ch,
+    options: ch.options
+      .map((o) => ({
+        ...o,
+        art: eid && o.id === 'market' ? ('gift' as const) : o.art,
+        label: eid && o.id === 'market' ? SCENES.eid_visit.title : o.label,
+        scenes: o.scenes
+          .filter((x) => !(fasting && (x === 'eat' || x === 'ate')))
+          .map((x) => (eid && x === 'market' ? 'eid_visit' : x)),
+      }))
+      .filter((o) => o.scenes.length > 0),
+  });
+
+  const steps: Step[] = [];
+  const scenes: string[] = [];
+  let open = true; // still before the first unanswered choice
+  for (const beat of day) {
+    if (!beat.startsWith('?')) {
+      scenes.push(beat);
+      if (open) steps.push({ kind: 'scene', id: beat });
+      continue;
+    }
+    const choice = optionsFor(CHOICES[beat.slice(1)]);
+    const opt = choice.options.find((o) => o.id === picks[choice.id]);
+    scenes.push(...(opt ?? choice.options[0]).scenes);
+    if (!open) continue;
+    steps.push({ kind: 'choice', id: choice.id, choice, picked: opt?.id });
+    if (opt) for (const id of opt.scenes) steps.push({ kind: 'scene', id });
+    else open = false;
+  }
+  const uniq = <T,>(xs: T[], key: (x: T) => string) => xs.filter((x, i) => xs.findIndex((y) => key(y) === key(x)) === i);
+  return {
+    steps: uniq(steps, (x) => `${x.kind}:${x.id}`),
+    scenes: uniq(scenes, (x) => x),
+    occasions: occ,
+    hijri,
+  };
 }
 
 /** Next occurrences of major occasions, for the calendar's "upcoming" list. */

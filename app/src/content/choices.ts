@@ -1,0 +1,90 @@
+import type { L10n } from '@/lib/i18n';
+import type { ArtKind, TimeOfDay } from './scenes';
+
+export type ChoiceOption = { id: string; art: ArtKind; label: L10n; hint: L10n; scenes: string[] };
+export type Choice = { id: string; time: TimeOfDay; art: ArtKind; prompt: L10n; options: ChoiceOption[] };
+
+const c = (x: Choice) => x;
+
+/** The forks in the day. The player picks one option; its scenes play next. */
+export const CHOICES: Record<string, Choice> = {
+  morning: c({
+    id: 'morning', time: 'morning', art: 'street',
+    prompt: { en: 'A new morning. Where are you heading?', bn: 'নতুন সকাল। কোথায় যাবেন?', ar: 'صباح جديد. إلى أين تتجه؟' },
+    options: [
+      {
+        id: 'work', art: 'office', scenes: ['leave', 'ride', 'work'],
+        label: { en: 'To work', bn: 'কাজে', ar: 'إلى العمل' },
+        hint: { en: 'Earn a halal living', bn: 'হালাল রিজিকের খোঁজে', ar: 'طلبًا للرزق الحلال' },
+      },
+      {
+        id: 'school', art: 'school', scenes: ['leave', 'ride', 'school'],
+        label: { en: 'To school', bn: 'স্কুলে', ar: 'إلى المدرسة' },
+        hint: { en: 'Seek beneficial knowledge', bn: 'উপকারী জ্ঞানের খোঁজে', ar: 'طلبًا للعلم النافع' },
+      },
+      {
+        id: 'home', art: 'family', scenes: ['help_home'],
+        label: { en: 'Stay home', bn: 'বাড়িতে থাকি', ar: 'أبقى في البيت' },
+        hint: { en: 'Help your family', bn: 'পরিবারকে সাহায্য করুন', ar: 'أعِن أهلك' },
+      },
+    ],
+  }),
+  midday: c({
+    id: 'midday', time: 'day', art: 'street',
+    prompt: { en: 'The sun is high. What will you do?', bn: 'সূর্য মাথার উপরে। কী করবেন?', ar: 'الشمس في كبد السماء. ماذا ستفعل؟' },
+    options: [
+      {
+        id: 'lunch', art: 'meal', scenes: ['eat', 'ate'],
+        label: { en: 'Have lunch', bn: 'দুপুরের খাবার', ar: 'الغداء' },
+        hint: { en: 'Eat with gratitude', bn: 'কৃতজ্ঞতার সাথে খান', ar: 'كُل شاكرًا' },
+      },
+      {
+        id: 'market', art: 'market', scenes: ['market'],
+        label: { en: 'Go to the market', bn: 'বাজারে যাই', ar: 'إلى السوق' },
+        hint: { en: 'Remember Allah where people forget', bn: 'যেখানে মানুষ ভোলে, সেখানে স্মরণ', ar: 'اذكر الله حيث يغفل الناس' },
+      },
+      {
+        id: 'masjid', art: 'masjid_in', scenes: ['masjid'],
+        label: { en: 'Dhuhr at the masjid', bn: 'মসজিদে যোহর', ar: 'الظهر في المسجد' },
+        hint: { en: 'Walk to the house of Allah', bn: 'আল্লাহর ঘরের দিকে', ar: 'امشِ إلى بيت الله' },
+      },
+    ],
+  }),
+  afternoon: c({
+    id: 'afternoon', time: 'day', art: 'park',
+    prompt: { en: 'The afternoon is yours.', bn: 'বিকেলটা আপনার।', ar: 'العصر لك.' },
+    options: [
+      {
+        id: 'sick', art: 'sickbed', scenes: ['visit_sick'],
+        label: { en: 'Visit a sick friend', bn: 'অসুস্থ বন্ধুকে দেখতে', ar: 'عيادة صديق مريض' },
+        hint: { en: 'Angels pray for the visitor', bn: 'ফেরেশতারা দোয়া করেন', ar: 'تصلّي عليه الملائكة' },
+      },
+      {
+        id: 'park', art: 'park', scenes: ['park'],
+        label: { en: 'Walk in the park', bn: 'পার্কে হাঁটা', ar: 'نزهة في الحديقة' },
+        hint: { en: 'Clouds are gathering…', bn: 'মেঘ জমছে…', ar: 'الغيوم تتجمع…' },
+      },
+      {
+        id: 'friends', art: 'friends', scenes: ['friends'],
+        label: { en: 'Sit with friends', bn: 'বন্ধুদের সাথে বসা', ar: 'مجلس الأصدقاء' },
+        hint: { en: 'Good company, good words', bn: 'ভালো সঙ্গ, ভালো কথা', ar: 'صحبة طيبة وكلمة طيبة' },
+      },
+    ],
+  }),
+  evening: c({
+    id: 'evening', time: 'sunset', art: 'home',
+    prompt: { en: 'Evening falls. How will you spend it?', bn: 'সন্ধ্যা নামছে। কীভাবে কাটাবেন?', ar: 'حلّ المساء. كيف ستقضيه؟' },
+    options: [
+      {
+        id: 'relatives', art: 'relatives', scenes: ['relatives'],
+        label: { en: 'Visit relatives', bn: 'আত্মীয়ের বাড়ি', ar: 'زيارة الأقارب' },
+        hint: { en: 'Keep the ties of kinship', bn: 'আত্মীয়তার বন্ধন রক্ষা', ar: 'صِلة الرحم' },
+      },
+      {
+        id: 'walk', art: 'evening', scenes: ['evening_walk'],
+        label: { en: 'Evening adhkar walk', bn: 'সন্ধ্যার যিকির', ar: 'أذكار المساء' },
+        hint: { en: 'Greet the night with remembrance', bn: 'যিকিরে রাতকে স্বাগত', ar: 'استقبل الليل بالذكر' },
+      },
+    ],
+  }),
+};

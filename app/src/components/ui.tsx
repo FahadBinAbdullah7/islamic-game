@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { dua as getDua } from '@/content/duas';
+import { dua as getDua, translit } from '@/content/duas';
 import { useT } from '@/lib/i18n';
 
 export const C = {
@@ -84,7 +84,7 @@ export function DuaBlock({ id, compact }: { id: string; compact?: boolean }) {
   return (
     <View style={{ gap: 8 }}>
       <Text style={[s.arabic, compact && { fontSize: 24, lineHeight: 44 }]}>{d.ar}</Text>
-      <Txt style={s.translit}>{d.tr}</Txt>
+      <Txt style={lang === 'bn' ? [s.translit, { fontStyle: 'normal' }] : s.translit}>{translit(d, lang)}</Txt>
       {lang !== 'ar' && <Txt style={s.meaning}>{lang === 'bn' ? d.bn : d.en}</Txt>}
       {!compact && (
         <Txt style={s.meta}>

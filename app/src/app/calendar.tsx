@@ -1,8 +1,10 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Button, C, Card, Screen, Txt, s } from '@/components/ui';
-import { MAJOR, OCCASION_NAMES, occasionsOn, upcoming } from '@/content/occasions';
+import { fmtDay } from '@/components/Upcoming';
+import { Button, C, Card, DuaBlock, Screen, Txt, s } from '@/components/ui';
+import { EVENT_GUIDE, upcomingEvents } from '@/content/events';
+import { MAJOR, OCCASION_NAMES, occasionsOn } from '@/content/occasions';
 import { dateKey, fromKey, HIJRI_MONTHS, startOfDay, toHijri } from '@/lib/hijri';
 import { useT } from '@/lib/i18n';
 import { useApp } from '@/lib/store';
@@ -16,9 +18,11 @@ const WEEK = {
 export default function CalendarScreen() {
   const { t, l, n, lang } = useT();
   const offset = useApp((x) => x.hijriOffset);
+  const params = useLocalSearchParams<{ date?: string }>();
   const today = startOfDay(new Date());
-  const [month, setMonth] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
-  const [sel, setSel] = useState(today);
+  const initial = params.date ? fromKey(params.date) : today;
+  const [month, setMonth] = useState(new Date(initial.getFullYear(), initial.getMonth(), 1));
+  const [sel, setSel] = useState(initial);
 
   const cells = useMemo(() => {
     const first = month.getDay();
@@ -30,7 +34,7 @@ export default function CalendarScreen() {
   }, [month]);
 
   const todayKey = dateKey(today);
-  const next = useMemo(() => upcoming(fromKey(todayKey), offset), [todayKey, offset]);
+  const next = useMemo(() => upcomingEvents(fromKey(todayKey), offset), [todayKey, offset]);
   const selH = toHijri(sel, offset);
   const selOcc = occasionsOn(sel, selH);
   const locale = lang === 'bn' ? 'bn-BD' : lang === 'ar' ? 'ar' : 'en-GB';
@@ -87,22 +91,51 @@ export default function CalendarScreen() {
         <Txt style={{ color: C.gold }}>
           {n(selH.day)} {HIJRI_MONTHS[lang][selH.month - 1]} {n(selH.year)}
         </Txt>
-        {selOcc.map((o) => (
-          <Txt key={o}>✦ {l(OCCASION_NAMES[o])}</Txt>
-        ))}
+        {selOcc.map((o) => {
+          const g = MAJOR.includes(o) ? EVENT_GUIDE[o] : undefined;
+          return (
+            <View key={o} style={{ gap: 8 }}>
+              <Txt style={{ fontWeight: '700', fontSize: 16 }}>
+                {g?.icon ?? '✦'} {l(OCCASION_NAMES[o])}
+              </Txt>
+              {g && (
+                <>
+                  <Txt style={{ color: C.gold, fontSize: 13, fontWeight: '700' }}>{t('whatToDo')}</Txt>
+                  <Txt style={{ lineHeight: 21 }}>{l(g.todo)}</Txt>
+                  {g.duas.length > 0 && <Txt style={{ color: C.gold, fontSize: 13, fontWeight: '700' }}>{t('duasToRead')}</Txt>}
+                  {g.duas.map((d) => (
+                    <View key={d} style={{ backgroundColor: '#0e1322', borderRadius: 14, padding: 10 }}>
+                      <DuaBlock id={d} compact />
+                    </View>
+                  ))}
+                </>
+              )}
+            </View>
+          );
+        })}
         <Button kind="ghost" label={t('previewStory')} onPress={() => router.push({ pathname: '/story', params: { date: dateKey(sel) } })} />
       </Card>
 
       <Txt style={{ fontSize: 16, fontWeight: '600' }}>{t('upcoming')}</Txt>
-      {next.map(({ id, date }) => {
-        const days = Math.round((date.getTime() - today.getTime()) / 86_400_000);
-        return (
-          <Card key={id} onPress={() => { setSel(date); setMonth(new Date(date.getFullYear(), date.getMonth(), 1)); }} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Txt style={{ fontWeight: '600' }}>{l(OCCASION_NAMES[id])}</Txt>
-            <Txt style={s.muted}>{days === 0 ? t('isToday') : t('inDays', { n: days })}</Txt>
-          </Card>
-        );
-      })}
+      {next.map(({ id, start: date, days }) => (
+        <Card
+          key={id}
+          onPress={() => {
+            setSel(date);
+            setMonth(new Date(date.getFullYear(), date.getMonth(), 1));
+          }}
+          style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}
+        >
+          <Txt style={{ fontWeight: '600', flex: 1 }}>
+            {EVENT_GUIDE[id]?.icon ?? '✦'} {l(OCCASION_NAMES[id])}
+          </Txt>
+          <View style={{ alignItems: 'flex-end' }}>
+            <Txt style={{ color: C.gold, fontWeight: '700' }}>{days < 0 ? t('underWay', { n: n(1 - days) }) : days === 0 ? t('isToday') : t('inDays', { n: n(days) })}</Txt>
+            <Txt style={s.muted}>≈ {fmtDay(date, lang)}</Txt>
+          </View>
+        </Card>
+      ))}
+      <Txt style={[s.muted, { textAlign: 'center' }]}>{t('approxNote')}</Txt>
     </Screen>
   );
 }

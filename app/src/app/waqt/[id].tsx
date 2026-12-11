@@ -1,27 +1,60 @@
 import * as Haptics from 'expo-haptics';
-import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, C } from '@/components/ui';
-import { dua } from '@/content/duas';
-import { segmentAt, totalCount, WAQT_GAMES } from '@/content/waqtGames';
+import { dua, translit } from '@/content/duas';
+import { gameFor } from '@/content/gameDays';
+import { segmentAt, totalCount } from '@/content/waqtGames';
 import { RunnerScene } from '@/game/RunnerScene';
+import { useGameAudio } from '@/game/useGameAudio';
 import { fromKey } from '@/lib/hijri';
 import { useT } from '@/lib/i18n';
 import { slotsFor, slotState, WAQT_NAMES, type WaqtId } from '@/lib/prayer';
 import { useApp, usePrayerSettings } from '@/lib/store';
 
-export default function WaqtGameScreen() {
+/** Deep links can arrive before setup (no location yet): send those to home/onboarding. */
+export default function WaqtGameRoute() {
+  const settings = usePrayerSettings();
+  return settings ? <WaqtGameScreen /> : <Redirect href="/" />;
+}
+
+function WaqtGameScreen() {
   const { id, day } = useLocalSearchParams<{ id: WaqtId; day: string }>();
   const { t, l, n, lang } = useT();
-  const game = WAQT_GAMES[id];
+  const hijriOffset = useApp((x) => x.hijriOffset);
+  // a different world every day of the Hijri month
+  const game = useMemo(() => gameFor(id, fromKey(day), hijriOffset), [id, day, hijriOffset]);
   const total = totalCount(game);
   const settings = usePrayerSettings()!;
   const completeWaqt = useApp((x) => x.completeWaqt);
+  const sound = useApp((x) => x.sound);
+  const setApp = useApp((x) => x.set);
+  const audio = useGameAudio(game.theme.surface, sound);
   const [count, setCount] = useState(0);
   const [result, setResult] = useState<'on_time' | 'late' | null>(null);
   const lastTap = useRef(0);
+  const bump = useState(() => new Animated.Value(1))[0];
+  const burst = useState(() => new Animated.Value(0))[0];
+  const hint = useState(() => new Animated.Value(0))[0];
+  const panel = useState(() => new Animated.Value(0))[0];
+  const [burstText, setBurstText] = useState('');
+
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(hint, { toValue: 1, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(hint, { toValue: 0, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [hint]);
+
+  useEffect(() => {
+    if (result) Animated.spring(panel, { toValue: 1, friction: 7, tension: 60, useNativeDriver: true }).start();
+  }, [result, panel]);
 
   const slot = useMemo(() => slotsFor(fromKey(day), settings).find((x) => x.waqt === id)!, [day, id, settings]);
   // show the dhikr just said (count 1 = first tap); before the first tap, show the first one at 0
@@ -37,11 +70,23 @@ export default function WaqtGameScreen() {
     const next = count + 1;
     setCount(next);
     const boundary = count > 0 && segmentAt(game, next - 1).seg !== seg;
+    audio.step();
+    audio.progress(next / total);
+    if (boundary) audio.chime();
+    const milestone = next % 10 === 0 && next < total;
+    bump.setValue(milestone || boundary ? 1.45 : 1.22);
+    Animated.spring(bump, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true }).start();
+    if (milestone || boundary) {
+      setBurstText(boundary ? '✦' : `+10 ✨`);
+      burst.setValue(0);
+      Animated.timing(burst, { toValue: 1, duration: 1100, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    }
     Haptics.impactAsync(boundary ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     if (next >= total) {
       const st = slotState(slot, new Date());
       const c = st === 'open' ? 'on_time' : 'late';
       completeWaqt(day, id, c);
+      setTimeout(() => audio.complete(), 500);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       setTimeout(() => setResult(c), 3600);
     }
@@ -53,20 +98,47 @@ export default function WaqtGameScreen() {
 
       <Pressable style={StyleSheet.absoluteFill} onPress={tap} accessibilityRole="button" accessibilityLabel={`${d.tr} ${count + 1}`}>
         <SafeAreaView style={{ flex: 1 }} pointerEvents="none">
-          <View style={st.hud}>
-            <Text style={st.waqt}>{l(WAQT_NAMES[id])} · {l(game.title)}</Text>
+          <Text style={st.waqt}>{l(WAQT_NAMES[id]).toUpperCase()} · {l(game.world)}</Text>
+          <View style={st.card}>
             <Text style={st.arabic}>{d.ar}</Text>
-            <Text style={st.tr}>{d.tr}</Text>
+            <Text style={st.tr}>{translit(d, lang)}</Text>
             {lang !== 'ar' && <Text style={st.meaning}>{lang === 'bn' ? d.bn : d.en}</Text>}
-            <Text style={st.counter}>{n(shown.inSeg + 1)}<Text style={st.of}> / {n(seg.count)}</Text></Text>
-            <View style={st.bar}>
-              <View style={[st.fill, { width: `${(count / total) * 100}%` }]} />
-            </View>
+          </View>
+          <View style={st.scoreRow}>
+            <Animated.View style={[st.badge, { transform: [{ scale: bump }] }]}>
+              <Text style={st.badgeNum}>{n(shown.inSeg + 1)}</Text>
+              <Text style={st.badgeOf}>/ {n(seg.count)}</Text>
+            </Animated.View>
+            <Animated.Text
+              style={[
+                st.burst,
+                { opacity: burst.interpolate({ inputRange: [0, 0.15, 0.7, 1], outputRange: [0, 1, 1, 0] }) },
+                { transform: [{ translateY: burst.interpolate({ inputRange: [0, 1], outputRange: [0, -46] }) }, { scale: burst.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0.6, 1.15, 1] }) }] },
+              ]}>
+              {burstText}
+            </Animated.Text>
+          </View>
+          <View style={st.bar}>
+            <View style={[st.fill, { width: `${(count / total) * 100}%` }]} />
+            {Array.from({ length: 9 }, (_, k) => (
+              <View key={k} style={[st.tick, { left: `${(k + 1) * 10}%` }, count >= ((k + 1) * total) / 10 && st.tickOn]} />
+            ))}
           </View>
           <View style={{ flex: 1 }} />
-          {count === 0 && <Text style={st.hint}>{t('tapToStep')}</Text>}
+          {count === 0 && (
+            <Animated.View style={[st.hintWrap, { opacity: hint.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }), transform: [{ translateY: hint.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) }] }]}>
+              <Text style={st.hintHand}>👆</Text>
+              <Text style={st.hint}>{t('tapToStep')}</Text>
+            </Animated.View>
+          )}
         </SafeAreaView>
       </Pressable>
+
+      <SafeAreaView style={st.mute} pointerEvents="box-none">
+        <Pressable onPress={() => setApp({ sound: !sound })} hitSlop={14} accessibilityLabel={t(sound ? 'soundOff' : 'soundOn')}>
+          <Text style={{ color: '#fff', fontSize: 20, opacity: 0.8 }}>{sound ? '🔊' : '🔇'}</Text>
+        </Pressable>
+      </SafeAreaView>
 
       <SafeAreaView style={st.close} pointerEvents="box-none">
         <Pressable onPress={() => router.back()} hitSlop={14} accessibilityLabel={t('back')}>
@@ -76,12 +148,12 @@ export default function WaqtGameScreen() {
 
       {result && (
         <View style={st.overlay}>
-          <View style={st.panel}>
+          <Animated.View style={[st.panel, { opacity: panel, transform: [{ translateY: panel.interpolate({ inputRange: [0, 1], outputRange: [80, 0] }) }] }]}>
             <Text style={{ fontSize: 40, textAlign: 'center' }}>{result === 'on_time' ? '🌳' : '🌼'}</Text>
             <Text style={st.doneTitle}>{t('complete')}</Text>
             <Text style={st.doneText}>{result === 'on_time' ? t('plantedTree') : t('plantedFlower')}</Text>
             <Button label={t('finish')} onPress={() => router.back()} />
-          </View>
+          </Animated.View>
         </View>
       )}
     </View>
@@ -90,19 +162,52 @@ export default function WaqtGameScreen() {
 
 const shadow = { textShadowColor: 'rgba(0,0,0,0.65)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 1 } };
 const st = StyleSheet.create({
-  hud: { alignItems: 'center', paddingHorizontal: 24, paddingTop: 18, gap: 4 },
-  waqt: { color: '#fff', opacity: 0.75, fontSize: 13, ...shadow },
-  arabic: { color: '#fff', fontSize: 40, lineHeight: 70, textAlign: 'center', writingDirection: 'rtl', ...shadow },
-  tr: { color: '#fff', fontSize: 18, fontWeight: '600', ...shadow },
-  meaning: { color: '#fff', fontSize: 14, opacity: 0.9, textAlign: 'center', ...shadow },
-  counter: { color: '#fff', fontSize: 34, fontWeight: '700', marginTop: 14, ...shadow },
-  of: { fontSize: 18, opacity: 0.7, fontWeight: '400' },
-  bar: { width: '70%', height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.25)', marginTop: 6 },
-  fill: { height: 5, borderRadius: 3, backgroundColor: '#f3dfb0' },
-  hint: { color: '#fff', textAlign: 'center', marginBottom: 40, opacity: 0.85, fontSize: 15, ...shadow },
+  waqt: { color: C.gold, opacity: 0.95, fontSize: 12, fontWeight: '700', letterSpacing: 1.2, textAlign: 'center', marginTop: 16, ...shadow },
+  card: {
+    marginHorizontal: 22,
+    marginTop: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 22,
+    backgroundColor: 'rgba(8,10,14,0.42)',
+    borderWidth: 1,
+    borderColor: 'rgba(243,223,176,0.35)',
+    alignItems: 'center',
+    gap: 2,
+  },
+  arabic: { color: '#fff', fontSize: 38, lineHeight: 66, textAlign: 'center', writingDirection: 'rtl', ...shadow },
+  tr: { color: '#fff', fontSize: 17, fontWeight: '700', ...shadow },
+  meaning: { color: '#fff', fontSize: 13, opacity: 0.88, textAlign: 'center', ...shadow },
+  scoreRow: { alignItems: 'center', marginTop: -14 },
+  badge: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 4,
+    paddingHorizontal: 18,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: '#f3dfb0',
+    borderWidth: 2,
+    borderColor: '#fff6dc',
+    shadowColor: '#f3c56b',
+    shadowOpacity: 0.8,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  badgeNum: { color: '#2a1c08', fontSize: 30, fontWeight: '800' },
+  badgeOf: { color: '#5a4320', fontSize: 15, fontWeight: '700' },
+  burst: { position: 'absolute', top: -6, color: '#ffe9a8', fontSize: 22, fontWeight: '800', ...shadow },
+  bar: { alignSelf: 'center', width: '68%', height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.22)', marginTop: 10, overflow: 'hidden' },
+  fill: { height: 7, borderRadius: 4, backgroundColor: '#f3dfb0' },
+  tick: { position: 'absolute', top: 1, width: 2, height: 5, marginLeft: -1, backgroundColor: 'rgba(255,255,255,0.35)' },
+  tickOn: { backgroundColor: 'rgba(90,60,20,0.55)' },
+  hintWrap: { alignItems: 'center', marginBottom: 36, gap: 2 },
+  hintHand: { fontSize: 28 },
+  hint: { color: '#fff', textAlign: 'center', opacity: 0.95, fontSize: 15, fontWeight: '600', ...shadow },
   close: { position: 'absolute', top: 0, right: 0, padding: 18 },
-  overlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
-  panel: { backgroundColor: C.card, margin: 16, marginBottom: 40, borderRadius: 22, padding: 22, gap: 12 },
+  mute: { position: 'absolute', top: 0, left: 0, padding: 18 },
+  overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
+  panel: { backgroundColor: C.card, margin: 16, marginBottom: 40, borderRadius: 22, padding: 22, gap: 12, borderWidth: 1, borderColor: 'rgba(243,223,176,0.3)' },
   doneTitle: { color: C.gold, fontSize: 22, fontWeight: '700', textAlign: 'center' },
   doneText: { color: C.text, fontSize: 15, textAlign: 'center', lineHeight: 22 },
 });
