@@ -149,7 +149,7 @@ export function ShareDua({ id }: { id: string }) {
       hitSlop={6}
       style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, borderWidth: 1, borderColor: '#2f4a33', backgroundColor: pressed ? '#1d3325' : '#14271c' }]}
     >
-      <Text style={{ color: C.green, fontSize: 12, fontWeight: '600' }}>📤 {t('share')}</Text>
+      <Text style={{ color: C.green, fontSize: 12, fontWeight: '600' }}>{t('share')}</Text>
     </Pressable>
   );
 }
@@ -167,7 +167,7 @@ export function SourceLinks({ source }: { source: string }) {
           accessibilityRole="link"
           style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, borderWidth: 1, borderColor: '#5b4a22', backgroundColor: pressed ? '#2a2414' : '#1a1710' }]}
         >
-          <Text style={{ color: C.gold, fontSize: 12, fontWeight: '600' }}>📖 {r.label} ↗</Text>
+          <Text style={{ color: C.gold, fontSize: 12, fontWeight: '600' }}>{r.label} ↗</Text>
         </Pressable>
       ))}
     </View>

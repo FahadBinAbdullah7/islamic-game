@@ -19,6 +19,7 @@ import { dateKey, fromKey, HIJRI_MONTHS, startOfDay } from '@/lib/hijri';
 import { useT, type StrKey } from '@/lib/i18n';
 import { moonAt } from '@/lib/moon';
 import { computeStreak, currentPrayerDay, fmtDuration, fmtTime, slotsFor, slotState, WAQT_NAMES, type SlotState, type WaqtId } from '@/lib/prayer';
+import { dayId, todaysDuas } from '@/content/today';
 import { useApp, usePrayerSettings } from '@/lib/store';
 
 function useNow(ms = 30_000) {
@@ -96,6 +97,8 @@ function Home() {
   const hijriOffset = useApp((x) => x.hijriOffset);
   const storyRead = useApp((x) => x.storyRead);
   const journal = useApp((x) => x.journal);
+  const recited = useApp((x) => x.recited);
+  const todayRead = recited?.day === dayId() ? todaysDuas().filter((id) => recited.ids.includes(id)).length : 0;
   const garden = useApp((x) => x.garden);
   const location = useApp((x) => x.location);
   const moonView = useApp((x) => x.moonView);
@@ -309,6 +312,12 @@ function Home() {
             title={t('journal')}
             sub={t('journalSub', { n: n(Object.keys(journal).length) })}
             onPress={() => router.push('/journal')}
+          />
+          <Tile
+            icon={<Text style={hs.emoji}>✓</Text>}
+            title={t('todayDuas')}
+            sub={t('todaySub', { a: n(todayRead), b: n(5) })}
+            onPress={() => router.push('/today')}
           />
           <Tile
             anchor={mark('garden')}

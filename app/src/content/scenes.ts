@@ -338,6 +338,51 @@ export const SCENES: Record<string, Scene> = {
       ar: 'تحمرّ السماء ثم تبنفسج. تعود الطيور إلى أعشاشها. امشِ على مهل وسلّم مساءك لمن يأتي بكل ليلة.',
     },
   }),
+  journey: s({
+    id: 'journey', act: 'board', at: 0.2, art: 'bus', time: 'morning', duas: ['ride_vehicle'],
+    title: { en: 'Setting out on a journey', bn: 'সফরে রওনা', ar: 'الخروج إلى السفر' },
+    text: {
+      en: 'A bag on your shoulder, a long road ahead. Before the wheels turn, remember who made this ride carry you — and that every road ends with a return to Him.',
+      bn: 'কাঁধে ব্যাগ, সামনে লম্বা পথ। চাকা ঘোরার আগে মনে করুন কে এই বাহনকে আপনার বশ করে দিলেন — আর প্রতিটি পথ শেষে তাঁর কাছেই ফেরা।',
+      ar: 'حقيبة على كتفك وطريق طويل أمامك. قبل أن تدور العجلات تذكّر من سخّر لك هذه المركبة، وأن كل طريق ينتهي بالرجوع إليه.',
+    },
+  }),
+  arrive: s({
+    id: 'arrive', act: 'walk', at: 0.55, art: 'mountain', time: 'day', duas: ['new_place'],
+    title: { en: 'Arriving somewhere new', bn: 'নতুন জায়গায় পৌঁছানো', ar: 'الوصول إلى مكان جديد' },
+    text: {
+      en: 'New hills, new air, people you do not know. Before you unpack, put yourself under Allah’s perfect words — nothing there will harm you until you leave.',
+      bn: 'নতুন পাহাড়, নতুন বাতাস, অচেনা মানুষ। ব্যাগ খোলার আগে নিজেকে আল্লাহর পরিপূর্ণ কালিমার আশ্রয়ে দিন — সেখান থেকে চলে যাওয়া পর্যন্ত কিছুই ক্ষতি করবে না।',
+      ar: 'تلال جديدة وهواء جديد وناس لا تعرفهم. قبل أن تفرغ متاعك احتمِ بكلمات الله التامات، فلن يضرك شيء حتى ترحل.',
+    },
+  }),
+  windstorm: s({
+    id: 'windstorm', act: 'walk', at: 0.45, art: 'street', time: 'day', fx: 'storm', duas: ['wind_storm'],
+    title: { en: 'A sudden storm', bn: 'হঠাৎ ঝড়', ar: 'عاصفة مفاجئة' },
+    text: {
+      en: 'The sky darkens, dust lifts from the road, the trees bend. The Prophet ﷺ would grow serious at a wind like this — and ask Allah for its good, not its harm.',
+      bn: 'আকাশ কালো হয়ে আসে, রাস্তা থেকে ধুলো ওড়ে, গাছ নুয়ে পড়ে। এমন বাতাসে নবী ﷺ গম্ভীর হয়ে যেতেন — আর আল্লাহর কাছে এর কল্যাণ চাইতেন, অনিষ্ট নয়।',
+      ar: 'تظلم السماء ويتطاير الغبار وتنحني الأشجار. كان النبي ﷺ يتغير وجهه عند الريح، ويسأل الله خيرها ويستعيذ من شرها.',
+    },
+  }),
+  shelter: s({
+    id: 'shelter', act: 'enter', at: 0.5, art: 'home', time: 'sunset', fx: 'rain', duas: ['rain'],
+    title: { en: 'Rain after the wind', bn: 'ঝড়ের পর বৃষ্টি', ar: 'المطر بعد الريح' },
+    text: {
+      en: 'The wind passes and soft rain begins. You step inside, safe, and pray that it is a rain of benefit.',
+      bn: 'বাতাস থেমে নরম বৃষ্টি শুরু হয়। আপনি নিরাপদে ঘরে ঢোকেন, আর দোয়া করেন এ যেন উপকারী বৃষ্টি হয়।',
+      ar: 'تهدأ الريح ويبدأ مطر لطيف. تدخل بيتك آمنًا وتدعو أن يكون صيّبًا نافعًا.',
+    },
+  }),
+  protect_evening: s({
+    id: 'protect_evening', act: 'walk', at: 0.4, art: 'lantern', time: 'sunset', duas: ['bismillah_protect'],
+    title: { en: 'Sealing the evening', bn: 'সন্ধ্যার সুরক্ষা', ar: 'حصن المساء' },
+    text: {
+      en: 'Lamps come on one by one. Three short sentences, said slowly, and the night is guarded: nothing in the earth or the sky can harm with His name.',
+      bn: 'একে একে বাতি জ্বলে ওঠে। ধীরে তিনবার তিনটি ছোট বাক্য, আর রাতটা সুরক্ষিত: তাঁর নামের সাথে আসমান-জমিনের কিছুই ক্ষতি করতে পারে না।',
+      ar: 'تُضاء المصابيح واحدًا تلو الآخر. ثلاث مرات بتأنٍّ، فيُحرس الليل: لا يضر مع اسمه شيء في الأرض ولا في السماء.',
+    },
+  }),
 };
 
 // the thirty day events are scenes too

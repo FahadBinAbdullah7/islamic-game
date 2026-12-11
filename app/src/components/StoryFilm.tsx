@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { INDOOR, type Act, type ArtKind, type Scene, type TimeOfDay } from '@/content/scenes';
+import { Actor3D, type ActorMode } from '@/game/Actor3D';
 import { Motif } from './SceneArt';
 
 /**
@@ -309,6 +310,8 @@ function Motes({ x0, y0, w, h, color }: { x0: number; y0: number; w: number; h: 
 
 // ───────────── the character ─────────────
 const CH = 112;
+/** the 3D figure's square stage; its feet sit at 90% of the height */
+const BOX = 210;
 type Pose = { legA: number; legB: number; armA: number; armB: number };
 const STAND: Pose = { legA: 0, legB: 0, armA: 8, armB: -8 };
 const DUA: Pose = { legA: 0, legB: 0, armA: 125, armB: -125 };
@@ -457,6 +460,23 @@ export function StoryFilm({ art, time, act, at, fx, lifted, idle, onDone }: Prop
     finish();
   };
 
+  // what the 3D figure does in each moment of the scene
+  const mode3d: ActorMode = idle
+    ? 'idle'
+    : phase === 'walk'
+      ? act === 'wake'
+        ? 'lie'
+        : 'walk'
+      : act === 'sit'
+        ? 'sit'
+        : act === 'wash'
+          ? 'wash'
+          : act === 'lie'
+            ? 'lie'
+            : act === 'enter' || act === 'board'
+              ? 'idle'
+              : 'dua';
+
   const pose = idle ? STAND : act === 'sit' ? SIT : act === 'wash' ? WASH : act === 'lie' || act === 'enter' || act === 'board' ? STAND : DUA;
 
   // effects
@@ -498,19 +518,30 @@ export function StoryFilm({ art, time, act, at, fx, lifted, idle, onDone }: Prop
         {steam && <Steam {...at380(steam[0], steam[1])} />}
         {art === 'water' && <Drops {...at380(192, 118)} />}
 
-        {/* character */}
+        {/* character: the 3D mocap figure; the drawn one stands in while it loads */}
         <Animated.View
-          style={{
-            position: 'absolute', left: 0, top: FLOOR + 6 - CH / 2 - (CH / 2) * S, width: 54, height: CH, opacity: fade,
-            transform: [
-              { translateX: Animated.add(x, -27) },
-              { translateY: lie.interpolate({ inputRange: [0, 1], outputRange: [0, 14] }) },
-              { rotate: lie.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-90deg'] }) },
-              { scale: S },
-            ],
-          }}
+          pointerEvents="none"
+          style={{ position: 'absolute', left: 0, top: FLOOR + 6 - BOX * 0.9, width: BOX, height: BOX, opacity: fade, transform: [{ translateX: Animated.add(x, -BOX / 2) }] }}
         >
-          {phase === 'walk' ? <Walker walk={walk} /> : <Posed pose={pose} drop={act === 'sit' && !idle ? 22 : 0} />}
+          <Actor3D
+            mode={mode3d}
+            light={time === 'night' ? 'night' : time === 'sunset' || time === 'dawn' ? 'warm' : 'day'}
+            style={{ width: BOX, height: BOX }}
+            fallback={
+              <Animated.View
+                style={{
+                  position: 'absolute', left: BOX / 2 - 27, top: BOX * 0.9 - CH / 2 - (CH / 2) * S, width: 54, height: CH,
+                  transform: [
+                    { translateY: lie.interpolate({ inputRange: [0, 1], outputRange: [0, 14] }) },
+                    { rotate: lie.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-90deg'] }) },
+                    { scale: S },
+                  ],
+                }}
+              >
+                {phase === 'walk' ? <Walker walk={walk} /> : <Posed pose={pose} drop={act === 'sit' && !idle ? 22 : 0} />}
+              </Animated.View>
+            }
+          />
         </Animated.View>
 
         {motes && <Motes x0={W * 0.1} y0={H * 0.2} w={W * 0.8} h={FLOOR - H * 0.25} color={time === 'night' ? '#d8ff9a' : '#ffe7a8'} />}

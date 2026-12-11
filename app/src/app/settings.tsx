@@ -4,7 +4,7 @@ import { LangPicker, LocationPicker } from '@/components/LocationPicker';
 import { UpdateCard } from '@/components/UpdateCard';
 import { Button, C, Card, Screen, Txt, s } from '@/components/ui';
 import { useT } from '@/lib/i18n';
-import { METHODS, type MethodId } from '@/lib/prayer';
+import { METHODS, WAQT_NAMES, WAQTS, type MethodId } from '@/lib/prayer';
 import { useApp } from '@/lib/store';
 
 function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
@@ -22,7 +22,7 @@ function Chip({ label, active, onPress }: { label: string; active: boolean; onPr
 }
 
 export default function SettingsScreen() {
-  const { t, n } = useT();
+  const { t, n, l } = useT();
   const st = useApp();
   return (
     <Screen title={t('settings')}>
@@ -80,13 +80,33 @@ export default function SettingsScreen() {
               <Chip key={m} label={m === 0 ? t('atAdhan') : t('minBefore', { m: n(m) })} active={(st.remindLead ?? 0) === m} onPress={() => st.set({ remindLead: m })} />
             ))}
           </View>
+          <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('remindTahajjud')}</Txt>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Chip label={t('on')} active={!!st.remindTahajjud} onPress={() => st.set({ remindTahajjud: true })} />
+            <Chip label={t('off')} active={!st.remindTahajjud} onPress={() => st.set({ remindTahajjud: false })} />
+          </View>
+          <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('remindWhich')}</Txt>
+          <Txt style={[s.muted, { fontSize: 12, marginTop: -4 }]}>{t('remindWhichHint')}</Txt>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {WAQTS.map((w) => {
+              const off = (st.remindOff ?? []).includes(w);
+              return (
+                <Chip
+                  key={w}
+                  label={`${off ? '○' : '●'} ${l(WAQT_NAMES[w])}`}
+                  active={!off}
+                  onPress={() => st.set({ remindOff: off ? (st.remindOff ?? []).filter((x) => x !== w) : [...(st.remindOff ?? []), w] })}
+                />
+              );
+            })}
+          </View>
         </>
       )}
 
       <View style={{ marginTop: 12 }}>
         <Button
           kind="ghost"
-          label={`🧭 ${t('tourAgain')}`}
+          label={t('tourAgain')}
           onPress={() => {
             st.set({ tourDone: false });
             router.dismissTo('/');

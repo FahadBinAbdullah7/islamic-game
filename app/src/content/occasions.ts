@@ -6,7 +6,7 @@ import { DAY_TEMPLATE, SCENES } from './scenes';
 
 export type OccasionId =
   | 'jumuah' | 'white_days' | 'ramadan' | 'odd_night' | 'dhul_hijjah_ten' | 'arafah'
-  | 'eid_fitr' | 'eid_adha' | 'new_year' | 'ashura' | 'new_month';
+  | 'eid_fitr' | 'eid_adha' | 'new_year' | 'ashura' | 'new_month' | 'shaban' | 'shab_barat';
 
 export const OCCASION_NAMES: Record<OccasionId, L10n> = {
   jumuah: { en: 'Jumuʿah', bn: 'জুমা', ar: 'الجمعة' },
@@ -20,10 +20,12 @@ export const OCCASION_NAMES: Record<OccasionId, L10n> = {
   new_year: { en: 'Islamic New Year', bn: 'হিজরি নববর্ষ', ar: 'رأس السنة الهجرية' },
   ashura: { en: 'Ashura', bn: 'আশুরা', ar: 'عاشوراء' },
   new_month: { en: 'New Hijri month', bn: 'নতুন হিজরি মাস', ar: 'شهر هجري جديد' },
+  shaban: { en: 'Shaʿban begins — Ramadan is near', bn: 'শাবান শুরু — রমজান কাছে', ar: 'دخول شعبان — رمضان قريب' },
+  shab_barat: { en: 'Shab-e-Barat (mid-Shaʿban night)', bn: 'শবে বরাত (মধ্য শাবানের রাত)', ar: 'ليلة النصف من شعبان' },
 };
 
 /** Occasions that "headline" a day (shown in the calendar & banner). Weekly/monthly ones are minor. */
-export const MAJOR: OccasionId[] = ['ramadan', 'odd_night', 'dhul_hijjah_ten', 'arafah', 'eid_fitr', 'eid_adha', 'new_year', 'ashura'];
+export const MAJOR: OccasionId[] = ['shaban', 'shab_barat', 'ramadan', 'odd_night', 'dhul_hijjah_ten', 'arafah', 'eid_fitr', 'eid_adha', 'new_year', 'ashura'];
 
 export function occasionsOn(date: Date, h: Hijri): OccasionId[] {
   const o: OccasionId[] = [];
@@ -41,6 +43,9 @@ export function occasionsOn(date: Date, h: Hijri): OccasionId[] {
   // White days; the 13th of Dhul Hijjah is a day of Tashriq (no fasting); none in Ramadan (already fasting).
   if (day >= 13 && day <= 15 && month !== 9 && !(month === 12 && day === 13)) o.push('white_days');
   if (day === 1) o.push('new_month');
+  if (month === 8 && day === 1) o.push('shaban');
+  // the night of the 15th begins at Maghrib on the 14th
+  if (month === 8 && day === 14) o.push('shab_barat');
   return o;
 }
 

@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { dayId } from '@/content/today';
 import type { Lang } from './i18n';
 import type { Completion, History, MethodId, PrayerSettings, WaqtId } from './prayer';
 
@@ -25,6 +26,10 @@ type State = {
   notify: boolean;
   /** minutes before the adhan to remind (0 = at the adhan) */
   remindLead: number;
+  /** prayers whose reminder is switched off */
+  remindOff: WaqtId[];
+  /** a reminder in the last third of the night */
+  remindTahajjud: boolean;
   sound: boolean;
   /** how the moon is drawn: as seen from the saved location, or by hemisphere */
   moonView: MoonView;
@@ -40,14 +45,18 @@ type State = {
   storyPicks: Record<string, Record<string, string>>;
   journal: Record<string, { first: string; count: number }>;
   garden: GardenItem[];
+  /** duas read today (any of them, from anywhere); cleared when the day changes */
+  recited: { day: string; ids: string[] };
   /** reminder pop-ups already shown: "occasion:date:daysBefore" */
   eventAlerts: Record<string, true>;
 
-  set: (p: Partial<Pick<State, 'lang' | 'onboarded' | 'location' | 'method' | 'madhab' | 'hijriOffset' | 'notify' | 'remindLead' | 'sound' | 'moonView' | 'moonOnOpen' | 'tourDone'>>) => void;
+  set: (p: Partial<Pick<State, 'lang' | 'onboarded' | 'location' | 'method' | 'madhab' | 'hijriOffset' | 'notify' | 'remindLead' | 'remindOff' | 'remindTahajjud' | 'sound' | 'moonView' | 'moonOnOpen' | 'tourDone'>>) => void;
   completeWaqt: (dayKey: string, w: WaqtId, c: Completion) => void;
   readScene: (dayKey: string, sceneId: string, duaIds: string[], occasion: string | undefined, totalScenes: number) => boolean;
   pickChoice: (dayKey: string, choiceId: string, optionId: string) => void;
   markAlert: (key: string) => void;
+  /** mark (or unmark) a dua as read today */
+  recite: (id: string, on?: boolean) => void;
 };
 
 export const useApp = create<State>()(
@@ -61,6 +70,8 @@ export const useApp = create<State>()(
       hijriOffset: 0,
       notify: true,
       remindLead: 0,
+      remindOff: [],
+      remindTahajjud: false,
       sound: true,
       moonView: 'location',
       moonOnOpen: true,
@@ -72,6 +83,7 @@ export const useApp = create<State>()(
       journal: {},
       garden: [],
       eventAlerts: {},
+      recited: { day: '', ids: [] },
 
       set: (p) => set(p),
       markAlert: (key) => set((s) => ({ eventAlerts: { ...s.eventAlerts, [key]: true } })),
@@ -93,6 +105,12 @@ export const useApp = create<State>()(
           return { storyPicks: { ...s.storyPicks, [dayKey]: { ...day, [choiceId]: optionId } } };
         }),
       /** returns true when this read completed the day's story */
+      recite: (id, on = true) => {
+        const s = get();
+        const today = dayId();
+        const ids = s.recited?.day === today ? s.recited.ids : [];
+        set({ recited: { day: today, ids: on ? [...new Set([...ids, id])] : ids.filter((x) => x !== id) } });
+      },
       readScene: (dayKey, sceneId, duaIds, occasion, totalScenes) => {
         const s = get();
         const already = s.storyRead[dayKey] ?? [];
@@ -105,7 +123,10 @@ export const useApp = create<State>()(
         if (occasion && OCCASION_ITEM[occasion]) garden.push({ kind: OCCASION_ITEM[occasion], at: dayKey });
         const finished = read.length >= totalScenes && !s.storyDone[dayKey];
         if (finished) garden.push({ kind: DAY_REWARDS[Object.keys(s.storyDone).length % DAY_REWARDS.length], at: dayKey });
+        const today = dayId();
+        const base = s.recited?.day === today ? s.recited.ids : [];
         set({
+          recited: { day: today, ids: [...new Set([...base, ...duaIds])] },
           storyRead: { ...s.storyRead, [dayKey]: read },
           storyDone: finished ? { ...s.storyDone, [dayKey]: true } : s.storyDone,
           journal,
@@ -131,7 +152,8 @@ export const usePrayerSettings = (): PrayerSettings | null => {
 };
 
 /** a prayer reminder to show as an animated card inside the app (not saved) */
-export const usePrayerCall = create<{ call: { waqt: WaqtId; dua: string } | null; show: (c: { waqt: WaqtId; dua: string } | null) => void }>()((set) => ({
+export type CallWaqt = WaqtId | 'tahajjud';
+export const usePrayerCall = create<{ call: { waqt: CallWaqt; dua: string } | null; show: (c: { waqt: CallWaqt; dua: string } | null) => void }>()((set) => ({
   call: null,
   show: (call) => set({ call }),
 }));

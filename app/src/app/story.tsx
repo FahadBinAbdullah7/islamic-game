@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SceneArt } from '@/components/SceneArt';
 import { StoryFilm } from '@/components/StoryFilm';
 import { Button, C, DuaBlock, Txt } from '@/components/ui';
@@ -105,6 +105,8 @@ function SceneStep({
 }: { sceneId: string; occasionLine?: string; isRead: boolean; isToday: boolean; last: boolean; finished: boolean; onAmeen: () => void }) {
   const { t, l } = useT();
   const { height: H } = useWindowDimensions();
+  // keep clear of the phone's own navigation bar (buttons or gesture line)
+  const { bottom: navBar } = useSafeAreaInsets();
   const scene = SCENES[sceneId];
   const [acted, setActed] = useState(false);
   const title = useState(() => new Animated.Value(0))[0];
@@ -136,7 +138,7 @@ function SceneStep({
       </Animated.View>
 
       {!acted && (
-        <Animated.Text style={[st.skip, { opacity: title }]} pointerEvents="none">
+        <Animated.Text style={[st.skip, { opacity: title, bottom: 46 + navBar }]} pointerEvents="none">
           {t('tapToSkip')}
         </Animated.Text>
       )}
@@ -146,7 +148,7 @@ function SceneStep({
         <Animated.View
           style={[st.sheet, { maxHeight: H * 0.62, transform: [{ translateY: sheet.interpolate({ inputRange: [0, 1], outputRange: [H * 0.7, 0] }) }] }]}
         >
-          <ScrollView contentContainerStyle={{ gap: 14, padding: 20, paddingBottom: 34 }} showsVerticalScrollIndicator={false}>
+          <ScrollView contentContainerStyle={{ gap: 14, padding: 20, paddingBottom: 34 + navBar }} showsVerticalScrollIndicator={false}>
             <View style={st.grip} />
             <Txt style={{ fontSize: 15.5, lineHeight: 24, opacity: 0.9 }}>{l(scene.text)}</Txt>
             {scene.duas.map((id) => (
@@ -172,6 +174,7 @@ function SceneStep({
 
 // ───────────── a choice: the scene waits while you decide ─────────────
 function ChoiceStep({ choice, picked, onPick }: { choice: Choice; picked?: string; onPick: (optionId: string) => void }) {
+  const { bottom: navBar } = useSafeAreaInsets();
   const { t, l } = useT();
   const [sel, setSel] = useState<string | null>(null);
   const prompt = useState(() => new Animated.Value(0))[0];
@@ -199,7 +202,7 @@ function ChoiceStep({ choice, picked, onPick }: { choice: Choice; picked?: strin
   return (
     <View style={StyleSheet.absoluteFill}>
       <StoryFilm art={choice.art} time={choice.time} act="walk" at={0.5} idle lifted />
-      <View style={st.choiceWrap} pointerEvents="box-none">
+      <View style={[st.choiceWrap, { bottom: 36 + navBar }]} pointerEvents="box-none">
         <Animated.View style={{ opacity: prompt, transform: [{ translateY: prompt.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }}>
           <Text style={st.yourChoice}>{t('yourChoice')}</Text>
           <Text style={st.prompt}>{l(choice.prompt)}</Text>

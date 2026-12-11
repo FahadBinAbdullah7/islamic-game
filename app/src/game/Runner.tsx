@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { useRunnerModel } from './model';
+import { dressAlem } from './outfit';
 import type { Theme } from '@/content/waqtGames';
 import { CROUCH, HOP_TIME, pathPos, type Hop } from './shared';
 
@@ -146,7 +147,9 @@ function SimpleRunner({ theme, hopRef }: { theme: Theme; hopRef: React.RefObject
 }
 
 const HEIGHT = 1.78;
-const CLIPS = ['Idle_Loop', 'Sprint_Loop', 'Jump_Start', 'Jump_Loop', 'Jump_Land'] as const;
+const CLIPS = ['Idle_Loop', 'Sprint_Loop', 'Jump_Start', 'Jump_Loop', 'Jump_Land', 'Sitting_Idle_Loop'] as const;
+/** seconds without a tap before the walker sits down on a stone to rest */
+const REST_AFTER = 5;
 type ClipName = (typeof CLIPS)[number];
 type Weights = Record<ClipName, number>;
 
@@ -176,43 +179,17 @@ export function Runner({ theme, hopRef }: { theme: Theme; hopRef: React.RefObjec
 function MocapRunner({ gltf, theme, hopRef }: { gltf: NonNullable<ReturnType<typeof useRunnerModel>>; theme: Theme; hopRef: React.RefObject<Hop> }) {
   const root = useRef<THREE.Group>(null);
   const shadow = useRef<THREE.Mesh>(null);
+  const seat = useRef<THREE.Mesh>(null);
   const climb = theme.rise > 0;
 
   // our own copy of the skinned model, dressed: white thobe-like body, warm trim, a kufi
   const rig = useMemo(() => {
     const model = cloneSkinned(gltf.scene) as THREE.Group;
-    model.traverse((o) => {
-      const m = o as THREE.SkinnedMesh;
-      if (!m.isMesh) return;
-      m.frustumCulled = false;
-      const mats = (Array.isArray(m.material) ? m.material : [m.material]).map((mat) => {
-        const c = (mat as THREE.MeshStandardMaterial).clone();
-        const joints = /joint/i.test(c.name);
-        c.color.set(joints ? '#c9a27a' : '#f1ece2');
-        c.roughness = joints ? 0.7 : 0.85;
-        c.metalness = 0;
-        return c;
-      });
-      m.material = Array.isArray(m.material) ? mats : mats[0];
-    });
+    dressAlem(model);
     const box = new THREE.Box3().setFromObject(model);
     const s = HEIGHT / Math.max(0.01, box.max.y - box.min.y);
     model.scale.setScalar(s);
     model.position.y = -box.min.y * s;
-    // kufi on the head bone
-    const head = model.getObjectByName('DEF-head');
-    if (head) {
-      model.updateMatrixWorld(true);
-      const ws = new THREE.Vector3();
-      head.getWorldScale(ws);
-      const kufi = new THREE.Mesh(
-        new THREE.SphereGeometry(0.115, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2),
-        new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.7 }),
-      );
-      kufi.scale.set(1 / ws.x, 0.7 / ws.y, 1 / ws.z);
-      kufi.position.set(0, 0.13 / ws.y, 0);
-      head.add(kufi);
-    }
     // every clip runs all the time; each frame we set its weight and, except idle, its exact time
     const mixer = new THREE.AnimationMixer(model);
     const actions = {} as Record<ClipName, THREE.AnimationAction>;
@@ -220,13 +197,14 @@ function MocapRunner({ gltf, theme, hopRef }: { gltf: NonNullable<ReturnType<typ
       const clip = gltf.animations.find((c) => c.name === name);
       if (!clip) continue;
       const a = mixer.clipAction(clip);
-      a.setEffectiveTimeScale(name === 'Idle_Loop' ? 1 : 0).setEffectiveWeight(name === 'Idle_Loop' ? 1 : 0).play();
+      const free = name === 'Idle_Loop' || name === 'Sitting_Idle_Loop'; // these play on their own
+      a.setEffectiveTimeScale(free ? 1 : 0).setEffectiveWeight(name === 'Idle_Loop' ? 1 : 0).play();
       actions[name] = a;
     }
     return { model, mixer, actions };
   }, [gltf]);
 
-  const w = useRef<Weights>({ Idle_Loop: 1, Sprint_Loop: 0, Jump_Start: 0, Jump_Loop: 0, Jump_Land: 0 });
+  const w = useRef<Weights>({ Idle_Loop: 1, Sprint_Loop: 0, Jump_Start: 0, Jump_Loop: 0, Jump_Land: 0, Sitting_Idle_Loop: 0 });
 
   useEffect(() => {
     const { mixer, model } = rig;
@@ -258,13 +236,16 @@ function MocapRunner({ gltf, theme, hopRef }: { gltf: NonNullable<ReturnType<typ
 
     const since = h.age - HOP_TIME; // seconds since landing
     const air = h.count > 0 && h.t < 1;
-    const tgt: Weights = { Idle_Loop: 0, Sprint_Loop: 0, Jump_Start: 0, Jump_Loop: 0, Jump_Land: 0 };
+    const tgt: Weights = { Idle_Loop: 0, Sprint_Loop: 0, Jump_Start: 0, Jump_Loop: 0, Jump_Land: 0, Sitting_Idle_Loop: 0 };
     const T: Partial<Record<ClipName, number>> = {};
     let rate = 14; // how fast weights follow (per second)
 
     if (h.count === 0 || (!air && since > (climb ? 0.75 : 0.32))) {
-      tgt.Idle_Loop = 1;
-      rate = 5;
+      // standing; left alone for a while he sits on a stone and rests, and springs up at the next tap
+      const resting = h.count > 0 && since > REST_AFTER && h.fin < 0.01;
+      tgt.Idle_Loop = resting ? 0 : 1;
+      tgt.Sitting_Idle_Loop = resting ? 1 : 0;
+      rate = resting ? 1.6 : 5;
     } else if (!climb) {
       // a running bound: push off one foot, legs split in the air, land on the other foot
       const [s0, s1] = h.count % 2 ? LEAP_R : LEAP_L;
@@ -321,6 +302,13 @@ function MocapRunner({ gltf, theme, hopRef }: { gltf: NonNullable<ReturnType<typ
       if (tt !== undefined) scrub(act, tt);
     }
     rig.mixer.update(dt);
+    // a stone rises under him while he rests
+    const st = seat.current;
+    if (st) {
+      const k2 = Math.min(1, cur.Sitting_Idle_Loop * 1.4);
+      st.visible = k2 > 0.02;
+      st.scale.set(k2, k2 * 0.85, k2);
+    }
   });
 
   return (
@@ -328,6 +316,10 @@ function MocapRunner({ gltf, theme, hopRef }: { gltf: NonNullable<ReturnType<typ
       <mesh ref={shadow} position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.42, 24]} />
         <meshBasicMaterial color="#000000" transparent opacity={0.28} depthWrite={false} />
+      </mesh>
+      <mesh ref={seat} position={[0, 0.24, 0.36]} visible={false}>
+        <dodecahedronGeometry args={[0.3, 0]} />
+        <meshStandardMaterial color={theme.stone} roughness={0.95} flatShading />
       </mesh>
       {/* glTF characters face +Z; the path runs towards -Z */}
       <primitive object={rig.model} rotation={[0, Math.PI, 0]} />

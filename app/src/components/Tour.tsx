@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C } from '@/components/ui';
 import { useT, type StrKey } from '@/lib/i18n';
 
@@ -36,6 +37,7 @@ export function Tour({
 }) {
   const { t, n } = useT();
   const { width: W, height: H } = useWindowDimensions();
+  const { bottom: navBar } = useSafeAreaInsets();
   const [i, setI] = useState(0);
   const [rect, setRect] = useState<Rect | null>(null);
   const [ready, setReady] = useState(false);
@@ -92,7 +94,7 @@ export function Tour({
     : `M0 0H${W}V${H}H0Z`;
 
   const below = hole ? hole.y + hole.h / 2 < H / 2 : false;
-  const cardPos = !hole ? { top: H * 0.3 } : below ? { top: Math.min(hole.y + hole.h + 14, H - 280) } : { bottom: Math.max(H - hole.y + 14, 20) };
+  const cardPos = !hole ? { top: H * 0.3 } : below ? { top: Math.min(hole.y + hole.h + 14, H - 280 - navBar) } : { bottom: Math.max(H - hole.y + 14, 20 + navBar) };
 
   return (
     <View style={StyleSheet.absoluteFill}>
@@ -128,6 +130,11 @@ export function Tour({
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Text style={{ fontSize: 28 }}>{step.icon}</Text>
           <Text style={tr.title}>{t(step.title)}</Text>
+          {!last && (
+            <Pressable onPress={onDone} hitSlop={12} style={tr.skip} accessibilityRole="button">
+              <Text style={tr.skipTxt}>{t('tourSkip')}</Text>
+            </Pressable>
+          )}
         </View>
         <Text style={tr.body}>{t(step.body)}</Text>
         <View style={tr.row}>
@@ -151,11 +158,6 @@ export function Tour({
         </View>
       </Animated.View>
 
-      {!last && (
-        <Pressable onPress={onDone} hitSlop={12} style={tr.skip} accessibilityRole="button">
-          <Text style={tr.skipTxt}>{t('tourSkip')} ✕</Text>
-        </Pressable>
-      )}
     </View>
   );
 }
@@ -174,6 +176,6 @@ const tr = StyleSheet.create({
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#ffffff30' },
   dotOn: { backgroundColor: C.gold, width: 18 },
-  skip: { position: 'absolute', top: 50, left: 18, backgroundColor: '#ffffff1a', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 8 },
-  skipTxt: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  skip: { borderRadius: 12, borderWidth: 1, borderColor: '#ffffff30', paddingHorizontal: 10, paddingVertical: 6, alignSelf: 'flex-start' },
+  skipTxt: { color: '#d7dbe6', fontWeight: '700', fontSize: 12 },
 });

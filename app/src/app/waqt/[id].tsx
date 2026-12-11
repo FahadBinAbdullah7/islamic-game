@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, C } from '@/components/ui';
 import { dua, translit } from '@/content/duas';
 import { gameFor } from '@/content/gameDays';
@@ -33,7 +33,7 @@ function WaqtGameScreen() {
   const [wasDone] = useState(() => !!useApp.getState().history[day]?.[id]);
   const sound = useApp((x) => x.sound);
   const setApp = useApp((x) => x.set);
-  const audio = useGameAudio(game.theme.surface, sound);
+  const audio = useGameAudio(game.theme, sound);
   const [count, setCount] = useState(0);
   const [result, setResult] = useState<'on_time' | 'late' | null>(null);
   const lastTap = useRef(0);
@@ -41,6 +41,7 @@ function WaqtGameScreen() {
   const burst = useState(() => new Animated.Value(0))[0];
   const hint = useState(() => new Animated.Value(0))[0];
   const panel = useState(() => new Animated.Value(0))[0];
+  const { bottom: navBar } = useSafeAreaInsets();
   const [burstText, setBurstText] = useState('');
 
   useEffect(() => {
@@ -150,7 +151,7 @@ function WaqtGameScreen() {
 
       {result && (
         <View style={st.overlay}>
-          <Animated.View style={[st.panel, { opacity: panel, transform: [{ translateY: panel.interpolate({ inputRange: [0, 1], outputRange: [80, 0] }) }] }]}>
+          <Animated.View style={[st.panel, { marginBottom: 40 + navBar, opacity: panel, transform: [{ translateY: panel.interpolate({ inputRange: [0, 1], outputRange: [80, 0] }) }] }]}>
             <Text style={{ fontSize: 40, textAlign: 'center' }}>{wasDone ? '📿' : result === 'on_time' ? '🌳' : '🌼'}</Text>
             <Text style={st.doneTitle}>{t('complete')}</Text>
             <Text style={st.doneText}>{wasDone ? t('replayDone') : result === 'on_time' ? t('plantedTree') : t('plantedFlower')}</Text>

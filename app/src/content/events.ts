@@ -8,6 +8,24 @@ import { MAJOR, occasionsOn, type OccasionId } from './occasions';
  * Needs scholarly review with the rest of the content.
  */
 export const EVENT_GUIDE: Partial<Record<OccasionId, { icon: string; todo: L10n; duas: string[] }>> = {
+  shaban: {
+    icon: '🌙',
+    todo: {
+      en: 'The Prophet ﷺ fasted more in Shaʿban than in any month but Ramadan (Bukhari 1969). Make up missed fasts now (Bukhari 1950), read more Qur’an, and ask Allah to let you reach Ramadan in good health. (The well-known “Allahumma barik lana fi Rajab wa Shaʿban” narration is weak; make your own dua instead.)',
+      bn: 'রমজান ছাড়া অন্য যেকোনো মাসের চেয়ে নবী ﷺ শাবানে বেশি রোজা রাখতেন (বুখারী ১৯৬৯)। এখনই কাযা রোজা আদায় করুন (বুখারী ১৯৫০), কুরআন বেশি পড়ুন, সুস্থভাবে রমজান পাওয়ার জন্য আল্লাহর কাছে দোয়া করুন। (প্রচলিত “আল্লাহুম্মা বারিক লানা ফী রজব ওয়া শাবান” বর্ণনাটি দুর্বল; নিজের ভাষায় দোয়া করুন।)',
+      ar: 'كان النبي ﷺ يصوم في شعبان أكثر من غيره سوى رمضان (البخاري ١٩٦٩). اقضِ ما فاتك من صيام (البخاري ١٩٥٠)، وأكثر من القرآن، واسأل الله أن يبلّغك رمضان في عافية. (حديث «اللهم بارك لنا في رجب وشعبان» ضعيف؛ فادعُ بما شئت.)',
+    },
+    duas: ['new_moon', 'sayyid', 'rabbana_atina'],
+  },
+  shab_barat: {
+    icon: '✨',
+    todo: {
+      en: 'On the night of mid-Shaʿban Allah forgives His creation, except one who associates partners with Him or holds hatred (Ibn Majah 1390 — graded hasan by al-Albani, weak by some others). Make tawbah, forgive and make peace with people, and pray at night as on any night — no special prayer or ritual is reported for it.',
+      bn: 'মধ্য শাবানের রাতে আল্লাহ তাঁর সৃষ্টিকে ক্ষমা করেন, শুধু মুশরিক ও বিদ্বেষ পোষণকারী ছাড়া (ইবনে মাজাহ ১৩৯০ — আলবানী হাসান বলেছেন, কেউ কেউ দুর্বল বলেছেন)। তওবা করুন, মানুষকে ক্ষমা করুন ও সম্পর্ক ঠিক করুন, অন্য রাতের মতো নফল নামাজ পড়ুন — এ রাতের জন্য বিশেষ কোনো নামাজ বা আনুষ্ঠানিকতা বর্ণিত হয়নি।',
+      ar: 'في ليلة النصف من شعبان يغفر الله لخلقه إلا لمشرك أو مشاحن (ابن ماجه ١٣٩٠، حسّنه الألباني وضعّفه غيره). تُب وسامح الناس وأصلح ذات البين، وصلِّ من الليل كسائر الليالي — لم يثبت لها صلاة مخصوصة.',
+    },
+    duas: ['sayyid', 'ghill'],
+  },
   ramadan: {
     icon: '🌙',
     todo: {
@@ -15,7 +33,7 @@ export const EVENT_GUIDE: Partial<Record<OccasionId, { icon: string; todo: L10n;
       bn: 'ফজর থেকে মাগরিব পর্যন্ত রোজা রাখুন, তারাবীহ পড়ুন, প্রতিদিন কুরআন পড়ুন। আগে থেকে: কাযা রোজা আদায় করুন, কুরআন পড়ার পরিকল্পনা করুন।',
       ar: 'صُم من الفجر إلى المغرب، وصلِّ التراويح، واقرأ القرآن كل يوم. قبل قدومه: اقضِ ما فاتك من صيام وخطّط لختمتك.',
     },
-    duas: ['new_moon', 'iftar'],
+    duas: ['new_moon', 'iftar', 'laylatul_qadr'],
   },
   odd_night: {
     icon: '✨',

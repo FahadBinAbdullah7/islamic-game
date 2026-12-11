@@ -27,6 +27,11 @@ export const CHOICES: Record<string, Choice> = {
         label: { en: 'Stay home', bn: 'বাড়িতে থাকি', ar: 'أبقى في البيت' },
         hint: { en: 'Help your family', bn: 'পরিবারকে সাহায্য করুন', ar: 'أعِن أهلك' },
       },
+      {
+        id: 'travel', art: 'bus', scenes: ['leave', 'journey', 'arrive'],
+        label: { en: 'Go on a journey', bn: 'সফরে যাই', ar: 'أسافر' },
+        hint: { en: 'A road to somewhere new', bn: 'নতুন কোথাও যাওয়ার পথ', ar: 'طريق إلى مكان جديد' },
+      },
     ],
   }),
   midday: c({
@@ -69,6 +74,11 @@ export const CHOICES: Record<string, Choice> = {
         label: { en: 'Sit with friends', bn: 'বন্ধুদের সাথে বসা', ar: 'مجلس الأصدقاء' },
         hint: { en: 'Good company, good words', bn: 'ভালো সঙ্গ, ভালো কথা', ar: 'صحبة طيبة وكلمة طيبة' },
       },
+      {
+        id: 'errand', art: 'street', scenes: ['windstorm', 'shelter'],
+        label: { en: 'Run an errand in town', bn: 'শহরে একটা কাজে', ar: 'مشوار في المدينة' },
+        hint: { en: 'The wind is picking up…', bn: 'বাতাস বাড়ছে…', ar: 'الريح تشتد…' },
+      },
     ],
   }),
   evening: c({
@@ -84,6 +94,11 @@ export const CHOICES: Record<string, Choice> = {
         id: 'walk', art: 'evening', scenes: ['evening_walk'],
         label: { en: 'Evening adhkar walk', bn: 'সন্ধ্যার যিকির', ar: 'أذكار المساء' },
         hint: { en: 'Greet the night with remembrance', bn: 'যিকিরে রাতকে স্বাগত', ar: 'استقبل الليل بالذكر' },
+      },
+      {
+        id: 'protect', art: 'lantern', scenes: ['protect_evening'],
+        label: { en: 'Guard the night', bn: 'রাতের সুরক্ষা', ar: 'حصّن ليلتك' },
+        hint: { en: 'Three words of protection', bn: 'সুরক্ষার তিনটি বাক্য', ar: 'كلمات الحفظ' },
       },
     ],
   }),

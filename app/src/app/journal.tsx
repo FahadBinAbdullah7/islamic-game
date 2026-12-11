@@ -15,27 +15,40 @@ function Appear({ i, children }: { i: number; children: React.ReactNode }) {
   return <Animated.View style={{ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }] }}>{children}</Animated.View>;
 }
 
+/** a small drawn magnifier (no emoji) */
+function SearchGlyph() {
+  return (
+    <View style={{ width: 18, height: 18 }}>
+      <View style={{ position: 'absolute', left: 1, top: 1, width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: C.muted }} />
+      <View style={{ position: 'absolute', left: 11, top: 11, width: 7, height: 2, borderRadius: 1, backgroundColor: C.muted, transform: [{ rotate: '45deg' }] }} />
+    </View>
+  );
+}
+
 export default function JournalScreen() {
-  const { t, l } = useT();
+  const { t, n } = useT();
   const params = useLocalSearchParams<{ feeling?: string }>();
   const [typed, setQ] = useState('');
   const q = useDeferredValue(typed);
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
-  const [picked, setPicked] = useState<string | null>(params.feeling ?? null);
+  const [open, setOpen] = useState<string | null>(params.feeling ?? null);
 
-  const found = q.trim() ? searchFeelings(q) : FEELINGS;
-  const feeling: Feeling | undefined = FEELINGS.find((f) => f.id === picked) ?? (q.trim() && found.length ? found[0] : undefined);
+  const searching = q.trim().length > 0;
+  const found = searching ? searchFeelings(q) : FEELINGS;
+  // a single search match opens by itself
+  const shown = open ?? (searching && found.length === 1 ? found[0].id : null);
 
   return (
     <Screen title={t('journal')}>
       <Txt style={fs.hello}>{t('howFeel')}</Txt>
+      <Txt style={[s.muted, { marginTop: -6 }]}>{t('feelHint')}</Txt>
       <View style={fs.searchBox}>
-        <Text style={{ fontSize: 16 }}>🔎</Text>
+        <SearchGlyph />
         <TextInput
           ref={input}
           onChangeText={(x) => {
             setQ(x);
-            setPicked(null);
+            setOpen(null);
           }}
           placeholder={t('searchFeeling')}
           placeholderTextColor={C.muted}
@@ -56,43 +69,51 @@ export default function JournalScreen() {
         )}
       </View>
 
+      <Txt style={fs.section}>{searching ? t('feelResults', { n: n(found.length) }) : t('allFeelings')}</Txt>
       {found.length === 0 && <Txt style={[s.muted, { textAlign: 'center' }]}>{t('noMatch')}</Txt>}
 
-      <View style={fs.chips}>
-        {found.map((f) => {
-          const on = feeling?.id === f.id;
-          return (
-            <Pressable key={f.id} onPress={() => setPicked(on ? null : f.id)} style={({ pressed }) => [fs.chip, on && fs.chipOn, pressed && { opacity: 0.8 }]}>
-              <Text style={{ fontSize: 18 }}>{f.icon}</Text>
-              <Text style={[fs.chipTxt, on && { color: '#1b1408' }]}>{l(f.name)}</Text>
-            </Pressable>
-          );
-        })}
+      <View style={fs.list}>
+        {found.map((f, k) => (
+          <FeelingRow key={f.id} f={f} last={k === found.length - 1} open={shown === f.id} onPress={() => setOpen(shown === f.id ? null : f.id)} />
+        ))}
       </View>
 
-      {feeling && (
-        <View key={feeling.id} style={{ gap: 12 }}>
-          <Txt style={fs.head}>
-            {feeling.icon} {t('feelDuas')} · {l(feeling.name)}
-          </Txt>
+      <Collected />
+    </Screen>
+  );
+}
+
+/** one feeling in the list; tap to open its duas right below it */
+function FeelingRow({ f, open, last, onPress }: { f: Feeling; open: boolean; last: boolean; onPress: () => void }) {
+  const { t, l, n } = useT();
+  return (
+    <View style={[!last && fs.rowLine]}>
+      <Pressable onPress={onPress} style={({ pressed }) => [fs.row, open && fs.rowOn, pressed && { opacity: 0.75 }]} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+        <View style={[fs.dot, open && { backgroundColor: C.gold }]} />
+        <View style={{ flex: 1 }}>
+          <Text style={[fs.rowTxt, open && { color: C.gold }]}>{l(f.name)}</Text>
+          <Text style={fs.rowSub}>{t('nDuas', { n: n(f.duas.length) })}</Text>
+        </View>
+        <Text style={[fs.chev, open && { transform: [{ rotate: '90deg' }], color: C.gold }]}>›</Text>
+      </Pressable>
+      {open && (
+        <View style={{ gap: 12, paddingBottom: 14, paddingHorizontal: 4 }}>
           <Txt style={[s.muted, { fontSize: 12 }]}>{t('authentic')}</Txt>
-          {feeling.duas.map((id, i) => (
+          {f.duas.map((id, i) => (
             <Appear key={id} i={i}>
               <Card style={{ gap: 6 }}>
                 <DuaBlock id={id} />
               </Card>
             </Appear>
           ))}
-          {feeling.note && (
+          {f.note && (
             <View style={fs.note}>
-              <Txt style={{ lineHeight: 20 }}>💚 {l(feeling.note)}</Txt>
+              <Txt style={{ lineHeight: 20 }}>{l(f.note)}</Txt>
             </View>
           )}
         </View>
       )}
-
-      <Collected />
-    </Screen>
+    </View>
   );
 }
 
@@ -103,7 +124,7 @@ const Collected = memo(function Collected() {
   const entries = Object.entries(journal).sort((a, b) => b[1].first.localeCompare(a[1].first));
   return (
     <>
-      <Txt style={[fs.head, { marginTop: 10 }]}>📿 {t('learnedDuas')}</Txt>
+      <Txt style={[fs.section, { marginTop: 14 }]}>{t('learnedDuas')}</Txt>
       {entries.length === 0 && <Txt style={[s.muted, { textAlign: 'center', marginTop: 10 }]}>{t('emptyJournal')}</Txt>}
       {entries.map(([id, e]) => (
         <Card key={id} style={{ gap: 6 }}>
@@ -119,10 +140,14 @@ const fs = StyleSheet.create({
   hello: { fontSize: 22, fontWeight: '800', color: C.gold },
   searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.card, borderRadius: 16, borderWidth: 1, borderColor: C.line, paddingHorizontal: 14 },
   input: { flex: 1, color: C.text, fontSize: 16, paddingVertical: 12 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, borderWidth: 1, borderColor: C.line, backgroundColor: C.card },
-  chipOn: { backgroundColor: C.gold, borderColor: C.gold },
-  chipTxt: { color: C.text, fontSize: 14, fontWeight: '600' },
-  head: { fontSize: 17, fontWeight: '700' },
+  section: { fontSize: 13, fontWeight: '700', color: C.muted, letterSpacing: 0.6, textTransform: 'uppercase', marginTop: 4 },
+  list: { backgroundColor: C.card, borderRadius: 18, borderWidth: 1, borderColor: C.line, paddingHorizontal: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 4 },
+  rowOn: {},
+  rowLine: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.line },
+  rowTxt: { color: C.text, fontSize: 16, fontWeight: '600' },
+  rowSub: { color: C.muted, fontSize: 12, marginTop: 2 },
+  chev: { color: C.muted, fontSize: 24, fontWeight: '300' },
   note: { backgroundColor: '#14271c', borderRadius: 14, padding: 12, borderWidth: 1, borderColor: '#2f4a33' },
 });

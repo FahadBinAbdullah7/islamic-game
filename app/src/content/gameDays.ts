@@ -143,13 +143,47 @@ const PATHS: PathShape[] = [
 
 export type DayGame = WaqtGame & { world: L10n; hijriDay: number };
 
+const ORDER: WaqtId[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+const surfaceOf = (waqt: WaqtId, wd: World) => wd.theme.surface ?? WAQT_GAMES[waqt].theme.surface;
+const weatherOf = (waqt: WaqtId, wd: World) => wd.theme.weather ?? WAQT_GAMES[waqt].theme.weather ?? 'none';
+
+/**
+ * Today's five worlds, chosen together so no two prayers of the same day share a ground
+ * (desert, ice, river…) or, when possible, the same weather: every prayer feels like a new place.
+ */
+function dayWorlds(k: number): Record<WaqtId, number> {
+  const used = new Set<string>();
+  const wet = new Set<string>();
+  const out = {} as Record<WaqtId, number>;
+  ORDER.forEach((waqt, wi) => {
+    const list = WORLDS[waqt];
+    let best = (k + wi) % list.length;
+    let bestScore = -1;
+    for (let j = 0; j < list.length; j++) {
+      const idx = (k + wi + j) % list.length;
+      const sf = surfaceOf(waqt, list[idx]);
+      const wx = weatherOf(waqt, list[idx]);
+      const score = (used.has(sf) ? 0 : 2) + (wx === 'none' || !wet.has(wx) ? 1 : 0);
+      if (score > bestScore) {
+        bestScore = score;
+        best = idx;
+      }
+      if (score === 3) break;
+    }
+    out[waqt] = best;
+    used.add(surfaceOf(waqt, list[best]));
+    wet.add(weatherOf(waqt, list[best]));
+  });
+  return out;
+}
+
 /** The journey for a prayer on a given date. */
 export function gameFor(waqt: WaqtId, date: Date, hijriOffset: number): DayGame {
   const base = WAQT_GAMES[waqt];
   const day = toHijri(date, hijriOffset).day; // 1..30
   const k = (day - 1) % 30;
-  const world = WORLDS[waqt][k % 6];
-  const path = PATHS[Math.floor(k / 6) % PATHS.length];
+  const world = WORLDS[waqt][dayWorlds(k)[waqt]];
+  const path = PATHS[(Math.floor(k / 6) + ORDER.indexOf(waqt) * 2) % PATHS.length];
   return {
     ...base,
     world: world.name,

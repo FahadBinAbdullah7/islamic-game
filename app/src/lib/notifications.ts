@@ -1,5 +1,5 @@
 import * as Notifications from 'expo-notifications';
-import { AndroidImportance } from 'expo-notifications';
+import { AndroidImportance, AndroidNotificationVisibility } from 'expo-notifications';
 import { Platform } from 'react-native';
 import { dua, translit } from '@/content/duas';
 import { EVENT_GUIDE, REMIND_AT, upcomingEvents } from '@/content/events';
@@ -22,7 +22,17 @@ Notifications.setNotificationHandler({
 const BEFORE_PRAYER = ['after_wudu', 'after_adhan', 'enter_masjid', 'after_wudu', 'after_adhan'];
 export const reminderDua = (dayIndex: number, waqtIndex: number) => BEFORE_PRAYER[(dayIndex + waqtIndex) % BEFORE_PRAYER.length];
 
-export async function scheduleReminders(s: PrayerSettings, lang: Lang, enabled: boolean, hijriOffset = 0, lead = 0) {
+export type ReminderExtras = { tahajjud?: boolean; dayEnd?: boolean };
+
+/** the reminder for the last third of the night: the time, between Maghrib and the next Fajr */
+export function tahajjudTime(day: Date, s: PrayerSettings): Date {
+  const slots = slotsFor(day, s);
+  const maghrib = slots[3].start.getTime();
+  const fajr = slots[4].end.getTime();
+  return new Date(fajr - (fajr - maghrib) / 3);
+}
+
+export async function scheduleReminders(s: PrayerSettings, lang: Lang, enabled: boolean, hijriOffset = 0, lead = 0, off: readonly string[] = [], extras: ReminderExtras = {}) {
   try {
     await Notifications.cancelAllScheduledNotificationsAsync();
     if (!enabled) return;
@@ -33,10 +43,13 @@ export async function scheduleReminders(s: PrayerSettings, lang: Lang, enabled: 
         name: 'Special days',
         importance: AndroidImportance.DEFAULT,
       });
-      // pops up over the screen (heads-up), with a gentle double buzz and a gold light
-      await Notifications.setNotificationChannelAsync('prayer', {
+      // pops up over the screen (heads-up) and shows in full on the lock screen,
+      // with a gentle double buzz and a gold light (a new id: channel settings cannot change once made)
+      await Notifications.deleteNotificationChannelAsync('prayer').catch(() => {});
+      await Notifications.setNotificationChannelAsync('prayer_alert', {
         name: 'Prayer time',
-        importance: AndroidImportance.HIGH,
+        importance: AndroidImportance.MAX,
+        lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
         vibrationPattern: [0, 220, 160, 220],
         lightColor: '#E3B04B',
         enableLights: true,
@@ -48,21 +61,54 @@ export async function scheduleReminders(s: PrayerSettings, lang: Lang, enabled: 
     for (let i = 0; i < 3; i++) {
       const dayIndex = Math.floor(addDays(now, i).getTime() / 86_400_000);
       slotsFor(addDays(now, i), s).forEach((slot, k) => {
+        if (off.includes(slot.waqt)) return;
         const at = new Date(slot.start.getTime() - lead * 60_000);
         if (at <= now) return;
         const w = WAQT_NAMES[slot.waqt][lang];
         const id = reminderDua(dayIndex, k);
         const d = dua(id);
         const meaning = lang === 'bn' ? d.bn : lang === 'en' ? d.en : '';
-        const title = lead > 0 ? `🕌 ${translate(lang, 'remindSoon', { w, m: lead })}` : translate(lang, 'remindTitle', { w });
-        const body = [`🤲 ${d.ar}`, translit(d, lang), meaning && `“${meaning}”`, `🎮 ${translate(lang, 'remindPlay', { w })}`].filter(Boolean).join('\n');
+        const title = lead > 0 ? translate(lang, 'remindSoon', { w, m: lead }) : translate(lang, 'remindTitle', { w });
+        const body = [d.ar, translit(d, lang), meaning && `“${meaning}”`, translate(lang, 'remindTap')].filter(Boolean).join('\n');
         jobs.push(
           Notifications.scheduleNotificationAsync({
             content: { title, body, data: { waqt: slot.waqt, dua: id }, color: '#E3B04B', priority: Notifications.AndroidNotificationPriority.MAX },
-            trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: 'prayer' },
+            trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: 'prayer_alert' },
           }),
         );
       });
+    }
+    for (let i = 0; i < 3; i++) {
+      const day = addDays(now, i);
+      // the last third of the night, for Tahajjud (only if switched on)
+      if (extras.tahajjud) {
+        const at = tahajjudTime(day, s);
+        if (at > now)
+          jobs.push(
+            Notifications.scheduleNotificationAsync({
+              content: {
+                title: translate(lang, 'tahajjudTitle'),
+                body: [dua('tahajjud').ar.split('،')[0], translate(lang, 'tahajjudBody')].join('\n'),
+                data: { waqt: 'tahajjud', dua: 'tahajjud' },
+                color: '#E3B04B',
+                priority: Notifications.AndroidNotificationPriority.MAX,
+              },
+              trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: 'prayer_alert' },
+            }),
+          );
+      }
+      // before the day ends: today's duas
+      if (extras.dayEnd) {
+        const at = new Date(day);
+        at.setHours(21, 30, 0, 0);
+        if (at > now)
+          jobs.push(
+            Notifications.scheduleNotificationAsync({
+              content: { title: translate(lang, 'dayEndTitle'), body: translate(lang, 'dayEndBody'), data: { open: 'today' } },
+              trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: 'waqt' },
+            }),
+          );
+      }
     }
     await Promise.all(jobs);
     // a week, two days and the morning of each big day

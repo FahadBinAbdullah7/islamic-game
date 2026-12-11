@@ -42,6 +42,11 @@ function loadRunner() {
   return runner;
 }
 
+/** start loading early (at app start) so scenes that show the figure open with it ready */
+export function preloadRunner() {
+  loadRunner().catch(() => {});
+}
+
 /** null until the model is ready (or if it fails: callers keep their fallback). */
 export function useRunnerModel() {
   const [gltf, setGltf] = useState<GLTF | null>(null);

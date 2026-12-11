@@ -1,13 +1,16 @@
-import { Stack } from 'expo-router';
+import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, View, AppState } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { C } from '@/components/ui';
-import { scheduleReminders } from '@/lib/notifications';
+import { reminderDua, scheduleReminders } from '@/lib/notifications';
+import { dateKey } from '@/lib/hijri';
+import { slotsFor } from '@/lib/prayer';
 import * as Notifications from 'expo-notifications';
 import { PrayerCall } from '@/components/PrayerCall';
-import type { WaqtId } from '@/lib/prayer';
+import type { CallWaqt } from '@/lib/store';
+import { preloadRunner } from '@/game/model';
 import { useApp, usePrayerCall, usePrayerSettings } from '@/lib/store';
 
 function useHydrated() {
@@ -22,13 +25,42 @@ function Reminders() {
   const notify = useApp((s) => s.notify);
   const hijriOffset = useApp((s) => s.hijriOffset);
   const lead = useApp((s) => s.remindLead ?? 0);
+  const off = useApp((s) => s.remindOff ?? NO_OFF);
+  const tahajjud = useApp((s) => s.remindTahajjud ?? false);
   useEffect(() => {
-    if (settings) scheduleReminders(settings, lang, notify, hijriOffset, lead);
-  }, [settings, lang, notify, hijriOffset, lead]);
+    if (settings) scheduleReminders(settings, lang, notify, hijriOffset, lead, off, { tahajjud, dayEnd: true });
+  }, [settings, lang, notify, hijriOffset, lead, off, tahajjud]);
+
+  // when a waqt begins while the app is open (or the app is opened in its first 20 minutes),
+  // the animated reminder appears once for that prayer
+  useEffect(() => {
+    if (!settings || !notify) return;
+    const check = () => {
+      const now = new Date();
+      const st = useApp.getState();
+      const slots = slotsFor(now, settings);
+      const k = slots.findIndex((x) => now >= x.start && now.getTime() - x.start.getTime() < 20 * 60_000);
+      if (k < 0 || (st.remindOff ?? []).includes(slots[k].waqt) || usePrayerCall.getState().call) return;
+      const key = `prayer:${dateKey(now)}:${slots[k].waqt}`;
+      if (st.eventAlerts[key]) return;
+      st.markAlert(key);
+      usePrayerCall.getState().show({ waqt: slots[k].waqt, dua: reminderDua(Math.floor(now.getTime() / 86_400_000), k) });
+    };
+    check();
+    const timer = setInterval(check, 30_000);
+    const sub = AppState.addEventListener('change', (a) => a === 'active' && check());
+    return () => {
+      clearInterval(timer);
+      sub.remove();
+    };
+  }, [settings, notify]);
   // a prayer reminder (tapped, or arriving while the app is open) also shows as a card in the app
   useEffect(() => {
     const open = (data: Record<string, unknown> | undefined) => {
-      if (data?.waqt && data?.dua) usePrayerCall.getState().show({ waqt: data.waqt as WaqtId, dua: String(data.dua) });
+      if (data?.open === 'today') router.push('/today');
+      if (!data?.waqt || !data?.dua) return;
+      if (data.waqt !== 'tahajjud') useApp.getState().markAlert(`prayer:${dateKey(new Date())}:${String(data.waqt)}`);
+      usePrayerCall.getState().show({ waqt: data.waqt as CallWaqt, dua: String(data.dua) });
     };
     const last = Notifications.getLastNotificationResponse();
     if (last) open(last.notification.request.content.data);
@@ -42,8 +74,15 @@ function Reminders() {
   return null;
 }
 
+const NO_OFF: string[] = [];
+
 export default function RootLayout() {
   const hydrated = useHydrated();
+  useEffect(() => {
+    // the 3D figure for the story and reminders: parse it once, in the background
+    const t = setTimeout(preloadRunner, 1500);
+    return () => clearTimeout(t);
+  }, []);
   return (
     <SafeAreaProvider>
       <StatusBar style="light" />
