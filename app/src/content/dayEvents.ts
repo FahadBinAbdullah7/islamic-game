@@ -11,7 +11,13 @@ const e = (x: DayEvent) => x;
 
 export const DAY_EVENTS: DayEvent[] = [
   e({
-    id: 'ev_salam', slot: 'morning', act: 'walk', at: 0.5, art: 'street', time: 'morning', duas: ['salam'],
+    id: 'ev_salam',
+    slot: 'morning',
+    act: 'walk',
+    at: 0.5,
+    art: 'street',
+    time: 'morning',
+    duas: ['salam'],
     title: { en: 'A greeting', bn: 'একটি সালাম', ar: 'تحية' },
     text: {
       en: 'An old man you have never met waits at the corner. Greet him first — the one who begins with salam is closest to Allah.',
@@ -20,7 +26,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_jazak', slot: 'midday', act: 'walk', at: 0.45, art: 'street', time: 'day', duas: ['jazak'],
+    id: 'ev_jazak',
+    slot: 'midday',
+    act: 'walk',
+    at: 0.45,
+    art: 'street',
+    time: 'day',
+    duas: ['jazak'],
     title: { en: 'A helping hand', bn: 'সাহায্যের হাত', ar: 'يد العون' },
     text: {
       en: 'Your bags split on the pavement and a stranger kneels to help gather everything. Thank them the way the Prophet ﷺ taught — it is the fullest thanks.',
@@ -29,7 +41,14 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_wind', slot: 'afternoon', act: 'walk', at: 0.45, art: 'park', time: 'day', fx: 'wind', duas: ['wind'],
+    id: 'ev_wind',
+    slot: 'afternoon',
+    act: 'walk',
+    at: 0.45,
+    art: 'park',
+    time: 'day',
+    fx: 'wind',
+    duas: ['wind'],
     title: { en: 'A strong wind', bn: 'প্রবল বাতাস', ar: 'ريح شديدة' },
     text: {
       en: 'The trees bend, leaves race past and the sky turns grey. The wind is from the mercy of Allah — it brings both. Ask for its good.',
@@ -38,7 +57,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_good_news', slot: 'night', act: 'walk', at: 0.4, art: 'family', time: 'night', duas: ['good_news'],
+    id: 'ev_good_news',
+    slot: 'night',
+    act: 'walk',
+    at: 0.4,
+    art: 'family',
+    time: 'night',
+    duas: ['good_news'],
     title: { en: 'Good news', bn: 'সুসংবাদ', ar: 'بشرى' },
     text: {
       en: 'Your phone lights up: the result you were waiting for, and it is good. Before you tell anyone, tell Him.',
@@ -47,7 +72,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_first_fruit', slot: 'midday', act: 'walk', at: 0.42, art: 'market', time: 'day', duas: ['first_fruit'],
+    id: 'ev_first_fruit',
+    slot: 'midday',
+    act: 'walk',
+    at: 0.42,
+    art: 'market',
+    time: 'day',
+    duas: ['first_fruit'],
     title: { en: 'The first fruit', bn: 'মৌসুমের প্রথম ফল', ar: 'باكورة الثمر' },
     text: {
       en: 'The first mangoes of the season are piled high at the stall. When people brought the first fruit to the Prophet ﷺ, he asked for blessing in it.',
@@ -56,7 +87,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_farewell', slot: 'morning', act: 'walk', at: 0.3, art: 'bus', time: 'morning', duas: ['traveller_farewell'],
+    id: 'ev_farewell',
+    slot: 'morning',
+    act: 'walk',
+    at: 0.3,
+    art: 'bus',
+    time: 'morning',
+    duas: ['traveller_farewell'],
     title: { en: 'A friend travels', bn: 'বন্ধুর সফর', ar: 'صديق يسافر' },
     text: {
       en: 'Your friend is leaving for a long journey. Hold his hand at the bus door and leave him in the safest keeping there is.',
@@ -65,7 +102,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_laugh', slot: 'afternoon', act: 'sit', at: 0.24, art: 'friends', time: 'day', duas: ['adhak'],
+    id: 'ev_laugh',
+    slot: 'afternoon',
+    act: 'sit',
+    at: 0.24,
+    art: 'friends',
+    time: 'day',
+    duas: ['adhak'],
     title: { en: 'Laughter', bn: 'হাসি', ar: 'ضحكة' },
     text: {
       en: 'Your friend laughs until his eyes water at an old memory. Umar once said these words to the Prophet ﷺ when he saw him smiling.',
@@ -74,7 +117,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_hard_task', slot: 'morning', act: 'sit', at: 0.3, art: 'office', time: 'morning', duas: ['hard_task'],
+    id: 'ev_hard_task',
+    slot: 'morning',
+    act: 'sit',
+    at: 0.3,
+    art: 'office',
+    time: 'morning',
+    duas: ['hard_task'],
     title: { en: 'A hard task', bn: 'কঠিন কাজ', ar: 'مهمة صعبة' },
     text: {
       en: 'Today’s work looks impossible — too much, too complicated. Before you begin, remember who makes things easy.',
@@ -83,7 +132,14 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_thunder', slot: 'afternoon', act: 'walk', at: 0.5, art: 'park', time: 'day', fx: 'storm', duas: ['thunder'],
+    id: 'ev_thunder',
+    slot: 'afternoon',
+    act: 'walk',
+    at: 0.5,
+    art: 'park',
+    time: 'day',
+    fx: 'storm',
+    duas: ['thunder'],
     title: { en: 'Thunder', bn: 'বজ্রধ্বনি', ar: 'الرعد' },
     text: {
       en: 'A crack of thunder rolls across the sky. Abdullah ibn az-Zubayr would stop talking when he heard it, and say this.',
@@ -92,7 +148,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_graves', slot: 'afternoon', act: 'walk', at: 0.4, art: 'graveyard', time: 'day', duas: ['graves'],
+    id: 'ev_graves',
+    slot: 'afternoon',
+    act: 'walk',
+    at: 0.4,
+    art: 'graveyard',
+    time: 'day',
+    duas: ['graves'],
     title: { en: 'The graveyard', bn: 'কবরস্থান', ar: 'المقبرة' },
     text: {
       en: 'You pass the graveyard where your grandfather rests. Step in for a moment. Visiting graves reminds the heart of the Hereafter.',
@@ -101,7 +163,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_rooster', slot: 'morning', act: 'walk', at: 0.5, art: 'home', time: 'morning', duas: ['rooster'],
+    id: 'ev_rooster',
+    slot: 'morning',
+    act: 'walk',
+    at: 0.5,
+    art: 'home',
+    time: 'morning',
+    duas: ['rooster'],
     title: { en: 'The rooster', bn: 'মোরগের ডাক', ar: 'صياح الديك' },
     text: {
       en: 'A rooster crows from a neighbour’s yard. The Prophet ﷺ said: when you hear it, ask Allah of His bounty — it has seen an angel.',
@@ -110,7 +178,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_anger', slot: 'midday', act: 'walk', at: 0.45, art: 'market', time: 'day', duas: ['anger'],
+    id: 'ev_anger',
+    slot: 'midday',
+    act: 'walk',
+    at: 0.45,
+    art: 'market',
+    time: 'day',
+    duas: ['anger'],
     title: { en: 'Anger rises', bn: 'রাগ উঠছে', ar: 'الغضب' },
     text: {
       en: 'A shopkeeper cheats you and your face burns. The strong one is not the wrestler, but the one who controls himself when angry.',
@@ -119,7 +193,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_charity', slot: 'midday', act: 'walk', at: 0.5, art: 'street', time: 'day', duas: ['charity'],
+    id: 'ev_charity',
+    slot: 'midday',
+    act: 'walk',
+    at: 0.5,
+    art: 'street',
+    time: 'day',
+    duas: ['charity'],
     title: { en: 'A quiet gift', bn: 'নীরব দান', ar: 'صدقة السرّ' },
     text: {
       en: 'A mother with a child sits by the road. Give quietly, so that your left hand hardly knows what your right hand gave — and ask Him to accept it.',
@@ -128,7 +208,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_kaffarah', slot: 'afternoon', act: 'sit', at: 0.24, art: 'friends', time: 'day', duas: ['kaffarah'],
+    id: 'ev_kaffarah',
+    slot: 'afternoon',
+    act: 'sit',
+    at: 0.24,
+    art: 'friends',
+    time: 'day',
+    duas: ['kaffarah'],
     title: { en: 'Leaving the gathering', bn: 'মজলিস শেষে', ar: 'ختام المجلس' },
     text: {
       en: 'The talk drifted — a joke too far, a word about someone absent. Before you stand up, say the words that wipe a gathering clean.',
@@ -137,7 +223,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_sayyid', slot: 'night', act: 'walk', at: 0.55, art: 'evening', time: 'sunset', duas: ['sayyid'],
+    id: 'ev_sayyid',
+    slot: 'night',
+    act: 'walk',
+    at: 0.55,
+    art: 'evening',
+    time: 'sunset',
+    duas: ['sayyid'],
     title: { en: 'The master of forgiveness', bn: 'সাইয়্যিদুল ইস্তিগফার', ar: 'سيد الاستغفار' },
     text: {
       en: 'The day is almost done and you remember its slips. Whoever says this with certainty in the evening and dies that night enters Jannah.',
@@ -146,7 +238,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_boat', slot: 'afternoon', act: 'board', at: 0.45, art: 'sea', time: 'day', duas: ['boat'],
+    id: 'ev_boat',
+    slot: 'afternoon',
+    act: 'board',
+    at: 0.45,
+    art: 'sea',
+    time: 'day',
+    duas: ['boat'],
     title: { en: 'Crossing the river', bn: 'নদী পারাপার', ar: 'عبور النهر' },
     text: {
       en: 'The ferry rocks as you step aboard. Nuh (as) said these words as the Ark set out over the flood.',
@@ -155,7 +253,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_afflicted', slot: 'midday', act: 'walk', at: 0.45, art: 'street', time: 'day', duas: ['seeing_afflicted'],
+    id: 'ev_afflicted',
+    slot: 'midday',
+    act: 'walk',
+    at: 0.45,
+    art: 'street',
+    time: 'day',
+    duas: ['seeing_afflicted'],
     title: { en: 'Someone struggling', bn: 'কষ্টে থাকা মানুষ', ar: 'مبتلى' },
     text: {
       en: 'A man on crutches struggles up the steps. Say this quietly, so he does not hear — then go and hold the door.',
@@ -164,7 +268,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_new_clothes', slot: 'morning', act: 'walk', at: 0.28, art: 'clothes', time: 'morning', duas: ['new_clothes'],
+    id: 'ev_new_clothes',
+    slot: 'morning',
+    act: 'walk',
+    at: 0.28,
+    art: 'clothes',
+    time: 'morning',
+    duas: ['new_clothes'],
     title: { en: 'Something new', bn: 'নতুন পোশাক', ar: 'ثوب جديد' },
     text: {
       en: 'A gift arrives: a new shirt, still folded crisp. The Prophet ﷺ would name a new garment and then praise Allah with these words.',
@@ -173,7 +283,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_love', slot: 'midday', act: 'walk', at: 0.4, art: 'mosque', time: 'day', duas: ['love_for_allah'],
+    id: 'ev_love',
+    slot: 'midday',
+    act: 'walk',
+    at: 0.4,
+    art: 'mosque',
+    time: 'day',
+    duas: ['love_for_allah'],
     title: { en: 'Brotherhood', bn: 'ভ্রাতৃত্ব', ar: 'الأخوّة' },
     text: {
       en: 'After the prayer a friend squeezes your shoulder: “I love you for the sake of Allah.” This is how you answer.',
@@ -182,7 +298,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_anxiety', slot: 'night', act: 'lie', at: 0.45, art: 'bed', time: 'night', duas: ['anxiety'],
+    id: 'ev_anxiety',
+    slot: 'night',
+    act: 'lie',
+    at: 0.45,
+    art: 'bed',
+    time: 'night',
+    duas: ['anxiety'],
     title: { en: 'A restless night', bn: 'অস্থির রাত', ar: 'ليلة قلقة' },
     text: {
       en: 'Sleep will not come; tomorrow’s worries crowd in. The Prophet ﷺ sought refuge from exactly these, one by one.',
@@ -191,7 +313,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_wedding', slot: 'night', act: 'enter', at: 0.48, art: 'relatives', time: 'night', duas: ['wedding'],
+    id: 'ev_wedding',
+    slot: 'night',
+    act: 'enter',
+    at: 0.48,
+    art: 'relatives',
+    time: 'night',
+    duas: ['wedding'],
     title: { en: 'A wedding', bn: 'বিয়ের অনুষ্ঠান', ar: 'عرس' },
     text: {
       en: 'Your cousin married today and the house glows with lights. Congratulate the groom with the words the Prophet ﷺ used.',
@@ -200,7 +328,14 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_rain_stop', slot: 'afternoon', act: 'walk', at: 0.45, art: 'park', time: 'day', fx: 'rain', duas: ['rain_stop'],
+    id: 'ev_rain_stop',
+    slot: 'afternoon',
+    act: 'walk',
+    at: 0.45,
+    art: 'park',
+    time: 'day',
+    fx: 'rain',
+    duas: ['rain_stop'],
     title: { en: 'Too much rain', bn: 'অতিবৃষ্টি', ar: 'مطر غزير' },
     text: {
       en: 'Three days of rain and the streets are flooding. A man once asked the Prophet ﷺ from the minbar to make it stop — and he prayed this.',
@@ -209,7 +344,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_debt', slot: 'midday', act: 'sit', at: 0.3, art: 'office', time: 'day', duas: ['debt'],
+    id: 'ev_debt',
+    slot: 'midday',
+    act: 'sit',
+    at: 0.3,
+    art: 'office',
+    time: 'day',
+    duas: ['debt'],
     title: { en: 'Money worries', bn: 'টাকার দুশ্চিন্তা', ar: 'همّ المال' },
     text: {
       en: 'The bills are stacked on the desk and the numbers do not add up. Ali taught this dua and said: even a mountain of debt would be paid.',
@@ -218,7 +359,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_new_place', slot: 'afternoon', act: 'walk', at: 0.55, art: 'mountain', time: 'day', duas: ['new_place'],
+    id: 'ev_new_place',
+    slot: 'afternoon',
+    act: 'walk',
+    at: 0.55,
+    art: 'mountain',
+    time: 'day',
+    duas: ['new_place'],
     title: { en: 'A new town', bn: 'নতুন শহর', ar: 'بلدة جديدة' },
     text: {
       en: 'You arrive somewhere you have never been. Say this when you stop, and nothing will harm you there until you leave.',
@@ -227,7 +374,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_guidance', slot: 'morning', act: 'walk', at: 0.5, art: 'mosque', time: 'morning', duas: ['huda'],
+    id: 'ev_guidance',
+    slot: 'morning',
+    act: 'walk',
+    at: 0.5,
+    art: 'mosque',
+    time: 'morning',
+    duas: ['huda'],
     title: { en: 'Asking for guidance', bn: 'হেদায়েতের প্রার্থনা', ar: 'سؤال الهدى' },
     text: {
       en: 'Four short words that hold a whole life: guidance, piety, purity and needing no one but Him. The Prophet ﷺ asked for them often.',
@@ -236,7 +389,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_bad_news', slot: 'afternoon', act: 'walk', at: 0.4, art: 'family', time: 'day', duas: ['bad_news'],
+    id: 'ev_bad_news',
+    slot: 'afternoon',
+    act: 'walk',
+    at: 0.4,
+    art: 'family',
+    time: 'day',
+    duas: ['bad_news'],
     title: { en: 'Disappointing news', bn: 'হতাশার খবর', ar: 'خبر مؤسف' },
     text: {
       en: 'The plan you hoped for falls through. The Prophet ﷺ praised Allah for good news — and he praised Him for this too.',
@@ -245,7 +404,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_adhan', slot: 'midday', act: 'walk', at: 0.4, art: 'mosque', time: 'day', duas: ['after_adhan'],
+    id: 'ev_adhan',
+    slot: 'midday',
+    act: 'walk',
+    at: 0.4,
+    art: 'mosque',
+    time: 'day',
+    duas: ['after_adhan'],
     title: { en: 'The call to prayer', bn: 'আজান', ar: 'الأذان' },
     text: {
       en: 'The adhan rises over the rooftops. Repeat after the muadhin, then say this — and the Prophet’s ﷺ intercession is yours.',
@@ -254,7 +419,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_pain', slot: 'night', act: 'sit', at: 0.3, art: 'family', time: 'night', duas: ['pain'],
+    id: 'ev_pain',
+    slot: 'night',
+    act: 'sit',
+    at: 0.3,
+    art: 'family',
+    time: 'night',
+    duas: ['pain'],
     title: { en: 'An aching knee', bn: 'হাঁটুর ব্যথা', ar: 'ألم في الركبة' },
     text: {
       en: 'You twisted your knee on the stairs and it throbs. Put your hand where it hurts and say this, as the Prophet ﷺ taught Uthman ibn Abi al-As.',
@@ -263,7 +434,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_loss', slot: 'afternoon', act: 'walk', at: 0.45, art: 'home', time: 'day', duas: ['calamity'],
+    id: 'ev_loss',
+    slot: 'afternoon',
+    act: 'walk',
+    at: 0.45,
+    art: 'home',
+    time: 'day',
+    duas: ['calamity'],
     title: { en: 'Something lost', bn: 'কিছু হারানো', ar: 'فقد' },
     text: {
       en: 'Something precious is broken beyond repair. Umm Salamah said this when she lost her husband — and Allah gave her the Prophet ﷺ.',
@@ -272,7 +449,13 @@ export const DAY_EVENTS: DayEvent[] = [
     },
   }),
   e({
-    id: 'ev_mashallah', slot: 'morning', act: 'walk', at: 0.5, art: 'park', time: 'morning', duas: ['mashallah'],
+    id: 'ev_mashallah',
+    slot: 'morning',
+    act: 'walk',
+    at: 0.5,
+    art: 'park',
+    time: 'morning',
+    duas: ['mashallah'],
     title: { en: 'A garden in bloom', bn: 'ফুলে ভরা বাগান', ar: 'حديقة مزهرة' },
     text: {
       en: 'Your neighbour’s garden has burst into flower overnight. Admire it — and say what the good man in Surat al-Kahf told his friend to say.',

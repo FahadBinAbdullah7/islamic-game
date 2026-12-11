@@ -2,13 +2,13 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { Button, C, DuaBlock } from '@/components/ui';
+import { Button, C, DuaBlock, SourceLinks } from '@/components/ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Actor3D } from '@/game/Actor3D';
 import { dateKey } from '@/lib/hijri';
-import { useT } from '@/lib/i18n';
+import { named, useT } from '@/lib/i18n';
 import { currentPrayerDay, WAQT_NAMES } from '@/lib/prayer';
-import { usePrayerCall, usePrayerSettings, type CallWaqt } from '@/lib/store';
+import { useApp, usePrayerCall, usePrayerSettings, type CallWaqt } from '@/lib/store';
 
 /**
  * The prayer reminder as a short animated story: the sky of that prayer's hour, the call
@@ -154,7 +154,8 @@ function Masjid({ W, FLOOR, look, wave }: { W: number; FLOOR: number; look: Look
 }
 
 export function PrayerCall() {
-  const { t, l } = useT();
+  const { t, l, lang } = useT();
+  const userName = useApp((x) => x.name);
   const call = usePrayerCall((x) => x.call);
   const close = usePrayerCall((x) => x.show);
   const settings = usePrayerSettings();
@@ -292,7 +293,7 @@ export function PrayerCall() {
         {/* the call */}
         <Animated.View style={[pc.head, { top: ins.top + 56, opacity: enter }]}>
           <Text style={pc.kicker}>{t('remindKicker')}</Text>
-          <Text style={pc.title}>{night ? t('tahajjudTitle') : t('remindTitle', { w })}</Text>
+          <Text style={pc.title}>{named(night ? t('tahajjudTitle') : t('remindTitle', { w }), userName, lang)}</Text>
           <Text style={pc.sub}>{night ? t('tahajjudBody') : t('remindLine', { w })}</Text>
         </Animated.View>
       </Pressable>
@@ -308,6 +309,7 @@ export function PrayerCall() {
         <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 8 }} showsVerticalScrollIndicator={false}>
           <View style={pc.grip} />
           <Text style={pc.duaHead}>{t('remindDuaHead')}</Text>
+          {night && <SourceLinks source="Sahih al-Bukhari 1145" />}
           <DuaBlock id={call.dua} compact links />
           {!night && <Text style={pc.play}>{t('remindPlay', { w })}</Text>}
           <Button label={night ? t('standNow') : t('prayNow')} onPress={dismiss} />

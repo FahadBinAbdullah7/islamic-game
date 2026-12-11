@@ -3,11 +3,12 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, C } from '@/components/ui';
+import { SourceLinks, Button, C } from '@/components/ui';
 import { dua, translit } from '@/content/duas';
 import { gameFor } from '@/content/gameDays';
 import { segmentAt, totalCount } from '@/content/waqtGames';
 import { RunnerScene } from '@/game/RunnerScene';
+import { Scene2DView } from '@/game/Scene2DView';
 import { useGameAudio } from '@/game/useGameAudio';
 import { fromKey } from '@/lib/hijri';
 import { useT } from '@/lib/i18n';
@@ -27,6 +28,7 @@ function WaqtGameScreen() {
   // a different world every day of the Hijri month
   const game = useMemo(() => gameFor(id, fromKey(day), hijriOffset), [id, day, hijriOffset]);
   const total = totalCount(game);
+  const segCounts = useMemo(() => game.segments.map((g) => g.count), [game]);
   const settings = usePrayerSettings()!;
   const completeWaqt = useApp((x) => x.completeWaqt);
   // played already today? then this is a replay: more dhikr, no second tree
@@ -97,15 +99,18 @@ function WaqtGameScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#000' }}>
-      <RunnerScene theme={game.theme} count={count} total={total} />
+      {game.scene ? <Scene2DView id={game.scene} count={count} total={total} segments={segCounts} /> : <RunnerScene theme={game.theme} count={count} total={total} />}
 
       <Pressable style={StyleSheet.absoluteFill} onPress={tap} accessibilityRole="button" accessibilityLabel={`${d.tr} ${count + 1}`}>
         <SafeAreaView style={{ flex: 1 }} pointerEvents="none">
-          <Text style={st.waqt}>{l(WAQT_NAMES[id]).toUpperCase()} · {l(game.world)}</Text>
+          <Text style={st.waqt}>
+            {l(WAQT_NAMES[id]).toUpperCase()} · {l(game.world)}
+          </Text>
           <View style={st.card}>
             <Text style={st.arabic}>{d.ar}</Text>
             <Text style={st.tr}>{translit(d, lang)}</Text>
             {lang !== 'ar' && <Text style={st.meaning}>{lang === 'bn' ? d.bn : d.en}</Text>}
+            <Text style={st.src}>{d.source}</Text>
           </View>
           <View style={st.scoreRow}>
             <Animated.View style={[st.badge, { transform: [{ scale: bump }] }]}>
@@ -116,8 +121,14 @@ function WaqtGameScreen() {
               style={[
                 st.burst,
                 { opacity: burst.interpolate({ inputRange: [0, 0.15, 0.7, 1], outputRange: [0, 1, 1, 0] }) },
-                { transform: [{ translateY: burst.interpolate({ inputRange: [0, 1], outputRange: [0, -46] }) }, { scale: burst.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0.6, 1.15, 1] }) }] },
-              ]}>
+                {
+                  transform: [
+                    { translateY: burst.interpolate({ inputRange: [0, 1], outputRange: [0, -46] }) },
+                    { scale: burst.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0.6, 1.15, 1] }) },
+                  ],
+                },
+              ]}
+            >
               {burstText}
             </Animated.Text>
           </View>
@@ -129,7 +140,15 @@ function WaqtGameScreen() {
           </View>
           <View style={{ flex: 1 }} />
           {count === 0 && (
-            <Animated.View style={[st.hintWrap, { opacity: hint.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }), transform: [{ translateY: hint.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) }] }]}>
+            <Animated.View
+              style={[
+                st.hintWrap,
+                {
+                  opacity: hint.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }),
+                  transform: [{ translateY: hint.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) }],
+                },
+              ]}
+            >
               <Text style={st.hintHand}>👆</Text>
               <Text style={st.hint}>{t('tapToStep')}</Text>
             </Animated.View>
@@ -151,10 +170,16 @@ function WaqtGameScreen() {
 
       {result && (
         <View style={st.overlay}>
-          <Animated.View style={[st.panel, { marginBottom: 40 + navBar, opacity: panel, transform: [{ translateY: panel.interpolate({ inputRange: [0, 1], outputRange: [80, 0] }) }] }]}>
+          <Animated.View
+            style={[st.panel, { marginBottom: 40 + navBar, opacity: panel, transform: [{ translateY: panel.interpolate({ inputRange: [0, 1], outputRange: [80, 0] }) }] }]}
+          >
             <Text style={{ fontSize: 40, textAlign: 'center' }}>{wasDone ? '📿' : result === 'on_time' ? '🌳' : '🌼'}</Text>
             <Text style={st.doneTitle}>{t('complete')}</Text>
             <Text style={st.doneText}>{wasDone ? t('replayDone') : result === 'on_time' ? t('plantedTree') : t('plantedFlower')}</Text>
+            {/* where today's dhikr comes from, to read at the source */}
+            {game.segments.map((g) => (
+              <SourceLinks key={g.dua} source={dua(g.dua).source} arabic={dua(g.dua).ar} />
+            ))}
             <Button label={t('finish')} onPress={() => router.back()} />
           </Animated.View>
         </View>
@@ -181,6 +206,7 @@ const st = StyleSheet.create({
   arabic: { color: '#fff', fontSize: 38, lineHeight: 66, textAlign: 'center', writingDirection: 'rtl', ...shadow },
   tr: { color: '#fff', fontSize: 17, fontWeight: '700', ...shadow },
   meaning: { color: '#fff', fontSize: 13, opacity: 0.88, textAlign: 'center', ...shadow },
+  src: { color: '#f3dfb0', fontSize: 10.5, opacity: 0.85, marginTop: 2, ...shadow },
   scoreRow: { alignItems: 'center', marginTop: -14 },
   badge: {
     flexDirection: 'row',

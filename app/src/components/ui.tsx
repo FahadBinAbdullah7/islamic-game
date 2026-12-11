@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import type { ComponentRef, ReactNode, Ref } from 'react';
-import { Linking, Pressable, ScrollView, Share, StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { Animated, Easing, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { dua as getDua, translit } from '@/content/duas';
 import { sourceLinks } from '@/content/feelings';
@@ -52,7 +52,13 @@ export function Screen({
         </View>
       )}
       {scroll ? (
-        <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={s.content} onScroll={onScroll ? (e) => onScroll(e.nativeEvent.contentOffset.y) : undefined} scrollEventThrottle={32}>
+        <ScrollView
+          ref={scrollRef}
+          style={{ flex: 1 }}
+          contentContainerStyle={s.content}
+          onScroll={onScroll ? (e) => onScroll(e.nativeEvent.contentOffset.y) : undefined}
+          scrollEventThrottle={32}
+        >
           {children}
         </ScrollView>
       ) : (
@@ -96,7 +102,7 @@ export function Button({ label, onPress, kind = 'primary', disabled }: { label: 
 }
 
 /** A dua: Arabic (always RTL), transliteration, translation in UI language, source. */
-export function DuaBlock({ id, compact, links }: { id: string; compact?: boolean; links?: boolean }) {
+export function DuaBlock({ id, compact }: { id: string; compact?: boolean; links?: boolean }) {
   const { lang, t, l } = useT();
   const d = getDua(id);
   return (
@@ -112,7 +118,8 @@ export function DuaBlock({ id, compact, links }: { id: string; compact?: boolean
         </Txt>
       )}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
-        {(!compact || links) && <SourceLinks source={d.source} />}
+        {/* every dua carries a link to its source, wherever it is shown */}
+        <SourceLinks source={d.source} arabic={d.ar} />
         <ShareDua id={id} />
       </View>
     </View>
@@ -126,17 +133,7 @@ export function ShareDua({ id }: { id: string }) {
   const share = () => {
     const meaning = lang === 'bn' ? d.bn : d.en;
     const refs = sourceLinks(d.source).map((r) => r.url);
-    const message = [
-      d.ar,
-      '',
-      translit(d, lang),
-      lang !== 'ar' ? `“${meaning}”` : '',
-      '',
-      `📖 ${d.source}`,
-      ...refs,
-      '',
-      `— ${t('sharedFrom')}`,
-    ]
+    const message = [d.ar, '', translit(d, lang), lang !== 'ar' ? `“${meaning}”` : '', '', `📖 ${d.source}`, ...refs, '', `— ${t('sharedFrom')}`]
       .filter((x, i, a) => x !== '' || a[i - 1] !== '')
       .join('\n');
     Share.share({ message }).catch(() => {});
@@ -147,7 +144,18 @@ export function ShareDua({ id }: { id: string }) {
       accessibilityRole="button"
       accessibilityLabel={t('share')}
       hitSlop={6}
-      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, borderWidth: 1, borderColor: '#2f4a33', backgroundColor: pressed ? '#1d3325' : '#14271c' }]}
+      style={({ pressed }) => [
+        {
+          flexDirection: 'row',
+          alignItems: 'center',
+          paddingHorizontal: 10,
+          paddingVertical: 5,
+          borderRadius: 12,
+          borderWidth: 1,
+          borderColor: '#2f4a33',
+          backgroundColor: pressed ? '#1d3325' : '#14271c',
+        },
+      ]}
     >
       <Text style={{ color: C.green, fontSize: 12, fontWeight: '600' }}>{t('share')}</Text>
     </Pressable>
@@ -155,8 +163,8 @@ export function ShareDua({ id }: { id: string }) {
 }
 
 /** tappable references that open quran.com / sunnah.com */
-export function SourceLinks({ source }: { source: string }) {
-  const refs = sourceLinks(source);
+export function SourceLinks({ source, arabic }: { source: string; arabic?: string }) {
+  const refs = sourceLinks(source, arabic);
   if (!refs.length) return null;
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
@@ -165,7 +173,18 @@ export function SourceLinks({ source }: { source: string }) {
           key={r.url}
           onPress={() => Linking.openURL(r.url)}
           accessibilityRole="link"
-          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, borderWidth: 1, borderColor: '#5b4a22', backgroundColor: pressed ? '#2a2414' : '#1a1710' }]}
+          style={({ pressed }) => [
+            {
+              flexDirection: 'row',
+              alignItems: 'center',
+              paddingHorizontal: 10,
+              paddingVertical: 5,
+              borderRadius: 12,
+              borderWidth: 1,
+              borderColor: '#5b4a22',
+              backgroundColor: pressed ? '#2a2414' : '#1a1710',
+            },
+          ]}
         >
           <Text style={{ color: C.gold, fontSize: 12, fontWeight: '600' }}>{r.label} ↗</Text>
         </Pressable>
@@ -191,3 +210,54 @@ export const s = StyleSheet.create({
   h1: { fontSize: 26, fontWeight: '700' },
   muted: { color: C.muted, fontSize: 13 },
 });
+
+/** content that rises and fades in, one item after another (i = its place in line) */
+export function Rise({ i = 0, children, style }: { i?: number; children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const v = useState(() => new Animated.Value(0))[0];
+  useEffect(() => {
+    Animated.timing(v, { toValue: 1, duration: 520, delay: 70 * i, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [v, i]);
+  return <Animated.View style={[style, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [22, 0] }) }] }]}>{children}</Animated.View>;
+}
+
+/** a pressable that gives a soft springy squeeze, and a little pop when it becomes selected */
+export function Springy({
+  onPress,
+  selected,
+  style,
+  children,
+  accessibilityRole,
+  accessibilityState,
+}: {
+  onPress: () => void;
+  selected?: boolean;
+  style?: StyleProp<ViewStyle>;
+  children: ReactNode;
+  accessibilityRole?: 'button' | 'checkbox';
+  accessibilityState?: { checked?: boolean };
+}) {
+  const sc = useState(() => new Animated.Value(1))[0];
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (selected)
+      Animated.sequence([
+        Animated.spring(sc, { toValue: 1.07, friction: 4, tension: 160, useNativeDriver: true }),
+        Animated.spring(sc, { toValue: 1, friction: 5, useNativeDriver: true }),
+      ]).start();
+  }, [selected, sc]);
+  return (
+    <Pressable
+      onPress={onPress}
+      onPressIn={() => Animated.spring(sc, { toValue: 0.95, friction: 6, tension: 200, useNativeDriver: true }).start()}
+      onPressOut={() => Animated.spring(sc, { toValue: 1, friction: 4, tension: 120, useNativeDriver: true }).start()}
+      accessibilityRole={accessibilityRole}
+      accessibilityState={accessibilityState}
+    >
+      <Animated.View style={[style, { transform: [{ scale: sc }] }]}>{children}</Animated.View>
+    </Pressable>
+  );
+}

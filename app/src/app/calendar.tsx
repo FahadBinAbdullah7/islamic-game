@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { fmtDay } from '@/components/Upcoming';
-import { Button, C, Card, DuaBlock, Screen, Txt, s } from '@/components/ui';
+import { SourceLinks, Button, C, Card, DuaBlock, Screen, Txt, s } from '@/components/ui';
 import { EVENT_GUIDE, upcomingEvents } from '@/content/events';
 import { MAJOR, OCCASION_NAMES, occasionsOn } from '@/content/occasions';
 import { dateKey, fromKey, HIJRI_MONTHS, startOfDay, toHijri } from '@/lib/hijri';
@@ -62,7 +62,9 @@ export default function CalendarScreen() {
         </View>
         <View style={{ flexDirection: 'row' }}>
           {WEEK[lang].map((w, k) => (
-            <Text key={k} style={{ flex: 1, textAlign: 'center', color: C.muted, fontSize: 12 }}>{w}</Text>
+            <Text key={k} style={{ flex: 1, textAlign: 'center', color: C.muted, fontSize: 12 }}>
+              {w}
+            </Text>
           ))}
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
@@ -77,15 +79,19 @@ export default function CalendarScreen() {
               <Pressable key={k} onPress={() => setSel(d)} style={{ width: `${100 / 7}%`, height: 50, alignItems: 'center', justifyContent: 'center' }}>
                 <View
                   style={{
-                    width: 42, height: 46, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
-                    backgroundColor: isSel ? '#2a2414' : 'transparent', borderWidth: isToday ? 1 : 0, borderColor: C.gold,
+                    width: 42,
+                    height: 46,
+                    borderRadius: 10,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: isSel ? '#2a2414' : 'transparent',
+                    borderWidth: isToday ? 1 : 0,
+                    borderColor: C.gold,
                   }}
                 >
                   <Text style={{ color: C.text, fontSize: 15 }}>{n(d.getDate())}</Text>
                   <Text style={{ color: C.muted, fontSize: 10 }}>{n(h.day)}</Text>
-                  {occ.length > 0 && (
-                    <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: major ? C.gold : C.green, position: 'absolute', bottom: 2 }} />
-                  )}
+                  {occ.length > 0 && <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: major ? C.gold : C.green, position: 'absolute', bottom: 2 }} />}
                 </View>
               </Pressable>
             );
@@ -94,9 +100,7 @@ export default function CalendarScreen() {
       </Card>
 
       <Card style={{ gap: 8 }}>
-        <Txt style={{ fontSize: 16, fontWeight: '600' }}>
-          {sel.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}
-        </Txt>
+        <Txt style={{ fontSize: 16, fontWeight: '600' }}>{sel.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}</Txt>
         <Txt style={{ color: C.gold }}>
           {n(selH.day)} {HIJRI_MONTHS[lang][selH.month - 1]} {n(selH.year)}
         </Txt>
@@ -111,6 +115,7 @@ export default function CalendarScreen() {
                 <>
                   <Txt style={{ color: C.gold, fontSize: 13, fontWeight: '700' }}>{t('whatToDo')}</Txt>
                   <Txt style={{ lineHeight: 21 }}>{l(g.todo)}</Txt>
+                  <SourceLinks source={g.todo.en} />
                   {g.duas.length > 0 && <Txt style={{ color: C.gold, fontSize: 13, fontWeight: '700' }}>{t('duasToRead')}</Txt>}
                   {g.duas.map((d) => (
                     <View key={d} style={{ backgroundColor: '#0e1322', borderRadius: 14, padding: 10 }}>

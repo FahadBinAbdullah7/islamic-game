@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Defs, G, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { LangPicker, LocationPicker } from '@/components/LocationPicker';
 import { MoonIntro } from '@/components/MoonIntro';
@@ -15,7 +15,7 @@ import { gameFor, type DayGame } from '@/content/gameDays';
 import { upcomingEvents } from '@/content/events';
 import { buildDayStory, MAJOR, OCCASION_NAMES } from '@/content/occasions';
 import { SCENES, type TimeOfDay } from '@/content/scenes';
-import { dateKey, fromKey, HIJRI_MONTHS, startOfDay } from '@/lib/hijri';
+import { addDays, dateKey, fromKey, HIJRI_MONTHS, startOfDay } from '@/lib/hijri';
 import { useT, type StrKey } from '@/lib/i18n';
 import { moonAt } from '@/lib/moon';
 import { computeStreak, currentPrayerDay, fmtDuration, fmtTime, slotsFor, slotState, WAQT_NAMES, type SlotState, type WaqtId } from '@/lib/prayer';
@@ -29,6 +29,57 @@ function useNow(ms = 30_000) {
     return () => clearInterval(id);
   }, [ms]);
   return now;
+}
+
+/** the very first screen: a crescent rises and asks the user's name */
+function NameStep() {
+  const { t } = useT();
+  const setApp = useApp((x) => x.set);
+  const [name, setName] = useState('');
+  const moon = useState(() => new Animated.Value(0))[0];
+  const words = useState(() => new Animated.Value(0))[0];
+  const field = useState(() => new Animated.Value(0))[0];
+  const glow = useState(() => new Animated.Value(0))[0];
+  useEffect(() => {
+    Animated.sequence([
+      Animated.timing(moon, { toValue: 1, duration: 1100, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      Animated.timing(words, { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      Animated.spring(field, { toValue: 1, friction: 8, tension: 50, useNativeDriver: true }),
+    ]).start();
+    const g = Animated.loop(Animated.sequence([Animated.timing(glow, { toValue: 1, duration: 2400, useNativeDriver: true }), Animated.timing(glow, { toValue: 0, duration: 2400, useNativeDriver: true })]));
+    g.start();
+    return () => g.stop();
+  }, [moon, words, field, glow]);
+  const rise = (v: Animated.Value, d = 24) => ({ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [d, 0] }) }] });
+  return (
+    <Screen back={false}>
+      <View style={{ alignItems: 'center', marginTop: 40, height: 160, justifyContent: 'center' }}>
+        <Animated.View style={{ position: 'absolute', width: 170, height: 170, borderRadius: 85, backgroundColor: C.gold, opacity: Animated.multiply(moon, glow.interpolate({ inputRange: [0, 1], outputRange: [0.08, 0.2] })) }} />
+        <Animated.View style={rise(moon, 60)}>
+          <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: C.gold }} />
+          <View style={{ position: 'absolute', left: 26, top: -10, width: 96, height: 96, borderRadius: 48, backgroundColor: C.bg }} />
+        </Animated.View>
+      </View>
+      <Animated.View style={[{ gap: 10 }, rise(words)]}>
+        <Txt style={[s.h1, { color: C.gold, textAlign: 'center' }]}>{t('salam')}</Txt>
+        <Txt style={{ fontSize: 18, textAlign: 'center', fontWeight: '600' }}>{t('nameAsk')}</Txt>
+      </Animated.View>
+      <Animated.View style={[{ gap: 12, marginTop: 8 }, rise(field, 40)]}>
+        <TextInput
+          onChangeText={setName}
+          placeholder={t('nameHint')}
+          placeholderTextColor={C.muted}
+          style={hs.nameInput}
+          maxLength={30}
+          autoCapitalize="words"
+          returnKeyType="done"
+          onSubmitEditing={() => name.trim() && setApp({ name: name.trim() })}
+        />
+        <Txt style={[s.muted, { textAlign: 'center', fontSize: 13 }]}>{t('nameWhy')}</Txt>
+        <Button label={t('nameGo')} disabled={!name.trim()} onPress={() => setApp({ name: name.trim() })} />
+      </Animated.View>
+    </Screen>
+  );
 }
 
 function Onboarding() {
@@ -97,7 +148,9 @@ function Home() {
   const hijriOffset = useApp((x) => x.hijriOffset);
   const storyRead = useApp((x) => x.storyRead);
   const journal = useApp((x) => x.journal);
+  const userName = useApp((x) => x.name);
   const recited = useApp((x) => x.recited);
+  const jarCount = useApp((x) => x.jar?.duas.length ?? 0);
   const todayRead = recited?.day === dayId() ? todaysDuas().filter((id) => recited.ids.includes(id)).length : 0;
   const garden = useApp((x) => x.garden);
   const location = useApp((x) => x.location);
@@ -146,7 +199,9 @@ function Home() {
   const todayKey = dateKey(startOfDay(now));
   // the day as the player is living it: their own choices decide which scenes it has
   const picksToday = useApp((x) => x.storyPicks?.[todayKey]);
-  const story = useMemo(() => buildDayStory(fromKey(todayKey), hijriOffset, picksToday ?? {}), [todayKey, hijriOffset, picksToday]);
+  const yesterdayMoments = useApp((x) => x.checkins?.[dateKey(addDays(fromKey(todayKey), -1))]);
+  const checkedToday = useApp((x) => x.checkins?.[todayKey]);
+  const story = useMemo(() => buildDayStory(fromKey(todayKey), hijriOffset, picksToday ?? {}, yesterdayMoments ?? []), [todayKey, hijriOffset, picksToday, yesterdayMoments]);
   const read = storyRead[todayKey] ?? [];
   const readCount = read.filter((x) => story.scenes.includes(x)).length;
   const nextScene = SCENES[story.scenes.find((x) => !read.includes(x)) ?? story.scenes[story.scenes.length - 1]];
@@ -172,7 +227,7 @@ function Home() {
         {/* greeting, dates, the moon */}
         <View style={hs.header}>
           <View style={{ flex: 1 }}>
-            <Txt style={hs.salam}>{t('salam')}</Txt>
+            <Txt style={hs.salam}>{userName ? t('salamName', { name: userName }) : t('salam')}</Txt>
             <Txt style={hs.hijri}>
               {n(h.day)} {HIJRI_MONTHS[lang][h.month - 1]} {n(h.year)}
             </Txt>
@@ -257,6 +312,14 @@ function Home() {
         </View>
 
         {/* the story of the day */}
+        {/* after Isha: tell the app about your day, tomorrow's story is built from it */}
+        {!checkedToday && now >= slots[4].start && (
+          <Pressable onPress={() => router.push('/checkin')} style={({ pressed }) => [hs.checkin, pressed && { opacity: 0.85 }]} accessibilityRole="button">
+            <Text style={hs.checkinMoon}>☾</Text>
+            <Text style={hs.checkinTxt}>{t('checkinCard')}</Text>
+            <Text style={{ color: C.gold, fontSize: 22 }}>›</Text>
+          </Pressable>
+        )}
         <SectionTitle>{t('storyMode')}</SectionTitle>
         <Pressable ref={mark('story')} onPress={() => router.push('/story')} style={({ pressed }) => [hs.story, pressed && { opacity: 0.9 }]}>
           <Svg width="100%" height={150} viewBox="0 0 380 150" preserveAspectRatio="xMidYMid slice">
@@ -321,6 +384,7 @@ function Home() {
             sub={t('todaySub', { a: n(todayRead), b: n(5) })}
             onPress={() => router.push('/today')}
           />
+          <Tile icon={<Text style={hs.emoji}>🫙</Text>} title={t('jarTitle')} sub={t('jarSub', { n: n(jarCount) })} onPress={() => router.push('/jar')} />
           <Tile
             anchor={mark('garden')}
             icon={<Text style={hs.emoji}>🌳</Text>}
@@ -394,6 +458,10 @@ function Tile({ icon, title, sub, onPress, anchor }: { icon: React.ReactNode; ti
 }
 
 const hs = StyleSheet.create({
+  nameInput: { color: C.text, fontSize: 20, textAlign: 'center', borderWidth: 1, borderColor: '#5b4a22', borderRadius: 16, paddingVertical: 14, backgroundColor: '#141a2a' },
+  checkin: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18, borderWidth: 1, borderColor: '#5b4a22', backgroundColor: '#141a33' },
+  checkinMoon: { color: C.gold, fontSize: 26 },
+  checkinTxt: { color: C.text, fontSize: 14.5, lineHeight: 21, flex: 1, fontWeight: '600' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   salam: { color: C.muted, fontSize: 14 },
   hijri: { color: C.gold, fontSize: 26, fontWeight: '700', marginVertical: 2 },
@@ -512,5 +580,7 @@ const hs = StyleSheet.create({
 export default function Index() {
   const onboarded = useApp((x) => x.onboarded);
   const location = useApp((x) => x.location);
+  const name = useApp((x) => x.name);
+  if (!name) return <NameStep />;
   return onboarded && location ? <Home /> : <Onboarding />;
 }

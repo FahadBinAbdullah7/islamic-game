@@ -14,7 +14,11 @@ export const FEELING_DUAS: Record<string, Dua & { trBn: string }> = {
     trBn: 'লা ইলাহা ইল্লা আনতা সুবহানাকা ইন্নী কুনতু মিনায যোয়ালিমীন',
     en: 'There is no god but You. Glory be to You — I was truly among the wrongdoers.',
     bn: 'তুমি ছাড়া কোনো ইলাহ নেই। তুমি পবিত্র — নিশ্চয়ই আমি ছিলাম জালিমদের একজন।',
-    when: { en: 'The dua of Yunus (AS) in the belly of the whale. No Muslim calls with it in any matter but Allah answers him.', bn: 'মাছের পেটে ইউনুস (আ.)-এর দোয়া। যে মুসলিম কোনো বিষয়ে এ দিয়ে দোয়া করে, আল্লাহ তা কবুল করেন।', ar: 'دعوة ذي النون في بطن الحوت، لم يدعُ بها مسلم في شيء إلا استجاب الله له.' },
+    when: {
+      en: 'The dua of Yunus (AS) in the belly of the whale. No Muslim calls with it in any matter but Allah answers him.',
+      bn: 'মাছের পেটে ইউনুস (আ.)-এর দোয়া। যে মুসলিম কোনো বিষয়ে এ দিয়ে দোয়া করে, আল্লাহ তা কবুল করেন।',
+      ar: 'دعوة ذي النون في بطن الحوت، لم يدعُ بها مسلم في شيء إلا استجاب الله له.',
+    },
     source: 'Quran 21:87; Jami at-Tirmidhi 3505',
   },
   karb: {
@@ -44,7 +48,11 @@ export const FEELING_DUAS: Record<string, Dua & { trBn: string }> = {
     trBn: 'হাসবুনাল্লাহু ওয়া নি‘মাল ওয়াকীল',
     en: 'Allah is enough for us, and He is the best One to trust.',
     bn: 'আল্লাহই আমাদের জন্য যথেষ্ট, আর তিনি কতই না উত্তম কর্মবিধায়ক।',
-    when: { en: 'Said by Ibrahim (AS) when thrown into the fire, and by the Prophet ﷺ when told a great army had gathered.', bn: 'আগুনে নিক্ষিপ্ত হওয়ার সময় ইবরাহিম (আ.) এবং বিশাল বাহিনীর খবর শুনে নবী ﷺ এটি বলেছিলেন।', ar: 'قالها إبراهيم حين أُلقي في النار، وقالها محمد ﷺ حين قيل إن الناس قد جمعوا لكم.' },
+    when: {
+      en: 'Said by Ibrahim (AS) when thrown into the fire, and by the Prophet ﷺ when told a great army had gathered.',
+      bn: 'আগুনে নিক্ষিপ্ত হওয়ার সময় ইবরাহিম (আ.) এবং বিশাল বাহিনীর খবর শুনে নবী ﷺ এটি বলেছিলেন।',
+      ar: 'قالها إبراهيم حين أُلقي في النار، وقالها محمد ﷺ حين قيل إن الناس قد جمعوا لكم.',
+    },
     source: 'Quran 3:173; Sahih al-Bukhari 4563',
   },
   hasbiyallah: {
@@ -64,7 +72,11 @@ export const FEELING_DUAS: Record<string, Dua & { trBn: string }> = {
     trBn: 'আন্নী মাসসানিয়াদ দুররু ওয়া আনতা আরহামুর রাহিমীন',
     en: 'Hardship has touched me, and You are the Most Merciful of the merciful.',
     bn: 'আমি কষ্টে পড়েছি, আর তুমি দয়ালুদের মধ্যে সর্বশ্রেষ্ঠ দয়ালু।',
-    when: { en: 'The call of Ayyub (AS) in his long illness — and Allah removed his hardship.', bn: 'দীর্ঘ অসুস্থতায় আইয়ুব (আ.)-এর ডাক — আল্লাহ তাঁর কষ্ট দূর করেছিলেন।', ar: 'نداء أيوب عليه السلام في مرضه، فكشف الله ما به من ضر.' },
+    when: {
+      en: 'The call of Ayyub (AS) in his long illness — and Allah removed his hardship.',
+      bn: 'দীর্ঘ অসুস্থতায় আইয়ুব (আ.)-এর ডাক — আল্লাহ তাঁর কষ্ট দূর করেছিলেন।',
+      ar: 'نداء أيوب عليه السلام في مرضه، فكشف الله ما به من ضر.',
+    },
     source: 'Quran 21:83',
   },
   yaqub: {
@@ -74,7 +86,11 @@ export const FEELING_DUAS: Record<string, Dua & { trBn: string }> = {
     trBn: 'ইন্নামা আশকূ বাসসী ওয়া হুযনী ইলাল্লাহ',
     en: 'I only complain of my sorrow and grief to Allah.',
     bn: 'আমি আমার দুঃখ ও বেদনার অভিযোগ কেবল আল্লাহর কাছেই করি।',
-    when: { en: 'Yaqub (AS), grieving for Yusuf, poured his heart out to Allah alone.', bn: 'ইউসুফের শোকে ইয়াকুব (আ.) তাঁর মনের কষ্ট কেবল আল্লাহকে জানিয়েছিলেন।', ar: 'قالها يعقوب عليه السلام في حزنه على يوسف.' },
+    when: {
+      en: 'Yaqub (AS), grieving for Yusuf, poured his heart out to Allah alone.',
+      bn: 'ইউসুফের শোকে ইয়াকুব (আ.) তাঁর মনের কষ্ট কেবল আল্লাহকে জানিয়েছিলেন।',
+      ar: 'قالها يعقوب عليه السلام في حزنه على يوسف.',
+    },
     source: 'Quran 12:86',
   },
   adam: {
@@ -104,7 +120,11 @@ export const FEELING_DUAS: Record<string, Dua & { trBn: string }> = {
     trBn: 'রব্বিশ রাহলী সাদরী, ওয়া ইয়াসসিরলী আমরী, ওয়াহলুল উকদাতাম মিল লিসানী, ইয়াফকাহূ কাওলী',
     en: 'My Lord, open my chest for me, make my task easy for me, and untie the knot from my tongue so they understand my words.',
     bn: 'হে আমার রব, আমার বুক প্রশস্ত করে দাও, আমার কাজ সহজ করে দাও, আর আমার জিহ্বার জড়তা দূর করে দাও, যাতে তারা আমার কথা বোঝে।',
-    when: { en: 'Musa (AS) before facing Pharaoh — before an exam, an interview or a hard talk.', bn: 'ফেরাউনের সামনে যাওয়ার আগে মূসা (আ.) — পরীক্ষা, ইন্টারভিউ বা কঠিন কথার আগে।', ar: 'دعاء موسى قبل لقاء فرعون — قبل امتحان أو مقابلة.' },
+    when: {
+      en: 'Musa (AS) before facing Pharaoh — before an exam, an interview or a hard talk.',
+      bn: 'ফেরাউনের সামনে যাওয়ার আগে মূসা (আ.) — পরীক্ষা, ইন্টারভিউ বা কঠিন কথার আগে।',
+      ar: 'دعاء موسى قبل لقاء فرعون — قبل امتحان أو مقابلة.',
+    },
     source: 'Quran 20:25–28',
   },
   muqallib: {
@@ -144,7 +164,11 @@ export const FEELING_DUAS: Record<string, Dua & { trBn: string }> = {
     trBn: 'রব্বি লা তাযারনী ফারদাও ওয়া আনতা খাইরুল ওয়ারিসীন',
     en: 'My Lord, do not leave me alone, and You are the best of inheritors.',
     bn: 'হে আমার রব, আমাকে একা রেখো না, আর তুমিই সর্বোত্তম উত্তরাধিকারী।',
-    when: { en: 'Zakariya (AS), old and alone, called — and Allah answered him.', bn: 'বৃদ্ধ ও একা জাকারিয়া (আ.) ডেকেছিলেন — আল্লাহ সাড়া দিয়েছিলেন।', ar: 'نادى زكريا ربه وحيدًا فاستجاب له.' },
+    when: {
+      en: 'Zakariya (AS), old and alone, called — and Allah answered him.',
+      bn: 'বৃদ্ধ ও একা জাকারিয়া (আ.) ডেকেছিলেন — আল্লাহ সাড়া দিয়েছিলেন।',
+      ar: 'نادى زكريا ربه وحيدًا فاستجاب له.',
+    },
     source: 'Quran 21:89',
   },
   shifa: {
@@ -154,7 +178,11 @@ export const FEELING_DUAS: Record<string, Dua & { trBn: string }> = {
     trBn: 'আযহিবিল বা’সা রব্বান নাস, ইশফি ওয়া আনতাশ শাফী, লা শিফাআ ইল্লা শিফাউকা, শিফাআল লা ইউগাদিরু সাকামা',
     en: 'Take away the illness, Lord of the people. Heal — You are the Healer. There is no healing but Your healing, a healing that leaves no sickness.',
     bn: 'হে মানুষের রব, কষ্ট দূর করো। আরোগ্য দাও — তুমিই আরোগ্যদাতা। তোমার আরোগ্য ছাড়া কোনো আরোগ্য নেই, এমন আরোগ্য যা কোনো রোগ বাকি রাখে না।',
-    when: { en: 'The Prophet ﷺ said it for the sick — for yourself or someone you love.', bn: 'নবী ﷺ অসুস্থদের জন্য এটি বলতেন — নিজের বা প্রিয়জনের জন্য।', ar: 'كان النبي ﷺ يرقي به المريض.' },
+    when: {
+      en: 'The Prophet ﷺ said it for the sick — for yourself or someone you love.',
+      bn: 'নবী ﷺ অসুস্থদের জন্য এটি বলতেন — নিজের বা প্রিয়জনের জন্য।',
+      ar: 'كان النبي ﷺ يرقي به المريض.',
+    },
     source: 'Sahih al-Bukhari 5675',
   },
   wind_storm: {
@@ -204,7 +232,11 @@ export const FEELING_DUAS: Record<string, Dua & { trBn: string }> = {
     trBn: 'বিসমিল্লাহিল্লাযী লা ইয়াদুররু মাআসমিহী শাইউন ফিল আরদি ওয়ালা ফিস সামাই, ওয়া হুয়াস সামীউল আলীম',
     en: 'In the name of Allah, with whose name nothing on earth or in the heavens can cause harm. He is the All-Hearing, the All-Knowing.',
     bn: 'আল্লাহর নামে, যাঁর নামের সাথে আসমান ও জমিনে কোনো কিছুই ক্ষতি করতে পারে না। তিনি সর্বশ্রোতা, সর্বজ্ঞ।',
-    when: { en: 'Three times in the morning and three in the evening: nothing will harm you.', bn: 'সকালে তিনবার ও সন্ধ্যায় তিনবার: কোনো কিছু ক্ষতি করবে না।', ar: 'ثلاثًا في الصباح وثلاثًا في المساء.' },
+    when: {
+      en: 'Three times in the morning and three in the evening: nothing will harm you.',
+      bn: 'সকালে তিনবার ও সন্ধ্যায় তিনবার: কোনো কিছু ক্ষতি করবে না।',
+      ar: 'ثلاثًا في الصباح وثلاثًا في المساء.',
+    },
     source: 'Jami at-Tirmidhi 3388',
   },
   ghill: {
@@ -230,7 +262,7 @@ export const FEELING_DUAS: Record<string, Dua & { trBn: string }> = {
   good_end: {
     id: 'good_end',
     ar: 'فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ أَنْتَ وَلِيِّي فِي الدُّنْيَا وَالْآخِرَةِ تَوَفَّنِي مُسْلِمًا وَأَلْحِقْنِي بِالصَّالِحِينَ',
-    tr: "Fatiras-samawati wal-ard, anta waliyyi fid-dunya wal-akhirah, tawaffani muslimaw-wa alhiqni bis-salihin",
+    tr: 'Fatiras-samawati wal-ard, anta waliyyi fid-dunya wal-akhirah, tawaffani muslimaw-wa alhiqni bis-salihin',
     trBn: 'ফাতিরাস সামাওয়াতি ওয়াল আরদ, আনতা ওয়ালিয়্যী ফিদ দুনইয়া ওয়াল আখিরাহ, তাওয়াফফানী মুসলিমাও ওয়া আলহিকনী বিস সালিহীন',
     en: 'Creator of the heavens and the earth, You are my protector in this world and the next. Let me die as a Muslim and join me with the righteous.',
     bn: 'হে আসমান ও জমিনের স্রষ্টা, দুনিয়া ও আখিরাতে তুমিই আমার অভিভাবক। আমাকে মুসলিম অবস্থায় মৃত্যু দাও এবং নেককারদের সাথে মিলিত করো।',
@@ -244,7 +276,11 @@ export const FEELING_DUAS: Record<string, Dua & { trBn: string }> = {
     trBn: 'আল্লাহুম্মা ইন্নী আসতাখীরুকা বিইলমিকা, ওয়া আসতাকদিরুকা বিকুদরাতিকা, ওয়া আসআলুকা মিন ফাদলিকাল আযীম, ফাইন্নাকা তাকদিরু ওয়ালা আকদিরু, ওয়া তা’লামু ওয়ালা আ’লামু, ওয়া আনতা আল্লামুল গুয়ূব। আল্লাহুম্মা ইন কুনতা তা’লামু আন্না হাযাল আমরা খাইরুল লী ফী দীনী ওয়া মাআশী ওয়া আকিবাতি আমরী ফাকদুরহু লী ওয়া ইয়াসসিরহু লী সুম্মা বারিক লী ফীহি। ওয়া ইন কুনতা তা’লামু আন্না হাযাল আমরা শাররুল লী ফী দীনী ওয়া মাআশী ওয়া আকিবাতি আমরী ফাসরিফহু আন্নী ওয়াসরিফনী আনহু, ওয়াকদুর লিয়াল খাইরা হাইসু কানা, সুম্মা আরদিনী বিহী',
     en: 'O Allah, I ask You to guide me by Your knowledge and to empower me by Your power, and I ask You of Your great bounty: You are able and I am not; You know and I do not; You know the unseen. O Allah, if You know this matter is good for me in my religion, my life and my end, then decree it for me, make it easy, and bless it. And if You know it is bad for me in my religion, my life and my end, turn it away from me and turn me away from it, decree good for me wherever it is, and make me content with it.',
     bn: 'হে আল্লাহ, আমি তোমার জ্ঞানের মাধ্যমে কল্যাণ চাই, তোমার শক্তির মাধ্যমে শক্তি চাই, আর তোমার মহান অনুগ্রহ চাই: তুমি সক্ষম, আমি অক্ষম; তুমি জানো, আমি জানি না; তুমিই অদৃশ্যের জ্ঞানী। হে আল্লাহ, যদি তুমি জানো এই কাজটি আমার দ্বীন, জীবিকা ও পরিণামের জন্য কল্যাণকর, তবে তা আমার জন্য নির্ধারণ করো, সহজ করো এবং বরকত দাও। আর যদি জানো এটি আমার দ্বীন, জীবিকা ও পরিণামের জন্য ক্ষতিকর, তবে তা আমার থেকে ফিরিয়ে দাও এবং আমাকে তা থেকে ফিরিয়ে রাখো, যেখানে কল্যাণ আছে তা আমার জন্য নির্ধারণ করো, তারপর তাতে আমাকে সন্তুষ্ট রাখো।',
-    when: { en: 'Istikhara: pray two rak‘ahs, then say this, naming your matter at “this matter”.', bn: 'ইস্তিখারা: দুই রাকাত নামাজ পড়ে এটি বলুন, “এই কাজ” বলার সময় নিজের বিষয়টি মনে করুন।', ar: 'الاستخارة: صلِّ ركعتين ثم قل هذا وسمِّ حاجتك.' },
+    when: {
+      en: 'Istikhara: pray two rak‘ahs, then say this, naming your matter at “this matter”.',
+      bn: 'ইস্তিখারা: দুই রাকাত নামাজ পড়ে এটি বলুন, “এই কাজ” বলার সময় নিজের বিষয়টি মনে করুন।',
+      ar: 'الاستخارة: صلِّ ركعتين ثم قل هذا وسمِّ حاجتك.',
+    },
     source: 'Sahih al-Bukhari 1166, 6382',
   },
   tahajjud: {
@@ -256,6 +292,20 @@ export const FEELING_DUAS: Record<string, Dua & { trBn: string }> = {
     bn: 'হে আল্লাহ, সব প্রশংসা তোমার: তুমি আসমান, জমিন ও এর সবকিছুর ধারক। সব প্রশংসা তোমার: আসমান, জমিন ও এর সবকিছুর রাজত্ব তোমার। সব প্রশংসা তোমার: তুমি আসমান ও জমিনের নূর। সব প্রশংসা তোমার: তুমিই সত্য, তোমার প্রতিশ্রুতি সত্য, তোমার সাক্ষাৎ সত্য, তোমার কথা সত্য, জান্নাত সত্য, জাহান্নাম সত্য, নবীগণ সত্য, মুহাম্মাদ ﷺ সত্য, কিয়ামত সত্য। হে আল্লাহ, তোমার কাছেই আত্মসমর্পণ করলাম, তোমার ওপর ঈমান আনলাম, তোমার ওপর ভরসা করলাম, তোমার দিকে ফিরলাম, তোমার সাহায্যে বিতর্ক করি, তোমার কাছেই ফয়সালা চাই। অতএব আমার আগের-পরের, গোপন-প্রকাশ্য সব গুনাহ ক্ষমা করো। তুমিই অগ্রসরকারী, তুমিই পশ্চাদপসরণকারী। তুমি ছাড়া কোনো ইলাহ নেই।',
     when: { en: 'When the Prophet ﷺ rose at night for Tahajjud, he said this.', bn: 'নবী ﷺ রাতে তাহাজ্জুদের জন্য উঠলে এটি বলতেন।', ar: 'كان النبي ﷺ يقوله إذا قام من الليل يتهجد.' },
     source: 'Sahih al-Bukhari 1120',
+  },
+  munzal: {
+    id: 'munzal',
+    ar: 'رَبِّ أَنْزِلْنِي مُنْزَلًا مُبَارَكًا وَأَنْتَ خَيْرُ الْمُنْزِلِينَ',
+    tr: 'Rabbi anzilni munzalam-mubarakaw-wa anta khayrul-munzilin',
+    trBn: 'রব্বি আনযিলনী মুনযালাম মুবারাকাও ওয়া আনতা খাইরুল মুনযিলীন',
+    en: 'My Lord, settle me in a blessed place, for You are the best to settle (us).',
+    bn: 'হে আমার রব, আমাকে বরকতময় স্থানে অবতরণ করাও, তুমিই শ্রেষ্ঠ অবতরণকারী।',
+    when: {
+      en: 'Nuh (AS) was told to say it — for a blessed home and a good place to settle.',
+      bn: 'নূহ (আ.)-কে এটি বলতে বলা হয়েছিল — বরকতময় ঘর ও ভালো আবাসের জন্য।',
+      ar: 'أُمر نوح عليه السلام أن يقوله — لمنزل مبارك.',
+    },
+    source: 'Quran 23:29',
   },
 };
 
@@ -269,38 +319,200 @@ const HELP_NOTE: L10n = {
 
 /** search words cover English, Bangla (both scripts people type) and Arabic */
 export const FEELINGS: Feeling[] = [
-  { id: 'sad', name: { en: 'Sad', bn: 'মন খারাপ', ar: 'حزين' }, keys: 'sad sadness depressed depression down unhappy cry crying heartbroken upset low mon kharap dukkho দুঃখ মন খারাপ কষ্ট কান্না বিষণ্ণ ডিপ্রেশন ডিপ্রেসড হতাশ حزن حزين اكتئاب', duas: ['yaqub', 'anxiety', 'yunus', 'ya_hayyu'], note: HELP_NOTE },
-  { id: 'anxious', name: { en: 'Anxious or worried', bn: 'দুশ্চিন্তা ও টেনশন', ar: 'قلق' }, keys: 'anxious anxiety worried worry stress stressed nervous overthinking panic restless future tension chinta দুশ্চিন্তা চিন্তা টেনশন অস্থির উদ্বেগ স্ট্রেস قلق هم توتر', duas: ['anxiety', 'hasbiyallah', 'karb', 'ya_hayyu'] },
-  { id: 'hopeless', name: { en: 'Hopeless or empty', bn: 'হতাশ ও শূন্য', ar: 'يائس' }, keys: 'hopeless depressed depression empty lost give up tired of life numb worthless hotash হতাশ হতাশা আশাহীন শূন্য ক্লান্ত ডিপ্রেশন يأس يائس فراغ', duas: ['yunus', 'karb', 'ya_hayyu', 'hasbiyallah'], note: HELP_NOTE },
-  { id: 'angry', name: { en: 'Angry', bn: 'রাগ', ar: 'غاضب' }, keys: 'angry anger mad rage furious frustrated irritated annoyed rag রাগ রাগান্বিত বিরক্ত ক্ষোভ غضب غاضب', duas: ['anger'] },
-  { id: 'afraid', name: { en: 'Afraid', bn: 'ভয়', ar: 'خائف' }, keys: 'afraid fear scared frightened danger enemy unsafe dark bhoy ভয় আতঙ্ক শঙ্কা বিপদ خوف خائف', duas: ['hasbunallah', 'new_place', 'hasbiyallah'] },
-  { id: 'sick', name: { en: 'Sick or in pain', bn: 'অসুস্থ বা ব্যথা', ar: 'مريض' }, keys: 'sick ill illness pain hurt fever disease hospital headache healing cure osustho অসুস্থ অসুখ ব্যথা জ্বর রোগ হাসপাতাল مرض مريض ألم شفاء', duas: ['shifa', 'pain', 'ayyub', 'visit_sick'] },
-  { id: 'grief', name: { en: 'Lost someone or something', bn: 'প্রিয় কিছু হারিয়েছি', ar: 'فقدان' }, keys: 'grief death died loss lost someone funeral mourning passed away bereaved shok মৃত্যু শোক হারানো মারা গেছে ইন্তেকাল مصيبة وفاة فقد', duas: ['calamity', 'sabr', 'yaqub'] },
-  { id: 'guilty', name: { en: 'Guilty, I made a mistake', bn: 'অনুতপ্ত, ভুল করেছি', ar: 'نادم' }, keys: 'guilty guilt sin sinned regret sorry mistake shame repent tawbah forgive forgiveness gunah গুনাহ পাপ অনুতপ্ত ভুল লজ্জা তওবা ক্ষমা ذنب توبة ندم استغفار', duas: ['sayyid', 'adam', 'yunus', 'astaghfirullah'] },
-  { id: 'money', name: { en: 'Money worries or debt', bn: 'টাকার চিন্তা ও ঋণ', ar: 'دَين ورزق' }, keys: 'money debt loan poor poverty job work rizq income broke bills taka rin টাকা ঋণ ধার চাকরি রিজিক অভাব দারিদ্র্য দেনা دين رزق فقر عمل', duas: ['debt', 'musa_dua', 'anxiety'] },
-  { id: 'lonely', name: { en: 'Lonely', bn: 'একা লাগছে', ar: 'وحيد' }, keys: 'lonely alone loneliness isolated nobody friendless left out eka একা নিঃসঙ্গ একাকী কেউ নেই وحدة وحيد', duas: ['zakariya', 'musa_dua', 'yaqub'] },
-  { id: 'grateful', name: { en: 'Happy and grateful', bn: 'খুশি ও কৃতজ্ঞ', ar: 'شاكر' }, keys: 'happy grateful thankful blessed joy good news success khushi shukriya খুশি শুকরিয়া কৃতজ্ঞ আনন্দ সুখবর সফল شكر سعيد فرح', duas: ['shukr', 'alhamdulillah'] },
-  { id: 'confused', name: { en: 'Confused, need guidance', bn: 'দ্বিধা, পথ চাই', ar: 'حائر' }, keys: 'confused confusion decision choose guidance doubt lost direction unsure dwidha বিভ্রান্ত সিদ্ধান্ত দ্বিধা পথ হেদায়েত সন্দেহ حيرة هداية', duas: ['huda', 'muqallib', 'sharh_sadr'] },
-  { id: 'exam', name: { en: 'Exam or big task ahead', bn: 'পরীক্ষা বা বড় কাজ', ar: 'امتحان' }, keys: 'exam test study studies interview presentation speech nervous result school university porikkha পরীক্ষা পড়া পড়াশোনা ইন্টারভিউ রেজাল্ট امتحان دراسة', duas: ['sharh_sadr', 'rabbi_zidni'] },
-  { id: 'hardship', name: { en: 'Going through hardship', bn: 'কঠিন সময় যাচ্ছে', ar: 'شدة' }, keys: 'hardship hard difficult struggle problem trial test patience overwhelmed tired bipod কঠিন বিপদ সমস্যা পরীক্ষা ধৈর্য সবর ক্লান্ত شدة بلاء صبر', duas: ['sabr', 'karb', 'hasbiyallah', 'ayyub'] },
-  { id: 'family', name: { en: 'For my family', bn: 'পরিবারের জন্য', ar: 'لأهلي' }, keys: 'family parents mother father mom dad children kids spouse wife husband marriage poribar পরিবার মা বাবা সন্তান স্বামী স্ত্রী বিয়ে أهل والدين أولاد', duas: ['parents', 'family_dua'] },
-  { id: 'weak_iman', name: { en: 'My iman feels weak', bn: 'ঈমান দুর্বল লাগছে', ar: 'ضعف الإيمان' }, keys: 'weak faith iman lazy laziness distant far from allah prayer motivation doubt iman ঈমান দুর্বল অলস অলসতা নামাজে মন নেই إيمان كسل', duas: ['muqallib', 'huda', 'anxiety'] },
-  { id: 'work', name: { en: 'Work or looking for a job', bn: 'কাজ বা চাকরি খুঁজছি', ar: 'عمل ووظيفة' }, keys: 'work job career office boss interview unemployed jobless business rizq chakri kaj চাকরি কাজ অফিস ব্যবসা বেকার ইন্টারভিউ রিজিক عمل وظيفة رزق', duas: ['musa_dua', 'rabbana_atina', 'debt'] },
-  { id: 'decision', name: { en: 'A big decision', bn: 'বড় সিদ্ধান্ত নিতে হবে', ar: 'قرار مهم' }, keys: 'decision decide choice choose istikhara marriage proposal job offer siddhanto সিদ্ধান্ত ইস্তিখারা বাছাই استخارة قرار', duas: ['istikhara', 'huda'] },
-  { id: 'wronged', name: { en: 'Wronged or treated unfairly', bn: 'অন্যায়ের শিকার', ar: 'مظلوم' }, keys: 'wronged unfair injustice oppressed bullied cheated betrayed abused zulm onnay অন্যায় জুলুম অত্যাচার প্রতারণা ঠকানো ظلم مظلوم', duas: ['nuh', 'hasbunallah', 'hasbiyallah'] },
-  { id: 'envy', name: { en: 'Jealous or bitter', bn: 'হিংসা বা মনে ক্ষোভ', ar: 'حسد وغل' }, keys: 'jealous jealousy envy envious bitter grudge hate resentment hingsha হিংসা ঈর্ষা বিদ্বেষ ক্ষোভ حسد غل حقد', duas: ['ghill', 'anger'] },
-  { id: 'lazy', name: { en: 'Lazy, no motivation', bn: 'অলসতা, মন বসছে না', ar: 'كسل' }, keys: 'lazy laziness motivation procrastinate procrastination unproductive tired focus olosh অলস অলসতা মনোযোগ ক্লান্ত كسل عجز', duas: ['anxiety', 'sharh_sadr'] },
-  { id: 'death', name: { en: 'Thinking about death', bn: 'মৃত্যুর কথা ভাবছি', ar: 'تفكر في الموت' }, keys: 'death die dying grave akhirah afterlife end good ending mrityu মৃত্যু কবর আখিরাত শেষ موت خاتمة قبر', duas: ['good_end', 'muqallib'] },
-  { id: 'protection', name: { en: 'Protection from harm', bn: 'বিপদ ও ক্ষতি থেকে সুরক্ষা', ar: 'الحفظ من الشر' }, keys: 'protection protect harm evil eye nazar jinn black magic safe safety hifazat সুরক্ষা নজর বদনজর জিন জাদু নিরাপত্তা حفظ عين حسد سحر', duas: ['bismillah_protect', 'new_place', 'hasbiyallah'] },
-  { id: 'storm', name: { en: 'Storm, wind or thunder', bn: 'ঝড়, বাতাস বা বজ্রপাত', ar: 'ريح ومطر' }, keys: 'storm wind thunder lightning rain cyclone flood weather jhor ঝড় বাতাস বজ্রপাত বৃষ্টি ঘূর্ণিঝড় বন্যা ريح مطر عاصفة رعد', duas: ['wind_storm', 'rain'] },
-  { id: 'travel', name: { en: 'Travelling', bn: 'সফরে আছি', ar: 'سفر' }, keys: 'travel travelling journey trip car bus train plane flight safor ভ্রমণ সফর যাত্রা গাড়ি বাস ট্রেন বিমান سفر رحلة', duas: ['ride_vehicle', 'new_place'] },
-  { id: 'leaving', name: { en: 'Leaving home', bn: 'ঘর থেকে বের হচ্ছি', ar: 'الخروج من البيت' }, keys: 'leaving home going out outside leave house ber বের বাইরে ঘর থেকে خروج البيت', duas: ['leave_home', 'bismillah_protect'] },
-  { id: 'sleep', name: { en: 'Going to sleep or can’t sleep', bn: 'ঘুমাতে যাচ্ছি বা ঘুম আসছে না', ar: 'النوم' }, keys: 'sleep sleeping bed night insomnia cant sleep nightmare bad dream ghum ঘুম ঘুমাতে অনিদ্রা দুঃস্বপ্ন রাত نوم أرق', duas: ['bed', 'before_sleep'] },
-  { id: 'eating', name: { en: 'Eating a meal', bn: 'খাবার খাচ্ছি', ar: 'الطعام' }, keys: 'eat eating food meal lunch dinner breakfast khabar খাবার খাওয়া ভাত নাস্তা طعام أكل', duas: ['before_eating', 'after_eating'] },
-  { id: 'masjid', name: { en: 'Going to the masjid', bn: 'মসজিদে যাচ্ছি', ar: 'المسجد' }, keys: 'masjid mosque prayer salah jamaah mosjid মসজিদ নামাজ জামাত مسجد صلاة', duas: ['enter_masjid', 'leave_masjid'] },
-  { id: 'visit_sick', name: { en: 'Visiting someone sick', bn: 'অসুস্থকে দেখতে যাচ্ছি', ar: 'عيادة المريض' }, keys: 'visit sick hospital patient friend relative dekhte রোগী হাসপাতাল দেখতে অসুস্থ عيادة مريض', duas: ['visit_sick', 'shifa'] },
-  { id: 'marriage', name: { en: 'Marriage', bn: 'বিয়ে ও দাম্পত্য', ar: 'الزواج' }, keys: 'marriage married wedding spouse wife husband couple biye বিয়ে বিবাহ স্বামী স্ত্রী দাম্পত্য زواج عرس', duas: ['newlywed', 'family_dua'] },
-  { id: 'children', name: { en: 'Wishing for children', bn: 'সন্তানের আশায়', ar: 'طلب الولد' }, keys: 'children child baby pregnant pregnancy infertility kids sontan সন্তান বাচ্চা গর্ভ ولد ذرية حمل', duas: ['dhurriyya', 'zakariya'] },
+  {
+    id: 'sad',
+    name: { en: 'Sad', bn: 'মন খারাপ', ar: 'حزين' },
+    keys: 'sad sadness depressed depression down unhappy cry crying heartbroken upset low mon kharap dukkho দুঃখ মন খারাপ কষ্ট কান্না বিষণ্ণ ডিপ্রেশন ডিপ্রেসড হতাশ حزن حزين اكتئاب',
+    duas: ['yaqub', 'anxiety', 'yunus', 'ya_hayyu'],
+    note: HELP_NOTE,
+  },
+  {
+    id: 'anxious',
+    name: { en: 'Anxious or worried', bn: 'দুশ্চিন্তা ও টেনশন', ar: 'قلق' },
+    keys: 'anxious anxiety worried worry stress stressed nervous overthinking panic restless future tension chinta দুশ্চিন্তা চিন্তা টেনশন অস্থির উদ্বেগ স্ট্রেস قلق هم توتر',
+    duas: ['anxiety', 'hasbiyallah', 'karb', 'ya_hayyu'],
+  },
+  {
+    id: 'hopeless',
+    name: { en: 'Hopeless or empty', bn: 'হতাশ ও শূন্য', ar: 'يائس' },
+    keys: 'hopeless depressed depression empty lost give up tired of life numb worthless hotash হতাশ হতাশা আশাহীন শূন্য ক্লান্ত ডিপ্রেশন يأس يائس فراغ',
+    duas: ['yunus', 'karb', 'ya_hayyu', 'hasbiyallah'],
+    note: HELP_NOTE,
+  },
+  {
+    id: 'angry',
+    name: { en: 'Angry', bn: 'রাগ', ar: 'غاضب' },
+    keys: 'angry anger mad rage furious frustrated irritated annoyed rag রাগ রাগান্বিত বিরক্ত ক্ষোভ غضب غاضب',
+    duas: ['anger'],
+  },
+  {
+    id: 'afraid',
+    name: { en: 'Afraid', bn: 'ভয়', ar: 'خائف' },
+    keys: 'afraid fear scared frightened danger enemy unsafe dark bhoy ভয় আতঙ্ক শঙ্কা বিপদ خوف خائف',
+    duas: ['hasbunallah', 'new_place', 'hasbiyallah'],
+  },
+  {
+    id: 'sick',
+    name: { en: 'Sick or in pain', bn: 'অসুস্থ বা ব্যথা', ar: 'مريض' },
+    keys: 'sick ill illness pain hurt fever disease hospital headache healing cure osustho অসুস্থ অসুখ ব্যথা জ্বর রোগ হাসপাতাল مرض مريض ألم شفاء',
+    duas: ['shifa', 'pain', 'ayyub', 'visit_sick'],
+  },
+  {
+    id: 'grief',
+    name: { en: 'Lost someone or something', bn: 'প্রিয় কিছু হারিয়েছি', ar: 'فقدان' },
+    keys: 'grief death died loss lost someone funeral mourning passed away bereaved shok মৃত্যু শোক হারানো মারা গেছে ইন্তেকাল مصيبة وفاة فقد',
+    duas: ['calamity', 'sabr', 'yaqub'],
+  },
+  {
+    id: 'guilty',
+    name: { en: 'Guilty, I made a mistake', bn: 'অনুতপ্ত, ভুল করেছি', ar: 'نادم' },
+    keys: 'guilty guilt sin sinned regret sorry mistake shame repent tawbah forgive forgiveness gunah গুনাহ পাপ অনুতপ্ত ভুল লজ্জা তওবা ক্ষমা ذنب توبة ندم استغفار',
+    duas: ['sayyid', 'adam', 'yunus', 'astaghfirullah'],
+  },
+  {
+    id: 'money',
+    name: { en: 'Money worries or debt', bn: 'টাকার চিন্তা ও ঋণ', ar: 'دَين ورزق' },
+    keys: 'money debt loan poor poverty job work rizq income broke bills taka rin টাকা ঋণ ধার চাকরি রিজিক অভাব দারিদ্র্য দেনা دين رزق فقر عمل',
+    duas: ['debt', 'musa_dua', 'anxiety'],
+  },
+  {
+    id: 'lonely',
+    name: { en: 'Lonely', bn: 'একা লাগছে', ar: 'وحيد' },
+    keys: 'lonely alone loneliness isolated nobody friendless left out eka একা নিঃসঙ্গ একাকী কেউ নেই وحدة وحيد',
+    duas: ['zakariya', 'musa_dua', 'yaqub'],
+  },
+  {
+    id: 'grateful',
+    name: { en: 'Happy and grateful', bn: 'খুশি ও কৃতজ্ঞ', ar: 'شاكر' },
+    keys: 'happy grateful thankful blessed joy good news success khushi shukriya খুশি শুকরিয়া কৃতজ্ঞ আনন্দ সুখবর সফল شكر سعيد فرح',
+    duas: ['shukr', 'alhamdulillah'],
+  },
+  {
+    id: 'confused',
+    name: { en: 'Confused, need guidance', bn: 'দ্বিধা, পথ চাই', ar: 'حائر' },
+    keys: 'confused confusion decision choose guidance doubt lost direction unsure dwidha বিভ্রান্ত সিদ্ধান্ত দ্বিধা পথ হেদায়েত সন্দেহ حيرة هداية',
+    duas: ['huda', 'muqallib', 'sharh_sadr'],
+  },
+  {
+    id: 'exam',
+    name: { en: 'Exam or big task ahead', bn: 'পরীক্ষা বা বড় কাজ', ar: 'امتحان' },
+    keys: 'exam test study studies interview presentation speech nervous result school university porikkha পরীক্ষা পড়া পড়াশোনা ইন্টারভিউ রেজাল্ট امتحان دراسة',
+    duas: ['sharh_sadr', 'rabbi_zidni'],
+  },
+  {
+    id: 'hardship',
+    name: { en: 'Going through hardship', bn: 'কঠিন সময় যাচ্ছে', ar: 'شدة' },
+    keys: 'hardship hard difficult struggle problem trial test patience overwhelmed tired bipod কঠিন বিপদ সমস্যা পরীক্ষা ধৈর্য সবর ক্লান্ত شدة بلاء صبر',
+    duas: ['sabr', 'karb', 'hasbiyallah', 'ayyub'],
+  },
+  {
+    id: 'family',
+    name: { en: 'For my family', bn: 'পরিবারের জন্য', ar: 'لأهلي' },
+    keys: 'family parents mother father mom dad children kids spouse wife husband marriage poribar পরিবার মা বাবা সন্তান স্বামী স্ত্রী বিয়ে أهل والدين أولاد',
+    duas: ['parents', 'family_dua'],
+  },
+  {
+    id: 'weak_iman',
+    name: { en: 'My iman feels weak', bn: 'ঈমান দুর্বল লাগছে', ar: 'ضعف الإيمان' },
+    keys: 'weak faith iman lazy laziness distant far from allah prayer motivation doubt iman ঈমান দুর্বল অলস অলসতা নামাজে মন নেই إيمان كسل',
+    duas: ['muqallib', 'huda', 'anxiety'],
+  },
+  {
+    id: 'work',
+    name: { en: 'Work or looking for a job', bn: 'কাজ বা চাকরি খুঁজছি', ar: 'عمل ووظيفة' },
+    keys: 'work job career office boss interview unemployed jobless business rizq chakri kaj চাকরি কাজ অফিস ব্যবসা বেকার ইন্টারভিউ রিজিক عمل وظيفة رزق',
+    duas: ['musa_dua', 'rabbana_atina', 'debt'],
+  },
+  {
+    id: 'decision',
+    name: { en: 'A big decision', bn: 'বড় সিদ্ধান্ত নিতে হবে', ar: 'قرار مهم' },
+    keys: 'decision decide choice choose istikhara marriage proposal job offer siddhanto সিদ্ধান্ত ইস্তিখারা বাছাই استخارة قرار',
+    duas: ['istikhara', 'huda'],
+  },
+  {
+    id: 'wronged',
+    name: { en: 'Wronged or treated unfairly', bn: 'অন্যায়ের শিকার', ar: 'مظلوم' },
+    keys: 'wronged unfair injustice oppressed bullied cheated betrayed abused zulm onnay অন্যায় জুলুম অত্যাচার প্রতারণা ঠকানো ظلم مظلوم',
+    duas: ['nuh', 'hasbunallah', 'hasbiyallah'],
+  },
+  {
+    id: 'envy',
+    name: { en: 'Jealous or bitter', bn: 'হিংসা বা মনে ক্ষোভ', ar: 'حسد وغل' },
+    keys: 'jealous jealousy envy envious bitter grudge hate resentment hingsha হিংসা ঈর্ষা বিদ্বেষ ক্ষোভ حسد غل حقد',
+    duas: ['ghill', 'anger'],
+  },
+  {
+    id: 'lazy',
+    name: { en: 'Lazy, no motivation', bn: 'অলসতা, মন বসছে না', ar: 'كسل' },
+    keys: 'lazy laziness motivation procrastinate procrastination unproductive tired focus olosh অলস অলসতা মনোযোগ ক্লান্ত كسل عجز',
+    duas: ['anxiety', 'sharh_sadr'],
+  },
+  {
+    id: 'death',
+    name: { en: 'Thinking about death', bn: 'মৃত্যুর কথা ভাবছি', ar: 'تفكر في الموت' },
+    keys: 'death die dying grave akhirah afterlife end good ending mrityu মৃত্যু কবর আখিরাত শেষ موت خاتمة قبر',
+    duas: ['good_end', 'muqallib'],
+  },
+  {
+    id: 'protection',
+    name: { en: 'Protection from harm', bn: 'বিপদ ও ক্ষতি থেকে সুরক্ষা', ar: 'الحفظ من الشر' },
+    keys: 'protection protect harm evil eye nazar jinn black magic safe safety hifazat সুরক্ষা নজর বদনজর জিন জাদু নিরাপত্তা حفظ عين حسد سحر',
+    duas: ['bismillah_protect', 'new_place', 'hasbiyallah'],
+  },
+  {
+    id: 'storm',
+    name: { en: 'Storm, wind or thunder', bn: 'ঝড়, বাতাস বা বজ্রপাত', ar: 'ريح ومطر' },
+    keys: 'storm wind thunder lightning rain cyclone flood weather jhor ঝড় বাতাস বজ্রপাত বৃষ্টি ঘূর্ণিঝড় বন্যা ريح مطر عاصفة رعد',
+    duas: ['wind_storm', 'rain'],
+  },
+  {
+    id: 'travel',
+    name: { en: 'Travelling', bn: 'সফরে আছি', ar: 'سفر' },
+    keys: 'travel travelling journey trip car bus train plane flight safor ভ্রমণ সফর যাত্রা গাড়ি বাস ট্রেন বিমান سفر رحلة',
+    duas: ['ride_vehicle', 'new_place'],
+  },
+  {
+    id: 'leaving',
+    name: { en: 'Leaving home', bn: 'ঘর থেকে বের হচ্ছি', ar: 'الخروج من البيت' },
+    keys: 'leaving home going out outside leave house ber বের বাইরে ঘর থেকে خروج البيت',
+    duas: ['leave_home', 'bismillah_protect'],
+  },
+  {
+    id: 'sleep',
+    name: { en: 'Going to sleep or can’t sleep', bn: 'ঘুমাতে যাচ্ছি বা ঘুম আসছে না', ar: 'النوم' },
+    keys: 'sleep sleeping bed night insomnia cant sleep nightmare bad dream ghum ঘুম ঘুমাতে অনিদ্রা দুঃস্বপ্ন রাত نوم أرق',
+    duas: ['bed', 'before_sleep'],
+  },
+  {
+    id: 'eating',
+    name: { en: 'Eating a meal', bn: 'খাবার খাচ্ছি', ar: 'الطعام' },
+    keys: 'eat eating food meal lunch dinner breakfast khabar খাবার খাওয়া ভাত নাস্তা طعام أكل',
+    duas: ['before_eating', 'after_eating'],
+  },
+  {
+    id: 'masjid',
+    name: { en: 'Going to the masjid', bn: 'মসজিদে যাচ্ছি', ar: 'المسجد' },
+    keys: 'masjid mosque prayer salah jamaah mosjid মসজিদ নামাজ জামাত مسجد صلاة',
+    duas: ['enter_masjid', 'leave_masjid'],
+  },
+  {
+    id: 'visit_sick',
+    name: { en: 'Visiting someone sick', bn: 'অসুস্থকে দেখতে যাচ্ছি', ar: 'عيادة المريض' },
+    keys: 'visit sick hospital patient friend relative dekhte রোগী হাসপাতাল দেখতে অসুস্থ عيادة مريض',
+    duas: ['visit_sick', 'shifa'],
+  },
+  {
+    id: 'marriage',
+    name: { en: 'Marriage', bn: 'বিয়ে ও দাম্পত্য', ar: 'الزواج' },
+    keys: 'marriage married wedding spouse wife husband couple biye বিয়ে বিবাহ স্বামী স্ত্রী দাম্পত্য زواج عرس',
+    duas: ['newlywed', 'family_dua'],
+  },
+  {
+    id: 'children',
+    name: { en: 'Wishing for children', bn: 'সন্তানের আশায়', ar: 'طلب الولد' },
+    keys: 'children child baby pregnant pregnancy infertility kids sontan সন্তান বাচ্চা গর্ভ ولد ذرية حمل',
+    duas: ['dhurriyya', 'zakariya'],
+  },
 ];
 
 /** find feelings by what someone types ("depressed", "মন খারাপ", "exam") */
@@ -313,17 +525,41 @@ export function searchFeelings(q: string): Feeling[] {
   });
 }
 
-/** turn "Quran 21:87; Sahih al-Bukhari 6346" into links to quran.com and sunnah.com */
-export function sourceLinks(source: string): { label: string; url: string }[] {
+/**
+ * Turn a reference — "Quran 21:87; Sahih al-Bukhari 6346", or a short one in running text
+ * like "(Bukhari 1969)" — into links to quran.com and sunnah.com. A source those sites do not
+ * carry (Musnad Ahmad, the Muwatta, Ibn Hibban…) gets a search on dorar.net, the hadith
+ * encyclopaedia, for the dua's Arabic text, so every dua can be checked at a source.
+ */
+export function sourceLinks(source: string, arabic?: string): { label: string; url: string }[] {
   const out: { label: string; url: string }[] = [];
-  for (const m of source.matchAll(/Qur(?:’|')?an (\d+):(\d+)/g)) out.push({ label: `Quran ${m[1]}:${m[2]}`, url: `https://quran.com/${m[1]}/${m[2]}` });
+  const add = (label: string, url: string) => out.some((x) => x.url === url) || out.push({ label, url });
+  for (const m of source.matchAll(/Qur(?:’|')?an (\d+):(\d+)/g)) add(`Quran ${m[1]}:${m[2]}`, `https://quran.com/${m[1]}/${m[2]}`);
   const books: [RegExp, string, string][] = [
-    [/Sahih al-Bukhari (\d+)/g, 'bukhari', 'Bukhari'],
-    [/Sahih Muslim (\d+)/g, 'muslim', 'Muslim'],
-    [/Jami at-Tirmidhi (\d+)/g, 'tirmidhi', 'Tirmidhi'],
-    [/Sunan Abi Dawud (\d+)/g, 'abudawud', 'Abu Dawud'],
-    [/Sunan Ibn Majah (\d+)/g, 'ibnmajah', 'Ibn Majah'],
+    [/(?:Sahih al-)?Bukhari (\d+)/g, 'bukhari', 'Bukhari'],
+    [/(?:Sahih )?Muslim (\d+)/g, 'muslim', 'Muslim'],
+    [/(?:Jami at-)?Tirmidhi (\d+)/g, 'tirmidhi', 'Tirmidhi'],
+    [/(?:Sunan Abi Dawud|Abu Dawud) (\d+)/g, 'abudawud', 'Abu Dawud'],
+    [/(?:Sunan )?Ibn Majah (\d+)/g, 'ibnmajah', 'Ibn Majah'],
+    [/(?:Sunan )?an-Nasa'?i (\d+)/g, 'nasai', "an-Nasa'i"],
   ];
-  for (const [re, slug, name] of books) for (const m of source.matchAll(re)) out.push({ label: `${name} ${m[1]}`, url: `https://sunnah.com/${slug}:${m[1]}` });
+  for (const [re, slug, name] of books) for (const m of source.matchAll(re)) add(`${name} ${m[1]}`, `https://sunnah.com/${slug}:${m[1]}`);
+  if (!out.length && arabic) {
+    const named: [RegExp, string][] = [
+      [/Ahmad (\d+)/, 'Ahmad'],
+      [/Muwatta ([\d/]+)/, 'Muwatta'],
+      [/Ibn Hibban (\d+)/, 'Ibn Hibban'],
+      [/Ibn Abi Shaybah (\d+)/, 'Ibn Abi Shaybah'],
+      [/Fath al-Bari ([\d/]+)/, 'Fath al-Bari'],
+    ];
+    const hit = named.map(([re, nm]) => [re.exec(source), nm] as const).find(([m]) => m);
+    const label = hit ? `${hit[1]} ${hit[0]![1]}` : source.split(/[(;]/)[0].trim().slice(0, 24);
+    const q = arabic
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+      .split(/\s+/)
+      .slice(0, 8)
+      .join(' ');
+    add(`${label} · dorar.net`, `https://dorar.net/hadith/search?q=${encodeURIComponent(q)}`);
+  }
   return out;
 }

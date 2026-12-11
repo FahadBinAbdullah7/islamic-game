@@ -6,14 +6,16 @@ import { SceneArt } from '@/components/SceneArt';
 import { StoryFilm } from '@/components/StoryFilm';
 import { Button, C, DuaBlock, Txt } from '@/components/ui';
 import type { Choice } from '@/content/choices';
-import { buildDayStory, OCCASION_NAMES, type Step } from '@/content/occasions';
+import { buildDayStory, OCCASION_NAMES, routineToday, type Step } from '@/content/occasions';
 import { SCENES } from '@/content/scenes';
-import { dateKey, fromKey, HIJRI_MONTHS, startOfDay } from '@/lib/hijri';
-import { useT } from '@/lib/i18n';
+import { addDays, dateKey, fromKey, HIJRI_MONTHS, startOfDay } from '@/lib/hijri';
+import { named, useT } from '@/lib/i18n';
 import { useApp } from '@/lib/store';
 
 const NO_PICKS: Record<string, string> = {};
 const NO_READS: string[] = [];
+
+const NO_MOMENTS: string[] = [];
 
 export default function StoryScreen() {
   const params = useLocalSearchParams<{ date?: string }>();
@@ -30,7 +32,13 @@ export default function StoryScreen() {
   const [previewPicks, setPreviewPicks] = useState<Record<string, string>>({});
   const picks = isToday ? savedPicks : previewPicks;
 
-  const story = useMemo(() => buildDayStory(fromKey(key), hijriOffset, picks), [key, hijriOffset, picks]);
+  // what the player told us about the day before: it comes back in today's story
+  const yesterday = useApp((x) => x.checkins?.[dateKey(addDays(fromKey(key), -1))]) ?? NO_MOMENTS;
+  const routine = useApp((x) => x.routine);
+  const story = useMemo(() => buildDayStory(fromKey(key), hijriOffset, picks, yesterday, routine), [key, hijriOffset, picks, yesterday, routine]);
+  // on a routine day, the hours at work or school are part of the story
+  const rt = routineToday(fromKey(key), routine);
+  const hoursLine = rt ? `🕙 ${clock(rt.start)} – ${clock(rt.end)} · ${t('routineHours', { n: n(Math.round(((rt.end - rt.start) / 60) * 10) / 10) })}` : undefined;
   const isDone = (x: Step) => (x.kind === 'scene' ? readList.includes(x.id) : !!x.picked);
   const [i, setI] = useState(() => {
     if (!isToday) return 0;
@@ -52,6 +60,7 @@ export default function StoryScreen() {
   };
   const prev = i > 0 ? () => setI(i - 1) : undefined;
 
+  const savedOrPreview = (choiceId: string) => !!(isToday ? savedPicks : previewPicks)[choiceId];
   const onPick = (choiceId: string, optionId: string) => {
     if (isToday) pickChoice(key, choiceId, optionId);
     else setPreviewPicks((p) => ({ ...p, [choiceId]: optionId }));
@@ -74,7 +83,15 @@ export default function StoryScreen() {
         <SceneStep
           key={`s:${step.id}`}
           sceneId={step.id}
-          occasionLine={SCENES[step.id].occasion ? story.occasions.map((o) => l(OCCASION_NAMES[o])).join(' · ') : undefined}
+          occasionLine={
+            step.mine
+              ? t('fromYourDay')
+              : rt && step.id === rt.place
+                ? hoursLine
+                : SCENES[step.id].occasion
+                  ? story.occasions.map((o) => l(OCCASION_NAMES[o])).join(' · ')
+                  : undefined
+          }
           acted={actedKey === sceneKey}
           onPrev={prev}
           onEnd={() => setEnded(true)}
@@ -93,7 +110,13 @@ export default function StoryScreen() {
           }}
         />
       ) : (
-        <ChoiceStep key={`c:${step.id}`} choice={step.choice} picked={step.picked} onPick={(o) => (step.picked ? next() : onPick(step.id, o))} />
+        <ChoiceStep
+          key={`c:${step.id}`}
+          choice={step.choice}
+          picked={step.picked}
+          // a pick made by the routine (not by you) can still be changed
+          onPick={(o) => (savedOrPreview(step.id) ? next() : onPick(step.id, o))}
+        />
       )}
 
       {ended && (
@@ -128,6 +151,30 @@ export default function StoryScreen() {
     </View>
   );
 }
+
+/** story scenes that are a trip somewhere play as a walk to that place */
+const ROAD_OF: Record<string, string> = {
+  leave: 'go_stop',
+  ride: 'go_trip',
+  journey: 'go_trip',
+  arrive: 'go_trip',
+  work: 'go_work',
+  school: 'go_school',
+  masjid: 'go_masjid',
+  jumuah_morning: 'go_masjid',
+  eid_morning: 'go_masjid',
+  market: 'go_market',
+  eid_visit: 'go_market',
+  home: 'go_home',
+  shelter: 'go_home',
+  guests_home: 'go_home',
+  visit_sick: 'go_hospital',
+  relatives: 'go_relatives',
+  park: 'go_park',
+  evening_walk: 'go_park',
+};
+
+const clock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
 // ───────────── a scene: the film, then the dua rises ─────────────
 function SceneStep({
@@ -212,6 +259,18 @@ function SceneStep({
                   <Button label={label} onPress={onAmeen} />
                 </View>
               </View>
+            )}
+            {!finished && (
+              <Button
+                kind="ghost"
+                label={`▶ ${t('scenePlay')}`}
+                onPress={() =>
+                  router.push({
+                    pathname: '/play',
+                    params: { ids: scene.duas.join(','), title: l(scene.title), key: `story:${scene.id}`, ...(ROAD_OF[scene.id] ? { scene: ROAD_OF[scene.id] } : {}) },
+                  })
+                }
+              />
             )}
             <Txt style={{ color: C.muted, textAlign: 'center', fontSize: 11 }}>{t('reviewNote')}</Txt>
           </ScrollView>
@@ -360,7 +419,8 @@ const st = StyleSheet.create({
 
 /** the end of the day: a closing card, with a way to live the day again */
 function DayEnd({ isToday, duas, onReplay }: { isToday: boolean; duas: number; onReplay: () => void }) {
-  const { t, n } = useT();
+  const { t, n, lang } = useT();
+  const userName = useApp((x) => x.name);
   const { bottom: navBar } = useSafeAreaInsets();
   const v = useState(() => new Animated.Value(0))[0];
   useEffect(() => {
@@ -370,9 +430,10 @@ function DayEnd({ isToday, duas, onReplay }: { isToday: boolean; duas: number; o
     <Animated.View style={[StyleSheet.absoluteFill, st.endWrap, { paddingBottom: 30 + navBar, opacity: v }]}>
       <Animated.View style={[st.endCard, { transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] }]}>
         <Text style={st.endMoon}>☾</Text>
-        <Text style={st.endTitle}>{isToday ? t('dayEndStory') : t('previewEnd')}</Text>
+        <Text style={st.endTitle}>{isToday ? named(t('dayEndStory'), userName, lang) : t('previewEnd')}</Text>
         <Text style={st.endBody}>{isToday ? t('dayEndStoryBody', { n: n(duas) }) : t('previewEndBody')}</Text>
-        <Button label={t('replayDay')} onPress={onReplay} />
+        {isToday && <Button label={t('checkinAsk')} onPress={() => router.push('/checkin')} />}
+        <Button kind="ghost" label={t('replayDay')} onPress={onReplay} />
         <Button kind="ghost" label={t('backHome')} onPress={() => router.back()} />
       </Animated.View>
     </Animated.View>

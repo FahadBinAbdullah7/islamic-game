@@ -2,11 +2,11 @@ import type { L10n } from '@/lib/i18n';
 import { addDays, toHijri, type Hijri } from '@/lib/hijri';
 import { CHOICES, type Choice } from './choices';
 import { DAY_EVENTS } from './dayEvents';
+import { momentScenes } from './moments';
 import { DAY_TEMPLATE, SCENES } from './scenes';
 
 export type OccasionId =
-  | 'jumuah' | 'white_days' | 'ramadan' | 'odd_night' | 'dhul_hijjah_ten' | 'arafah'
-  | 'eid_fitr' | 'eid_adha' | 'new_year' | 'ashura' | 'new_month' | 'shaban' | 'shab_barat';
+  'jumuah' | 'white_days' | 'ramadan' | 'odd_night' | 'dhul_hijjah_ten' | 'arafah' | 'eid_fitr' | 'eid_adha' | 'new_year' | 'ashura' | 'new_month' | 'shaban' | 'shab_barat';
 
 export const OCCASION_NAMES: Record<OccasionId, L10n> = {
   jumuah: { en: 'Jumuʿah', bn: 'জুমা', ar: 'الجمعة' },
@@ -49,9 +49,7 @@ export function occasionsOn(date: Date, h: Hijri): OccasionId[] {
   return o;
 }
 
-export type Step =
-  | { kind: 'scene'; id: string }
-  | { kind: 'choice'; id: string; choice: Choice; picked?: string };
+export type Step = { kind: 'scene'; id: string; mine?: boolean } | { kind: 'choice'; id: string; choice: Choice; picked?: string };
 
 export type DayStory = {
   /** what the player walks through: scenes, and choices; stops at the first unanswered choice */
@@ -63,7 +61,15 @@ export type DayStory = {
 };
 
 /** Assemble the day for a date: the template, that day's occasions, and the choices made so far. */
-export function buildDayStory(date: Date, hijriOffset: number, picks: Record<string, string> = {}): DayStory {
+/** the user's week, as the story needs it (see Routine in the store) */
+export type DayRoutine = { place: 'work' | 'school'; days: number[]; start: number; end: number };
+
+/** Is today one of the routine's days (and not Eid)? Then the morning is already decided. */
+export function routineToday(date: Date, routine: DayRoutine | null | undefined) {
+  return routine && routine.days.includes(date.getDay()) ? routine : null;
+}
+
+export function buildDayStory(date: Date, hijriOffset: number, picks: Record<string, string> = {}, moments: string[] = [], routine: DayRoutine | null = null): DayStory {
   const hijri = toHijri(date, hijriOffset);
   const occ = occasionsOn(date, hijri);
   let day = [...DAY_TEMPLATE];
@@ -104,7 +110,24 @@ export function buildDayStory(date: Date, hijriOffset: number, picks: Record<str
   else if (ev.slot === 'night') before('sleep', ev.id);
   else before('home', ev.id);
   if (has('odd_night')) before('sleep', 'qadr_night');
+  // the player's own yesterday, told again with its duas (before coming home)
+  const mine = new Set(momentScenes(moments).filter((id) => SCENES[id] && !day.includes(id)));
+  before('home', ...mine);
   if (has('new_month') || has('new_year')) before('sleep', 'crescent');
+
+  // a workday or school day from the routine: the morning is set, the middle of the day is a
+  // break there, and the day closes with leaving (before the afternoon if it ends early)
+  const rt = eid ? null : routineToday(date, routine);
+  if (rt && !picks.morning) picks = { ...picks, morning: rt.place };
+  if (rt && picks.morning === rt.place) {
+    const brk = `?break_${rt.place}`;
+    day = day.map((x) => (x === '?midday' ? brk : x));
+    const end = rt.place === 'work' ? 'work_end' : 'school_end';
+    if (rt.end >= 17 * 60) {
+      remove('?afternoon');
+      before('home', end);
+    } else after(brk, end);
+  }
 
   // the options a choice offers today: no lunch while fasting, Eid visits instead of the market
   const optionsFor = (ch: Choice): Choice => ({
@@ -114,9 +137,7 @@ export function buildDayStory(date: Date, hijriOffset: number, picks: Record<str
         ...o,
         art: eid && o.id === 'market' ? ('gift' as const) : o.art,
         label: eid && o.id === 'market' ? SCENES.eid_visit.title : o.label,
-        scenes: o.scenes
-          .filter((x) => !(fasting && (x === 'eat' || x === 'ate')))
-          .map((x) => (eid && x === 'market' ? 'eid_visit' : x)),
+        scenes: o.scenes.filter((x) => !(fasting && (x === 'eat' || x === 'ate'))).map((x) => (eid && x === 'market' ? 'eid_visit' : x)),
       }))
       .filter((o) => o.scenes.length > 0),
   });
@@ -127,7 +148,7 @@ export function buildDayStory(date: Date, hijriOffset: number, picks: Record<str
   for (const beat of day) {
     if (!beat.startsWith('?')) {
       scenes.push(beat);
-      if (open) steps.push({ kind: 'scene', id: beat });
+      if (open) steps.push(mine.has(beat) ? { kind: 'scene', id: beat, mine: true } : { kind: 'scene', id: beat });
       continue;
     }
     const choice = optionsFor(CHOICES[beat.slice(1)]);
@@ -138,7 +159,7 @@ export function buildDayStory(date: Date, hijriOffset: number, picks: Record<str
     if (opt) for (const id of opt.scenes) steps.push({ kind: 'scene', id });
     else open = false;
   }
-  const uniq = <T,>(xs: T[], key: (x: T) => string) => xs.filter((x, i) => xs.findIndex((y) => key(y) === key(x)) === i);
+  const uniq = <T>(xs: T[], key: (x: T) => string) => xs.filter((x, i) => xs.findIndex((y) => key(y) === key(x)) === i);
   return {
     steps: uniq(steps, (x) => `${x.kind}:${x.id}`),
     scenes: uniq(scenes, (x) => x),

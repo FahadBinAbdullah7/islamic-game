@@ -40,7 +40,11 @@ export const DAY_DUAS: Record<string, Dua> = {
     tr: "Alhamdu lillahil-ladhi 'afani mimmab-talaka bihi, wa faddalani 'ala kathirim-mimman khalaqa tafdila",
     en: 'All praise is for Allah who spared me what He has tested you with, and favoured me over much of His creation.',
     bn: 'সকল প্রশংসা আল্লাহর, যিনি তোমাকে যা দিয়ে পরীক্ষা করেছেন তা থেকে আমাকে নিরাপদ রেখেছেন এবং তাঁর বহু সৃষ্টির উপর আমাকে মর্যাদা দিয়েছেন।',
-    when: { en: 'Quietly, on seeing someone in hardship — then help them if you can.', bn: 'কাউকে বিপদে দেখলে নীরবে — তারপর সম্ভব হলে সাহায্য করুন।', ar: 'سرًّا عند رؤية مبتلى — ثم أعِنه إن استطعت.' },
+    when: {
+      en: 'Quietly, on seeing someone in hardship — then help them if you can.',
+      bn: 'কাউকে বিপদে দেখলে নীরবে — তারপর সম্ভব হলে সাহায্য করুন।',
+      ar: 'سرًّا عند رؤية مبتلى — ثم أعِنه إن استطعت.',
+    },
     source: 'Jami at-Tirmidhi 3432',
   }),
   anger: d({
@@ -148,16 +152,24 @@ export const DAY_DUAS: Record<string, Dua> = {
     tr: "A'udhu bikalimatillahit-tammati min sharri ma khalaq",
     en: 'I seek refuge in the perfect words of Allah from the evil of what He has created.',
     bn: 'আমি আল্লাহর পরিপূর্ণ বাণীসমূহের আশ্রয় চাই, তিনি যা সৃষ্টি করেছেন তার অনিষ্ট থেকে।',
-    when: { en: 'On stopping at a new place — nothing will harm you until you leave it.', bn: 'নতুন কোনো জায়গায় থামলে — সেখান থেকে চলে যাওয়া পর্যন্ত কিছুই ক্ষতি করবে না।', ar: 'عند نزول منزل — لا يضرّه شيء حتى يرتحل.' },
+    when: {
+      en: 'On stopping at a new place — nothing will harm you until you leave it.',
+      bn: 'নতুন কোনো জায়গায় থামলে — সেখান থেকে চলে যাওয়া পর্যন্ত কিছুই ক্ষতি করবে না।',
+      ar: 'عند نزول منزل — لا يضرّه شيء حتى يرتحل.',
+    },
     source: 'Sahih Muslim 2708',
   }),
   kaffarah: d({
     id: 'kaffarah',
     ar: 'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ',
-    tr: "Subhanakallahumma wa bihamdik, ashhadu an la ilaha illa ant, astaghfiruka wa atubu ilayk",
+    tr: 'Subhanakallahumma wa bihamdik, ashhadu an la ilaha illa ant, astaghfiruka wa atubu ilayk',
     en: 'Glory be to You, O Allah, and praise. I bear witness that there is no god but You. I seek Your forgiveness and turn to You.',
     bn: 'হে আল্লাহ, তুমি পবিত্র এবং সকল প্রশংসা তোমার। আমি সাক্ষ্য দিই, তুমি ছাড়া কোনো উপাস্য নেই। আমি তোমার কাছে ক্ষমা চাই ও তোমার দিকে ফিরে আসি।',
-    when: { en: 'Before getting up from a gathering — it wipes away its slips.', bn: 'মজলিস থেকে ওঠার আগে — এতে সেখানকার ভুলত্রুটি মুছে যায়।', ar: 'قبل القيام من المجلس — كفّارة لما كان فيه.' },
+    when: {
+      en: 'Before getting up from a gathering — it wipes away its slips.',
+      bn: 'মজলিস থেকে ওঠার আগে — এতে সেখানকার ভুলত্রুটি মুছে যায়।',
+      ar: 'قبل القيام من المجلس — كفّارة لما كان فيه.',
+    },
     source: 'Jami at-Tirmidhi 3433',
   }),
   first_fruit: d({
@@ -202,7 +214,11 @@ export const DAY_DUAS: Record<string, Dua> = {
     tr: "Allahumma rabba hadhihid-da'watit-tammah, was-salatil-qa'imah, ati Muhammadanil-wasilata wal-fadilah, wab'athhu maqamam-mahmudanil-ladhi wa'adtah",
     en: 'O Allah, Lord of this perfect call and of the prayer about to be established, grant Muhammad the Wasilah and excellence, and raise him to the praised station You promised him.',
     bn: 'হে আল্লাহ, এই পরিপূর্ণ আহ্বান ও প্রতিষ্ঠিতব্য নামাজের রব, মুহাম্মাদ ﷺ-কে ওয়াসিলা ও মর্যাদা দান করো এবং তাঁকে সেই প্রশংসিত স্থানে পৌঁছে দাও যার প্রতিশ্রুতি তুমি দিয়েছ।',
-    when: { en: 'After answering the adhan — his intercession becomes due for you.', bn: 'আজানের জবাব দেওয়ার পর — এতে তাঁর সুপারিশ আপনার জন্য অবধারিত হয়।', ar: 'بعد إجابة المؤذن — حلّت له الشفاعة.' },
+    when: {
+      en: 'After answering the adhan — his intercession becomes due for you.',
+      bn: 'আজানের জবাব দেওয়ার পর — এতে তাঁর সুপারিশ আপনার জন্য অবধারিত হয়।',
+      ar: 'بعد إجابة المؤذن — حلّت له الشفاعة.',
+    },
     source: 'Sahih al-Bukhari 614',
   }),
   hard_task: d({
@@ -217,7 +233,7 @@ export const DAY_DUAS: Record<string, Dua> = {
   love_for_allah: d({
     id: 'love_for_allah',
     ar: 'أَحَبَّكَ الَّذِي أَحْبَبْتَنِي لَهُ',
-    tr: "Ahabbakal-ladhi ahbabtani lah",
+    tr: 'Ahabbakal-ladhi ahbabtani lah',
     en: 'May He for whose sake you love me, love you.',
     bn: 'যাঁর জন্য তুমি আমাকে ভালোবাসো, তিনিও তোমাকে ভালোবাসুন।',
     when: { en: 'In reply to “I love you for the sake of Allah.”', bn: '"আমি আল্লাহর জন্য তোমাকে ভালোবাসি" — এর জবাবে।', ar: 'جوابًا لمن قال: إني أحبك في الله.' },
@@ -229,7 +245,11 @@ export const DAY_DUAS: Record<string, Dua> = {
     tr: "Rabbana taqabbal minna innaka antas-sami'ul-'alim",
     en: 'Our Lord, accept from us. You are the All-Hearing, the All-Knowing.',
     bn: 'হে আমাদের রব, আমাদের থেকে কবুল করো। নিশ্চয়ই তুমি সর্বশ্রোতা, সর্বজ্ঞ।',
-    when: { en: 'After giving — the dua of Ibrahim and Isma‘il (as) as they built the Ka‘bah.', bn: 'দান করার পর — কাবা নির্মাণের সময় ইবরাহিম ও ইসমাইল (আ.)-এর দোয়া।', ar: 'بعد العطاء — دعاء إبراهيم وإسماعيل عليهما السلام عند بناء الكعبة.' },
+    when: {
+      en: 'After giving — the dua of Ibrahim and Isma‘il (as) as they built the Ka‘bah.',
+      bn: 'দান করার পর — কাবা নির্মাণের সময় ইবরাহিম ও ইসমাইল (আ.)-এর দোয়া।',
+      ar: 'بعد العطاء — دعاء إبراهيم وإسماعيل عليهما السلام عند بناء الكعبة.',
+    },
     source: 'Qur’an 2:127',
   }),
   sayyid: d({
@@ -244,7 +264,7 @@ export const DAY_DUAS: Record<string, Dua> = {
   boat: d({
     id: 'boat',
     ar: 'بِسْمِ اللَّهِ مَجْرَاهَا وَمُرْسَاهَا إِنَّ رَبِّي لَغَفُورٌ رَحِيمٌ',
-    tr: "Bismillahi majraha wa mursaha, inna rabbi laghafurur-rahim",
+    tr: 'Bismillahi majraha wa mursaha, inna rabbi laghafurur-rahim',
     en: 'In the name of Allah is its course and its anchorage. My Lord is Forgiving, Merciful.',
     bn: 'আল্লাহর নামেই এর চলা ও এর নোঙর ফেলা। নিশ্চয়ই আমার রব ক্ষমাশীল, পরম দয়ালু।',
     when: { en: 'Boarding a boat — the words of Nuh (as).', bn: 'নৌকায় ওঠার সময় — নূহ (আ.)-এর কথা।', ar: 'عند ركوب السفينة — قول نوح عليه السلام.' },

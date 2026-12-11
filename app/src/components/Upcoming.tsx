@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { C, DuaBlock, Txt } from './ui';
+import { SourceLinks, C, DuaBlock, Txt } from './ui';
 import { EVENT_GUIDE, REMIND_AT, type UpcomingEvent } from '@/content/events';
 import { OCCASION_NAMES } from '@/content/occasions';
 import { dateKey } from '@/lib/hijri';
@@ -31,7 +31,11 @@ function LiveIcon({ icon, size = 34 }: { icon: string; size?: number }) {
     <View style={{ width: box, height: box, alignItems: 'center', justifyContent: 'center' }}>
       <Animated.View
         style={{
-          position: 'absolute', width: box, height: box, borderRadius: box / 2, backgroundColor: C.gold,
+          position: 'absolute',
+          width: box,
+          height: box,
+          borderRadius: box / 2,
+          backgroundColor: C.gold,
           opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.1, 0.28] }),
           transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.82, 1.05] }) }],
         }}
@@ -66,9 +70,7 @@ export function UpcomingCard({ events }: { events: UpcomingEvent[] }) {
             <LiveIcon icon={g?.icon ?? '✦'} />
             <View style={{ flex: 1 }}>
               <Txt style={u.name}>{l(OCCASION_NAMES[first.id])}</Txt>
-              <Txt style={u.date}>
-                {first.days < 0 ? t('underWay', { n: n(1 - first.days) }) : t('aroundDate', { d: fmtDay(first.start, lang) })}
-              </Txt>
+              <Txt style={u.date}>{first.days < 0 ? t('underWay', { n: n(1 - first.days) }) : t('aroundDate', { d: fmtDay(first.start, lang) })}</Txt>
             </View>
             {first.days >= 0 && (
               <View style={u.count}>
@@ -136,7 +138,15 @@ export function EventPopup({ event, alertKey }: { event: UpcomingEvent; alertKey
     <View style={StyleSheet.absoluteFill}>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#000', opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0, 0.65] }) }]} />
       <View style={u.popWrap} pointerEvents="box-none">
-        <Animated.View style={[u.pop, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [80, 0] }) }, { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) }] }]}>
+        <Animated.View
+          style={[
+            u.pop,
+            {
+              opacity: v,
+              transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [80, 0] }) }, { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) }],
+            },
+          ]}
+        >
           <ScrollView contentContainerStyle={{ gap: 12, alignItems: 'stretch' }} style={{ maxHeight: 560 }}>
             <View style={{ alignItems: 'center' }}>
               <LiveIcon icon={g?.icon ?? '✦'} size={46} />
@@ -149,6 +159,7 @@ export function EventPopup({ event, alertKey }: { event: UpcomingEvent; alertKey
               <>
                 <Txt style={u.popHead}>{t('whatToDo')}</Txt>
                 <Txt style={u.popTxt}>{l(g.todo)}</Txt>
+                <SourceLinks source={g.todo.en} />
                 {g.duas.length > 0 && <Txt style={u.popHead}>{t('duasToRead')}</Txt>}
                 {g.duas.slice(0, 1).map((d) => (
                   <View key={d} style={u.duaBox}>

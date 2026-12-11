@@ -28,9 +28,16 @@ function Reminders() {
   const lead = useApp((s) => s.remindLead ?? 0);
   const off = useApp((s) => s.remindOff ?? NO_OFF);
   const tahajjud = useApp((s) => s.remindTahajjud ?? false);
+  const userName = useApp((s) => s.name);
+  // only what the jar's reminders need, as a stable string so they reschedule when it changes
+  const jarKey = useApp((s) => {
+    const d = s.jar?.duas ?? [];
+    const waiting = d.filter((x) => x.status === 'waiting');
+    return JSON.stringify({ waiting: waiting.map((x) => x.cat), since: d.length ? d[d.length - 1].at : undefined, any: d.length > 0 || (s.jar?.thanks.length ?? 0) > 0 });
+  });
   useEffect(() => {
-    if (settings) scheduleReminders(settings, lang, notify, hijriOffset, lead, off, { tahajjud, dayEnd: true });
-  }, [settings, lang, notify, hijriOffset, lead, off, tahajjud]);
+    if (settings) scheduleReminders(settings, lang, notify, hijriOffset, lead, off, { tahajjud, dayEnd: true, jar: JSON.parse(jarKey), name: userName });
+  }, [settings, lang, notify, hijriOffset, lead, off, tahajjud, jarKey, userName]);
 
   // when a waqt begins while the app is open (or the app is opened in its first 20 minutes),
   // the animated reminder appears once for that prayer
@@ -59,6 +66,8 @@ function Reminders() {
   useEffect(() => {
     const open = (data: Record<string, unknown> | undefined) => {
       if (data?.open === 'today') router.push('/today');
+      if (data?.open === 'checkin') router.push('/checkin');
+      if (data?.open === 'jar') router.push('/jar');
       if (!data?.waqt || !data?.dua) return;
       if (data.waqt !== 'tahajjud') useApp.getState().markAlert(`prayer:${dateKey(new Date())}:${String(data.waqt)}`);
       usePrayerCall.getState().show({ waqt: data.waqt as CallWaqt, dua: String(data.dua) });

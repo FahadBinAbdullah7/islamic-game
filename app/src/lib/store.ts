@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import type { JarCat, JarStatus } from '@/content/jar';
 import { dayId } from '@/content/today';
 import type { Lang } from './i18n';
 import type { Completion, History, MethodId, PrayerSettings, WaqtId } from './prayer';
@@ -11,14 +12,28 @@ export type GardenKind = 'tree' | 'flower' | 'lantern' | 'bench' | 'stream' | 'p
 export type GardenItem = { kind: GardenKind; at: string };
 
 const OCCASION_ITEM: Record<string, GardenKind> = {
-  ramadan: 'palm', fast: 'palm', white_days: 'palm', odd_night: 'star', jumuah: 'lantern',
-  new_month: 'crescent', eid: 'crescent', arafah: 'palm', dhul_hijjah_ten: 'palm', ashura: 'stream',
+  ramadan: 'palm',
+  fast: 'palm',
+  white_days: 'palm',
+  odd_night: 'star',
+  jumuah: 'lantern',
+  new_month: 'crescent',
+  eid: 'crescent',
+  arafah: 'palm',
+  dhul_hijjah_ten: 'palm',
+  ashura: 'stream',
 };
 const DAY_REWARDS: GardenKind[] = ['lantern', 'bench', 'stream'];
+
+export type Routine = { place: 'work' | 'school'; days: number[]; start: number; end: number };
 
 type State = {
   lang: Lang;
   onboarded: boolean;
+  /** what the app calls the user (asked first, editable in Settings) */
+  name: string;
+  /** the user's week: which days (0 = Sunday) they are at work or school, and the hours */
+  routine: Routine | null;
   location: { lat: number; lng: number; label: string } | null;
   method: MethodId;
   madhab: 'hanafi' | 'shafi';
@@ -45,25 +60,75 @@ type State = {
   storyPicks: Record<string, Record<string, string>>;
   journal: Record<string, { first: string; count: number }>;
   garden: GardenItem[];
+  /** the Dua Jar: halal duas sealed with their date, and one line of thanks a day */
+  jar: { duas: JarDua[]; thanks: { at: string; text: string }[]; opened: number };
+  /** the evening check-in: what really happened on a day (moment ids), kept a week */
+  checkins: Record<string, string[]>;
   /** duas read today (any of them, from anywhere); cleared when the day changes */
   recited: { day: string; ids: string[] };
   /** reminder pop-ups already shown: "occasion:date:daysBefore" */
   eventAlerts: Record<string, true>;
 
-  set: (p: Partial<Pick<State, 'lang' | 'onboarded' | 'location' | 'method' | 'madhab' | 'hijriOffset' | 'notify' | 'remindLead' | 'remindOff' | 'remindTahajjud' | 'sound' | 'moonView' | 'moonOnOpen' | 'tourDone'>>) => void;
+  set: (
+    p: Partial<
+      Pick<
+        State,
+        | 'lang'
+        | 'onboarded'
+        | 'name'
+        | 'routine'
+        | 'location'
+        | 'method'
+        | 'madhab'
+        | 'hijriOffset'
+        | 'notify'
+        | 'remindLead'
+        | 'remindOff'
+        | 'remindTahajjud'
+        | 'sound'
+        | 'moonView'
+        | 'moonOnOpen'
+        | 'tourDone'
+      >
+    >,
+  ) => void;
   completeWaqt: (dayKey: string, w: WaqtId, c: Completion) => void;
   readScene: (dayKey: string, sceneId: string, duaIds: string[], occasion: string | undefined, totalScenes: number) => boolean;
   pickChoice: (dayKey: string, choiceId: string, optionId: string) => void;
   markAlert: (key: string) => void;
   /** mark (or unmark) a dua as read today */
   recite: (id: string, on?: boolean) => void;
+  checkIn: (dayKey: string, ids: string[]) => void;
+  jarAdd: (d: Omit<JarDua, 'id' | 'status' | 'asked'>) => void;
+  jarMark: (id: string, status: JarStatus, monthKey: string) => void;
+  jarRemove: (id: string) => void;
+  jarThank: (at: string, text: string) => void;
+  jarOpened: (hijriYear: number) => void;
 };
+
+export type JarDua = {
+  id: string;
+  text: string;
+  cat: JarCat;
+  /** day it was sealed (yyyy-mm-dd) and its Hijri year */
+  at: string;
+  hy: number;
+  status: JarStatus;
+  /** the Hijri month (yyyy-mm) it was last asked about, and when it was answered */
+  asked: string;
+  doneAt?: string;
+};
+
+/** a year of thanks is ~36 KB; older lines beyond this are dropped */
+const MAX_THANKS = 400;
 
 export const useApp = create<State>()(
   persist(
     (set, get) => ({
       lang: 'en',
       onboarded: false,
+      name: '',
+      routine: null,
       location: null,
       method: 'Karachi',
       madhab: 'hanafi',
@@ -84,6 +149,8 @@ export const useApp = create<State>()(
       garden: [],
       eventAlerts: {},
       recited: { day: '', ids: [] },
+      checkins: {},
+      jar: { duas: [], thanks: [], opened: 0 },
 
       set: (p) => set(p),
       markAlert: (key) => set((s) => ({ eventAlerts: { ...s.eventAlerts, [key]: true } })),
@@ -105,6 +172,20 @@ export const useApp = create<State>()(
           return { storyPicks: { ...s.storyPicks, [dayKey]: { ...day, [choiceId]: optionId } } };
         }),
       /** returns true when this read completed the day's story */
+      jarAdd: (d) => set((s) => ({ jar: { ...s.jar, duas: [{ ...d, id: Date.now().toString(36), status: 'waiting', asked: '' }, ...s.jar.duas] } })),
+      jarMark: (id, status, monthKey) =>
+        set((s) => ({
+          jar: {
+            ...s.jar,
+            duas: s.jar.duas.map((x) =>
+              x.id === id ? { ...x, status, asked: monthKey, doneAt: status === 'waiting' ? undefined : (x.doneAt ?? new Date().toISOString().slice(0, 10)) } : x,
+            ),
+          },
+        })),
+      jarRemove: (id) => set((s) => ({ jar: { ...s.jar, duas: s.jar.duas.filter((x) => x.id !== id) } })),
+      jarThank: (at, text) => set((s) => ({ jar: { ...s.jar, thanks: [{ at, text }, ...s.jar.thanks.filter((x) => x.at !== at)].slice(0, MAX_THANKS) } })),
+      jarOpened: (hijriYear) => set((s) => ({ jar: { ...s.jar, opened: hijriYear } })),
+      checkIn: (dayKey, ids) => set((s) => ({ checkins: { ...s.checkins, [dayKey]: ids } })),
       recite: (id, on = true) => {
         const s = get();
         const today = dayId();
@@ -139,7 +220,21 @@ export const useApp = create<State>()(
       name: 'dhikr-journey',
       version: 1,
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: ({ set: _s, completeWaqt: _c, readScene: _r, pickChoice: _p, markAlert: _m, recite: _rc, ...rest }) => rest,
+      partialize: ({
+        set: _s,
+        completeWaqt: _c,
+        readScene: _r,
+        pickChoice: _p,
+        markAlert: _m,
+        recite: _rc,
+        checkIn: _ci,
+        jarAdd: _ja,
+        jarMark: _jm,
+        jarRemove: _jr,
+        jarThank: _jt,
+        jarOpened: _jo,
+        ...rest
+      }) => rest,
       // keep the saved data small: day-by-day story progress only for the last week,
       // reminder bookkeeping only for the last month (history, journal and garden stay)
       onRehydrateStorage: () => (state) => {
@@ -150,14 +245,17 @@ export const useApp = create<State>()(
         };
         const week = cut(7);
         const month = cut(31);
-        const keep = <T,>(o: Record<string, T> | undefined, min: string) => Object.fromEntries(Object.entries(o ?? {}).filter(([k]) => k >= min));
+        const keep = <T>(o: Record<string, T> | undefined, min: string) => Object.fromEntries(Object.entries(o ?? {}).filter(([k]) => k >= min));
         const alerts = Object.fromEntries(
           Object.entries(state.eventAlerts ?? {}).filter(([k]) => {
             const m = /\d{4}-\d{2}-\d{2}/.exec(k);
             return !m || m[0] >= month;
           }),
         );
-        setTimeout(() => useApp.setState({ storyRead: keep(state.storyRead, week), storyPicks: keep(state.storyPicks, week), eventAlerts: alerts }), 0);
+        setTimeout(
+          () => useApp.setState({ storyRead: keep(state.storyRead, week), storyPicks: keep(state.storyPicks, week), checkins: keep(state.checkins, week), eventAlerts: alerts }),
+          0,
+        );
       },
     },
   ),

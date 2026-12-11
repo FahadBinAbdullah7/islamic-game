@@ -26,7 +26,11 @@ export const DUAS: Record<string, Dua> = {
     tr: 'Astaghfirullah',
     en: 'I seek forgiveness from Allah.',
     bn: 'আমি আল্লাহর কাছে ক্ষমা চাই।',
-    when: { en: 'Throughout the day; the Prophet ﷺ sought forgiveness 100 times a day.', bn: 'সারাদিন; নবী ﷺ দিনে ১০০ বার ইস্তিগফার করতেন।', ar: 'في اليوم كله؛ كان النبي ﷺ يستغفر في اليوم مئة مرة.' },
+    when: {
+      en: 'Throughout the day; the Prophet ﷺ sought forgiveness 100 times a day.',
+      bn: 'সারাদিন; নবী ﷺ দিনে ১০০ বার ইস্তিগফার করতেন।',
+      ar: 'في اليوم كله؛ كان النبي ﷺ يستغفر في اليوم مئة مرة.',
+    },
     source: 'Sahih Muslim 2702',
   },
   subhanallah: {
@@ -80,7 +84,11 @@ export const DUAS: Record<string, Dua> = {
     tr: 'Allahumma salli ʿala Muhammad',
     en: 'O Allah, send blessings upon Muhammad.',
     bn: 'হে আল্লাহ, মুহাম্মাদ ﷺ-এর উপর রহমত বর্ষণ করুন।',
-    when: { en: 'Any time; whoever sends one blessing receives ten from Allah.', bn: 'যেকোনো সময়; একবার দরূদ পাঠে আল্লাহ দশটি রহমত দেন।', ar: 'في كل وقت؛ من صلى عليه واحدة صلى الله عليه بها عشرًا.' },
+    when: {
+      en: 'Any time; whoever sends one blessing receives ten from Allah.',
+      bn: 'যেকোনো সময়; একবার দরূদ পাঠে আল্লাহ দশটি রহমত দেন।',
+      ar: 'في كل وقت؛ من صلى عليه واحدة صلى الله عليه بها عشرًا.',
+    },
     source: 'Sahih Muslim 408',
   },
 
@@ -190,7 +198,11 @@ export const DUAS: Record<string, Dua> = {
     tr: 'Bismillah',
     en: 'In the name of Allah. (Remember Allah as you step in, then greet your family with salam.)',
     bn: 'আল্লাহর নামে। (প্রবেশের সময় আল্লাহকে স্মরণ করুন, তারপর পরিবারকে সালাম দিন।)',
-    when: { en: 'When entering home: whoever remembers Allah on entering, Shaytan finds no place to stay the night.', bn: 'ঘরে প্রবেশের সময়: প্রবেশের সময় যে আল্লাহকে স্মরণ করে, শয়তান সেখানে রাত কাটানোর জায়গা পায় না।', ar: 'عند دخول البيت: من ذكر الله عند دخوله قال الشيطان: لا مبيت لكم.' },
+    when: {
+      en: 'When entering home: whoever remembers Allah on entering, Shaytan finds no place to stay the night.',
+      bn: 'ঘরে প্রবেশের সময়: প্রবেশের সময় যে আল্লাহকে স্মরণ করে, শয়তান সেখানে রাত কাটানোর জায়গা পায় না।',
+      ar: 'عند دخول البيت: من ذكر الله عند دخوله قال الشيطان: لا مبيت لكم.',
+    },
     source: 'Sahih Muslim 2018',
   },
   before_sleep: {
@@ -228,7 +240,11 @@ export const DUAS: Record<string, Dua> = {
     tr: 'Allahumma innaka ʿAfuwwun tuhibbul-ʿafwa faʿfu ʿanni',
     en: 'O Allah, You are Pardoning and You love to pardon, so pardon me.',
     bn: 'হে আল্লাহ, তুমি ক্ষমাশীল, ক্ষমা করতে ভালোবাস; অতএব আমাকে ক্ষমা করে দাও।',
-    when: { en: 'In the last ten nights of Ramadan, seeking Laylat al-Qadr.', bn: 'রমজানের শেষ দশ রাতে, লাইলাতুল কদরের সন্ধানে।', ar: 'في العشر الأواخر من رمضان التماسًا لليلة القدر.' },
+    when: {
+      en: 'In the last ten nights of Ramadan, seeking Laylat al-Qadr.',
+      bn: 'রমজানের শেষ দশ রাতে, লাইলাতুল কদরের সন্ধানে।',
+      ar: 'في العشر الأواخر من رمضان التماسًا لليلة القدر.',
+    },
     source: 'Jami at-Tirmidhi 3513, Sunan Ibn Majah 3850',
   },
   arafah: {
@@ -273,7 +289,11 @@ export const DUAS: Record<string, Dua> = {
     tr: 'Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina ʿadhaban-nar',
     en: 'Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.',
     bn: 'হে আমাদের রব, আমাদের দুনিয়াতে কল্যাণ দাও, আখিরাতেও কল্যাণ দাও, এবং আমাদের আগুনের শাস্তি থেকে রক্ষা করো।',
-    when: { en: 'Any time — the dua the Prophet ﷺ made most often; ideal in the Friday hour of acceptance.', bn: 'যেকোনো সময় — নবী ﷺ সবচেয়ে বেশি যে দোয়া করতেন; জুমার কবুলের মুহূর্তে উত্তম।', ar: 'في كل وقت — أكثر دعاء النبي ﷺ؛ ويحسن في ساعة الجمعة.' },
+    when: {
+      en: 'Any time — the dua the Prophet ﷺ made most often; ideal in the Friday hour of acceptance.',
+      bn: 'যেকোনো সময় — নবী ﷺ সবচেয়ে বেশি যে দোয়া করতেন; জুমার কবুলের মুহূর্তে উত্তম।',
+      ar: 'في كل وقت — أكثر دعاء النبي ﷺ؛ ويحسن في ساعة الجمعة.',
+    },
     source: 'Quran 2:201; Sahih al-Bukhari 6389; Friday hour: Sunan Abi Dawud 1048',
   },
   musa_dua: {
@@ -282,7 +302,11 @@ export const DUAS: Record<string, Dua> = {
     tr: 'Rabbi inni lima anzalta ilayya min khayrin faqir',
     en: 'My Lord, I am truly in need of whatever good You send down to me.',
     bn: 'হে আমার রব, তুমি আমার প্রতি যে কল্যাণই নাজিল করবে, আমি তার মুখাপেক্ষী।',
-    when: { en: 'The dua of Prophet Musa (as) — remembered on Ashura, the day Allah saved him.', bn: 'নবী মূসা (আ.)-এর দোয়া — আশুরায় স্মরণীয়, যেদিন আল্লাহ তাঁকে রক্ষা করেছিলেন।', ar: 'دعاء موسى عليه السلام — يُذكر في عاشوراء يوم نجّاه الله.' },
+    when: {
+      en: 'The dua of Prophet Musa (as) — remembered on Ashura, the day Allah saved him.',
+      bn: 'নবী মূসা (আ.)-এর দোয়া — আশুরায় স্মরণীয়, যেদিন আল্লাহ তাঁকে রক্ষা করেছিলেন।',
+      ar: 'دعاء موسى عليه السلام — يُذكر في عاشوراء يوم نجّاه الله.',
+    },
     source: 'Quran 28:24; Ashura: Sahih al-Bukhari 2004',
   },
 
@@ -293,7 +317,11 @@ export const DUAS: Record<string, Dua> = {
     tr: "Allahumma inni as'aluka 'ilman nafi'an, wa rizqan tayyiban, wa 'amalan mutaqabbalan",
     en: 'O Allah, I ask You for beneficial knowledge, good and pure provision, and deeds that are accepted.',
     bn: 'হে আল্লাহ, আমি তোমার কাছে উপকারী জ্ঞান, পবিত্র রিজিক এবং কবুলযোগ্য আমল চাই।',
-    when: { en: 'The Prophet ﷺ said it in the morning, after Fajr — a good start to a working day.', bn: 'নবী ﷺ সকালে ফজরের পর এটি বলতেন — কাজের দিনের সুন্দর শুরু।', ar: 'كان النبي ﷺ يقوله صباحًا بعد الفجر — بداية طيبة ليوم العمل.' },
+    when: {
+      en: 'The Prophet ﷺ said it in the morning, after Fajr — a good start to a working day.',
+      bn: 'নবী ﷺ সকালে ফজরের পর এটি বলতেন — কাজের দিনের সুন্দর শুরু।',
+      ar: 'كان النبي ﷺ يقوله صباحًا بعد الفجر — بداية طيبة ليوم العمل.',
+    },
     source: 'Sunan Ibn Majah 925',
   },
   rabbi_zidni: {
@@ -302,7 +330,11 @@ export const DUAS: Record<string, Dua> = {
     tr: "Rabbi zidni 'ilma",
     en: 'My Lord, increase me in knowledge.',
     bn: 'হে আমার রব, আমার জ্ঞান বৃদ্ধি করে দাও।',
-    when: { en: 'Before study and learning — the one thing the Prophet ﷺ was told to ask for more of.', bn: 'পড়াশোনা ও শেখার আগে — একমাত্র জিনিস যা বেশি চাইতে নবী ﷺ-কে বলা হয়েছিল।', ar: 'قبل الدراسة والتعلّم — الشيء الوحيد الذي أُمر النبي ﷺ أن يستزيد منه.' },
+    when: {
+      en: 'Before study and learning — the one thing the Prophet ﷺ was told to ask for more of.',
+      bn: 'পড়াশোনা ও শেখার আগে — একমাত্র জিনিস যা বেশি চাইতে নবী ﷺ-কে বলা হয়েছিল।',
+      ar: 'قبل الدراسة والتعلّم — الشيء الوحيد الذي أُمر النبي ﷺ أن يستزيد منه.',
+    },
     source: 'Quran 20:114',
   },
   family_dua: {
@@ -311,7 +343,11 @@ export const DUAS: Record<string, Dua> = {
     tr: "Rabbana hab lana min azwajina wa dhurriyyatina qurrata a'yunin waj'alna lil-muttaqina imama",
     en: 'Our Lord, grant us from our spouses and children comfort to our eyes, and make us an example for the righteous.',
     bn: 'হে আমাদের রব, আমাদের জীবনসঙ্গী ও সন্তানদের আমাদের চোখের শীতলতা বানিয়ে দাও এবং আমাদের মুত্তাকীদের জন্য আদর্শ বানাও।',
-    when: { en: 'For your family — any time, especially when you are together.', bn: 'পরিবারের জন্য — যেকোনো সময়, বিশেষ করে একসাথে থাকলে।', ar: 'للأهل — في أي وقت، لا سيما عند الاجتماع.' },
+    when: {
+      en: 'For your family — any time, especially when you are together.',
+      bn: 'পরিবারের জন্য — যেকোনো সময়, বিশেষ করে একসাথে থাকলে।',
+      ar: 'للأهل — في أي وقت، لا سيما عند الاجتماع.',
+    },
     source: 'Quran 25:74',
   },
   visit_sick: {

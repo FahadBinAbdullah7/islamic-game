@@ -1,7 +1,7 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { memo, useDeferredValue, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Card, C, DuaBlock, Screen, Txt, s } from '@/components/ui';
+import { Card, C, DuaBlock, Screen, Springy, Txt, s, Rise } from '@/components/ui';
 import { FEELINGS, searchFeelings, type Feeling } from '@/content/feelings';
 import { useT } from '@/lib/i18n';
 import { useApp } from '@/lib/store';
@@ -74,7 +74,9 @@ export default function JournalScreen() {
 
       <View style={fs.list}>
         {found.map((f, k) => (
-          <FeelingRow key={f.id} f={f} last={k === found.length - 1} open={shown === f.id} onPress={() => setOpen(shown === f.id ? null : f.id)} />
+          <Rise key={f.id} i={Math.min(k, 12)}>
+            <FeelingRow f={f} last={k === found.length - 1} open={shown === f.id} onPress={() => setOpen(shown === f.id ? null : f.id)} />
+          </Rise>
         ))}
       </View>
 
@@ -88,7 +90,12 @@ function FeelingRow({ f, open, last, onPress }: { f: Feeling; open: boolean; las
   const { t, l, n } = useT();
   return (
     <View style={[!last && fs.rowLine]}>
-      <Pressable onPress={onPress} style={({ pressed }) => [fs.row, open && fs.rowOn, pressed && { opacity: 0.75 }]} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+      <Pressable
+        onPress={onPress}
+        style={({ pressed }) => [fs.row, open && fs.rowOn, pressed && { opacity: 0.75 }]}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+      >
         <View style={[fs.dot, open && { backgroundColor: C.gold }]} />
         <View style={{ flex: 1 }}>
           <Text style={[fs.rowTxt, open && { color: C.gold }]}>{l(f.name)}</Text>
@@ -98,6 +105,20 @@ function FeelingRow({ f, open, last, onPress }: { f: Feeling; open: boolean; las
       </Pressable>
       {open && (
         <View style={{ gap: 12, paddingBottom: 14, paddingHorizontal: 4 }}>
+          <View style={fs.modes}>
+            <View style={[fs.mode, fs.modeOn]}>
+              <Text style={[fs.modeTxt, { color: '#1b1408' }]}>📖 {t('playRead')}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Springy
+                onPress={() => router.push({ pathname: '/play', params: { ids: f.duas.join(','), title: l(f.name), key: `feel:${f.id}` } })}
+                style={fs.mode}
+                accessibilityRole="button"
+              >
+                <Text style={fs.modeTxt}>▶ {t('playPlay')}</Text>
+              </Springy>
+            </View>
+          </View>
           <Txt style={[s.muted, { fontSize: 12 }]}>{t('authentic')}</Txt>
           {f.duas.map((id, i) => (
             <Appear key={id} i={i}>
@@ -137,6 +158,10 @@ const Collected = memo(function Collected() {
 });
 
 const fs = StyleSheet.create({
+  modes: { flexDirection: 'row', gap: 10, marginTop: 4 },
+  mode: { flex: 1, alignItems: 'center', paddingVertical: 11, borderRadius: 14, borderWidth: 1, borderColor: C.gold },
+  modeOn: { backgroundColor: C.gold },
+  modeTxt: { color: C.gold, fontSize: 15, fontWeight: '700' },
   hello: { fontSize: 22, fontWeight: '800', color: C.gold },
   searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.card, borderRadius: 16, borderWidth: 1, borderColor: C.line, paddingHorizontal: 14 },
   input: { flex: 1, color: C.text, fontSize: 16, paddingVertical: 12 },
