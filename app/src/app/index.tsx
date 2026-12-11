@@ -144,7 +144,9 @@ function Home() {
   const streak = useMemo(() => computeStreak(history, now, settings), [history, now, settings]);
 
   const todayKey = dateKey(startOfDay(now));
-  const story = useMemo(() => buildDayStory(fromKey(todayKey), hijriOffset), [todayKey, hijriOffset]);
+  // the day as the player is living it: their own choices decide which scenes it has
+  const picksToday = useApp((x) => x.storyPicks?.[todayKey]);
+  const story = useMemo(() => buildDayStory(fromKey(todayKey), hijriOffset, picksToday ?? {}), [todayKey, hijriOffset, picksToday]);
   const read = storyRead[todayKey] ?? [];
   const readCount = read.filter((x) => story.scenes.includes(x)).length;
   const nextScene = SCENES[story.scenes.find((x) => !read.includes(x)) ?? story.scenes[story.scenes.length - 1]];

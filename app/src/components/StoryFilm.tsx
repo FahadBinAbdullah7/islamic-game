@@ -60,15 +60,22 @@ function Backdrop({ W, H, FLOOR, time, indoor }: { W: number; H: number; FLOOR: 
   const [far, near, ground] = HILLS[time];
   const night = time === 'night';
   const sun =
-    time === 'dawn' ? { x: 0.25, y: FLOOR - 50, r: 24, col: '#ffc89a' }
-    : time === 'morning' ? { x: 0.78, y: H * 0.2, r: 28, col: '#fff0b8' }
-    : time === 'day' ? { x: 0.5, y: H * 0.11, r: 32, col: '#fffbe0' }
-    : time === 'sunset' ? { x: 0.68, y: FLOOR - 70, r: 46, col: '#ffb070' }
-    : { x: 0.78, y: H * 0.15, r: 24, col: '#fff3c4' };
+    time === 'dawn'
+      ? { x: 0.25, y: FLOOR - 50, r: 24, col: '#ffc89a' }
+      : time === 'morning'
+        ? { x: 0.78, y: H * 0.2, r: 28, col: '#fff0b8' }
+        : time === 'day'
+          ? { x: 0.5, y: H * 0.11, r: 32, col: '#fffbe0' }
+          : time === 'sunset'
+            ? { x: 0.68, y: FLOOR - 70, r: 46, col: '#ffb070' }
+            : { x: 0.78, y: H * 0.15, r: 24, col: '#fff3c4' };
   const HH = H * 1.4;
   if (indoor) {
     const [wall, floor] = WALL[time];
-    const wx = W * 0.08, wy = H * 0.12, ww = W * 0.3, wh = H * 0.17;
+    const wx = W * 0.08,
+      wy = H * 0.12,
+      ww = W * 0.3,
+      wh = H * 0.17;
     return (
       <Svg width={W} height={HH} style={StyleSheet.absoluteFill}>
         <Defs>
@@ -141,7 +148,13 @@ function Clouds({ W, H, time }: { W: number; H: number; time: TimeOfDay }) {
       {[0, 1, 2, 3].map((k) => (
         <Animated.View
           key={k}
-          style={{ position: 'absolute', top: H * (0.06 + k * 0.07), left: 0, opacity: 0.75 - k * 0.1, transform: [{ translateX: wrap(v, rnd(k + 3), -200, W + 40) }, { scale: 1 - k * 0.15 }] }}
+          style={{
+            position: 'absolute',
+            top: H * (0.06 + k * 0.07),
+            left: 0,
+            opacity: 0.75 - k * 0.1,
+            transform: [{ translateX: wrap(v, rnd(k + 3), -200, W + 40) }, { scale: 1 - k * 0.15 }],
+          }}
         >
           <View style={{ width: 150, height: 44 }}>
             <View style={[cs.puff, { backgroundColor: col, left: 0, top: 16, width: 150, height: 28 }]} />
@@ -163,7 +176,12 @@ function Birds({ W, H }: { W: number; H: number }) {
       {[0, 1, 2].map((k) => (
         <Animated.View
           key={k}
-          style={{ position: 'absolute', top: H * (0.14 + k * 0.035), left: 0, transform: [{ translateX: wrap(v, 0.15 + k * 0.05, -40, W + 40) }, { translateY: k * 6 }, { scaleY: wing }] }}
+          style={{
+            position: 'absolute',
+            top: H * (0.14 + k * 0.035),
+            left: 0,
+            transform: [{ translateX: wrap(v, 0.15 + k * 0.05, -40, W + 40) }, { translateY: k * 6 }, { scaleY: wing }],
+          }}
         >
           <Svg width={26} height={12}>
             <Path d="M1 8 q6 -7 12 0 q6 -7 12 0" stroke="#1d1a22" strokeWidth={2.2} fill="none" strokeLinecap="round" />
@@ -184,7 +202,16 @@ function Stars({ W, H, FLOOR }: { W: number; H: number; FLOOR: number }) {
         return (
           <Animated.View
             key={k}
-            style={{ position: 'absolute', left: rnd(k + 72) * W, top: rnd(k + 73) * (FLOOR - 110) + 20, width: r * 2, height: r * 2, borderRadius: r, backgroundColor: '#fff6d8', opacity: tw }}
+            style={{
+              position: 'absolute',
+              left: rnd(k + 72) * W,
+              top: rnd(k + 73) * (FLOOR - 110) + 20,
+              width: r * 2,
+              height: r * 2,
+              borderRadius: r,
+              backgroundColor: '#fff6d8',
+              opacity: tw,
+            }}
           />
         );
       })}
@@ -200,7 +227,16 @@ function Rain({ W, H }: { W: number; H: number }) {
       {Array.from({ length: 46 }, (_, k) => (
         <Animated.View
           key={k}
-          style={{ position: 'absolute', left: rnd(k + 90) * (W + 60) - 30, top: 0, width: 1.6, height: 20, backgroundColor: '#cfe6ff', opacity: 0.55, transform: [{ translateY: wrap(v, rnd(k + 91), -40, H) }, { rotate: '12deg' }] }}
+          style={{
+            position: 'absolute',
+            left: rnd(k + 90) * (W + 60) - 30,
+            top: 0,
+            width: 1.6,
+            height: 20,
+            backgroundColor: '#cfe6ff',
+            opacity: 0.55,
+            transform: [{ translateY: wrap(v, rnd(k + 91), -40, H) }, { rotate: '12deg' }],
+          }}
         />
       ))}
     </>
@@ -216,14 +252,30 @@ function Wind({ W, H }: { W: number; H: number }) {
       {Array.from({ length: 14 }, (_, k) => (
         <Animated.View
           key={k}
-          style={{ position: 'absolute', top: rnd(k + 140) * H * 0.7, left: 0, width: 50 + rnd(k + 141) * 70, height: 1.4, borderRadius: 1, backgroundColor: '#ffffff', opacity: 0.35, transform: [{ translateX: wrap(v, rnd(k + 142), -140, W + 40) }] }}
+          style={{
+            position: 'absolute',
+            top: rnd(k + 140) * H * 0.7,
+            left: 0,
+            width: 50 + rnd(k + 141) * 70,
+            height: 1.4,
+            borderRadius: 1,
+            backgroundColor: '#ffffff',
+            opacity: 0.35,
+            transform: [{ translateX: wrap(v, rnd(k + 142), -140, W + 40) }],
+          }}
         />
       ))}
       {Array.from({ length: 10 }, (_, k) => (
         <Animated.View
           key={`l${k}`}
           style={{
-            position: 'absolute', top: H * 0.25 + rnd(k + 150) * H * 0.4, left: 0, width: 9, height: 5, borderRadius: 4, backgroundColor: ['#6f9a3a', '#c9a23a', '#a86a2a'][k % 3],
+            position: 'absolute',
+            top: H * 0.25 + rnd(k + 150) * H * 0.4,
+            left: 0,
+            width: 9,
+            height: 5,
+            borderRadius: 4,
+            backgroundColor: ['#6f9a3a', '#c9a23a', '#a86a2a'][k % 3],
             transform: [
               { translateX: wrap(leaves, rnd(k + 151), -20, W + 20) },
               { translateY: leaves.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [0, -18, 6, -10, 0] }) },
@@ -242,7 +294,10 @@ function Lightning() {
   return (
     <Animated.View
       pointerEvents="none"
-      style={[StyleSheet.absoluteFill, { backgroundColor: '#eef4ff', opacity: v.interpolate({ inputRange: [0, 0.6, 0.62, 0.66, 0.68, 0.74, 1], outputRange: [0, 0, 0.75, 0.1, 0.55, 0, 0] }) }]}
+      style={[
+        StyleSheet.absoluteFill,
+        { backgroundColor: '#eef4ff', opacity: v.interpolate({ inputRange: [0, 0.6, 0.62, 0.66, 0.68, 0.74, 1], outputRange: [0, 0, 0.75, 0.1, 0.55, 0, 0] }) },
+      ]}
     />
   );
 }
@@ -257,9 +312,19 @@ function Steam({ x, y }: { x: number; y: number }) {
           <Animated.View
             key={k}
             style={{
-              position: 'absolute', left: x - 8 + (k - 1) * 7, top: y - 10, width: 16, height: 16, borderRadius: 8, backgroundColor: '#ffffff',
+              position: 'absolute',
+              left: x - 8 + (k - 1) * 7,
+              top: y - 10,
+              width: 16,
+              height: 16,
+              borderRadius: 8,
+              backgroundColor: '#ffffff',
               opacity: p.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 0.45, 0] }),
-              transform: [{ translateY: p.interpolate({ inputRange: [0, 1], outputRange: [0, -60] }) }, { translateX: p.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 6, -4] }) }, { scale: p.interpolate({ inputRange: [0, 1], outputRange: [0.6, 2.2] }) }],
+              transform: [
+                { translateY: p.interpolate({ inputRange: [0, 1], outputRange: [0, -60] }) },
+                { translateX: p.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 6, -4] }) },
+                { scale: p.interpolate({ inputRange: [0, 1], outputRange: [0.6, 2.2] }) },
+              ],
             }}
           />
         );
@@ -277,7 +342,17 @@ function Drops({ x, y }: { x: number; y: number }) {
         return (
           <Animated.View
             key={k}
-            style={{ position: 'absolute', left: x - 3, top: y, width: 6, height: 9, borderRadius: 3, backgroundColor: '#8fd0ff', opacity: p.interpolate({ inputRange: [0, 0.8, 1], outputRange: [1, 1, 0] }), transform: [{ translateY: p.interpolate({ inputRange: [0, 1], outputRange: [0, 46] }) }] }}
+            style={{
+              position: 'absolute',
+              left: x - 3,
+              top: y,
+              width: 6,
+              height: 9,
+              borderRadius: 3,
+              backgroundColor: '#8fd0ff',
+              opacity: p.interpolate({ inputRange: [0, 0.8, 1], outputRange: [1, 1, 0] }),
+              transform: [{ translateY: p.interpolate({ inputRange: [0, 1], outputRange: [0, 46] }) }],
+            }}
           />
         );
       })}
@@ -297,9 +372,18 @@ function Motes({ x0, y0, w, h, color }: { x0: number; y0: number; w: number; h: 
           <Animated.View
             key={k}
             style={{
-              position: 'absolute', left: x0 + rnd(k + 42) * w, top: y0 + rnd(k + 43) * h, width: r * 2, height: r * 2, borderRadius: r, backgroundColor: color,
+              position: 'absolute',
+              left: x0 + rnd(k + 42) * w,
+              top: y0 + rnd(k + 43) * h,
+              width: r * 2,
+              height: r * 2,
+              borderRadius: r,
+              backgroundColor: color,
               opacity: p.interpolate({ inputRange: [0, 0.3, 0.7, 1], outputRange: [0, 0.9, 0.9, 0] }),
-              transform: [{ translateY: p.interpolate({ inputRange: [0, 1], outputRange: [20, -40] }) }, { translateX: p.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 10, -6] }) }],
+              transform: [
+                { translateY: p.interpolate({ inputRange: [0, 1], outputRange: [20, -40] }) },
+                { translateX: p.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 10, -6] }) },
+              ],
             }}
           />
         );
@@ -321,12 +405,31 @@ const WASH: Pose = { legA: 0, legB: 0, armA: -70, armB: 70 };
 function Limb({ w, h, top, left, angle, color }: { w: number; h: number; top: number; left: number; angle: Animated.AnimatedInterpolation<string> | string; color: string }) {
   return (
     <Animated.View
-      style={{ position: 'absolute', top, left, width: w, height: h, borderRadius: w / 2, backgroundColor: color, transform: [{ translateY: -h / 2 }, { rotate: angle }, { translateY: h / 2 }] }}
+      style={{
+        position: 'absolute',
+        top,
+        left,
+        width: w,
+        height: h,
+        borderRadius: w / 2,
+        backgroundColor: color,
+        transform: [{ translateY: -h / 2 }, { rotate: angle }, { translateY: h / 2 }],
+      }}
     />
   );
 }
 
-function Body({ legA, legB, armA, armB }: { legA: Animated.AnimatedInterpolation<string> | string; legB: Animated.AnimatedInterpolation<string> | string; armA: Animated.AnimatedInterpolation<string> | string; armB: Animated.AnimatedInterpolation<string> | string }) {
+function Body({
+  legA,
+  legB,
+  armA,
+  armB,
+}: {
+  legA: Animated.AnimatedInterpolation<string> | string;
+  legB: Animated.AnimatedInterpolation<string> | string;
+  armA: Animated.AnimatedInterpolation<string> | string;
+  armB: Animated.AnimatedInterpolation<string> | string;
+}) {
   return (
     <>
       <Limb w={10} h={36} top={74} left={16} angle={legA} color="#3a3a46" />
@@ -364,7 +467,11 @@ function Posed({ pose, drop }: { pose: Pose; drop: number }) {
 }
 
 // ───────────── the film ─────────────
+type Phase = 'walk' | 'busy' | 'act' | 'done';
+
 type Props = {
+  /** changes with every scene: the set and the moves restart, the figure stays */
+  sceneKey: string;
   art: ArtKind;
   time: TimeOfDay;
   act: Act;
@@ -377,7 +484,7 @@ type Props = {
   onDone?: () => void;
 };
 
-export function StoryFilm({ art, time, act, at, fx, lifted, idle, onDone }: Props) {
+export function StoryFilm({ sceneKey, art, time, act, at, fx, lifted, idle, onDone }: Props) {
   const { width: W, height: H } = useWindowDimensions();
   const FLOOR = H * 0.62;
   const indoor = INDOOR.includes(art);
@@ -390,75 +497,120 @@ export function StoryFilm({ art, time, act, at, fx, lifted, idle, onDone }: Prop
   const mTop = FLOOR - mh * (226 / 240);
   const at380 = (x: number, y: number) => ({ x: mLeft + (x / 380) * mw, y: mTop + (y / 240) * mh });
 
+  // waking and sleeping happen on the mattress: centred on the bed, raised to its top
+  const onBed = art === 'bed' && (act === 'lie' || act === 'wake') && !idle;
+  const bedLift = onBed ? FLOOR - at380(0, 168).y : 0;
+  const target = onBed ? at380(168, 0).x : at * W;
+
   // camera
   const cam = useState(() => new Animated.Value(0))[0];
   const lift = useState(() => new Animated.Value(lifted ? 1 : 0))[0];
   const fadeIn = useState(() => new Animated.Value(0))[0];
   useEffect(() => {
+    cam.setValue(0);
+    fadeIn.setValue(0);
     Animated.timing(fadeIn, { toValue: 1, duration: 500, useNativeDriver: true }).start();
     Animated.timing(cam, { toValue: 1, duration: 9000, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [cam, fadeIn]);
+  }, [sceneKey, cam, fadeIn]);
   useEffect(() => {
     Animated.spring(lift, { toValue: lifted ? 1 : 0, friction: 9, tension: 40, useNativeDriver: true }).start();
   }, [lifted, lift]);
 
-  // the character
+  // the character: walk in → (a short activity) → the end pose, scene by scene.
+  // The same figure stays on screen for the whole story; each scene only resets its moves.
   const S = 1.45;
-  const target = at * W;
-  const [phase, setPhase] = useState<'walk' | 'act' | 'done'>(idle ? 'act' : 'walk');
+  const first: Phase = idle ? 'act' : 'walk';
+  const [ph, setPh] = useState<{ key: string; v: Phase }>({ key: sceneKey, v: first });
+  const phase = ph.key === sceneKey ? ph.v : first;
   const x = useState(() => new Animated.Value(idle || act === 'wake' ? target : -60))[0];
   const walk = useState(() => new Animated.Value(0))[0];
   const fade = useState(() => new Animated.Value(1))[0];
   const lie = useState(() => new Animated.Value(act === 'wake' && !idle ? 1 : 0))[0];
-  const done = useRef(false);
+  const done = useRef('');
+  const busyAct = act === 'dress' || act === 'eat' || act === 'type';
+  // the first scene waits (at most 5 s) for the 3D figure, so its action is seen; later scenes never wait
+  const [ready, setReady] = useState(false);
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setWaited(true), 5000);
+    return () => clearTimeout(t);
+  }, []);
+  const go = ready || waited;
 
   const onDoneRef = useRef(onDone);
   useEffect(() => {
     onDoneRef.current = onDone;
   }, [onDone]);
-  const finish = useCallback(() => {
-    if (done.current) return;
-    done.current = true;
-    setPhase('done');
+  const finish = useCallback((key: string) => {
+    if (done.current === key) return;
+    done.current = key;
+    setPh({ key, v: 'done' });
     onDoneRef.current?.();
   }, []);
 
   useEffect(() => {
-    if (idle) return;
+    const key = sceneKey;
+    // a fresh start for this scene
+    x.setValue(idle || act === 'wake' ? target : -60);
+    walk.setValue(0);
+    fade.setValue(1);
+    lie.setValue(act === 'wake' && !idle ? 1 : 0);
+    if (idle || !go) return;
     const loop = Animated.loop(Animated.timing(walk, { toValue: 1, duration: 560, easing: Easing.linear, useNativeDriver: true }));
     const seq: Animated.CompositeAnimation[] = [Animated.delay(450)];
     if (act === 'wake') {
-      seq.push(Animated.delay(500), Animated.timing(lie, { toValue: 0, duration: 1100, easing: Easing.out(Easing.cubic), useNativeDriver: true }), Animated.delay(250));
+      // lying in bed a moment, then sitting up and standing beside it
+      seq.push(Animated.delay(900), Animated.timing(lie, { toValue: 0, duration: 1400, easing: Easing.inOut(Easing.cubic), useNativeDriver: false }), Animated.delay(250));
     } else {
       loop.start();
       seq.push(Animated.timing(x, { toValue: target, duration: 2700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }));
     }
     const after: Animated.CompositeAnimation[] = [];
     if (act === 'enter' || act === 'board') after.push(Animated.timing(fade, { toValue: 0, duration: 700, useNativeDriver: true }));
-    if (act === 'lie') after.push(Animated.timing(lie, { toValue: 1, duration: 1000, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }));
+    if (act === 'lie') after.push(Animated.delay(300), Animated.timing(lie, { toValue: 1, duration: 1500, easing: Easing.inOut(Easing.cubic), useNativeDriver: false }));
     const anim = Animated.sequence(seq);
+    let rest: Animated.CompositeAnimation | null = null;
+    // a safety net: whatever happens to the animations, the scene ends and its dua appears
+    const guard = setTimeout(() => finish(key), 12000);
     anim.start(({ finished }) => {
       loop.stop();
       walk.setValue(0);
       if (!finished) return;
-      setPhase('act');
-      Animated.sequence([...after, Animated.delay(900)]).start(({ finished: f }) => f && finish());
+      if (busyAct) {
+        // do the thing (dress, eat, work) for a moment before the dua
+        setPh({ key, v: 'busy' });
+        rest = Animated.delay(2600);
+        rest.start(({ finished: f }) => {
+          if (!f) return;
+          setPh({ key, v: 'act' });
+          rest = Animated.delay(900);
+          rest.start(({ finished: g }) => g && finish(key));
+        });
+        return;
+      }
+      setPh({ key, v: 'act' });
+      rest = Animated.sequence([...after, Animated.delay(900)]);
+      rest.start(({ finished: f }) => f && finish(key));
     });
     return () => {
+      clearTimeout(guard);
       anim.stop();
       loop.stop();
+      rest?.stop();
     };
-  }, [idle, act, target, x, walk, lie, fade, finish]);
+  }, [sceneKey, idle, act, target, busyAct, go, x, walk, lie, fade, finish]);
 
   const skip = () => {
-    if (idle || done.current) return;
+    if (idle || done.current === sceneKey) return;
     x.stopAnimation();
     x.setValue(target);
     walk.setValue(0);
     if (act === 'enter' || act === 'board') fade.setValue(0);
     lie.setValue(act === 'lie' ? 1 : 0);
-    finish();
+    finish(sceneKey);
   };
+
+  const seated = !idle && phase !== 'walk' && (act === 'sit' || act === 'eat' || act === 'type') && art !== 'office';
 
   // what the 3D figure does in each moment of the scene
   const mode3d: ActorMode = idle
@@ -467,17 +619,23 @@ export function StoryFilm({ art, time, act, at, fx, lifted, idle, onDone }: Prop
       ? act === 'wake'
         ? 'lie'
         : 'walk'
-      : act === 'sit'
-        ? 'sit'
-        : act === 'wash'
-          ? 'wash'
-          : act === 'lie'
-            ? 'lie'
-            : act === 'enter' || act === 'board'
-              ? 'idle'
-              : 'dua';
+      : phase === 'busy'
+        ? act === 'dress'
+          ? 'dress'
+          : act === 'eat'
+            ? 'eat'
+            : 'type'
+        : act === 'sit' || act === 'eat' || act === 'type'
+          ? 'sitdua'
+          : act === 'wash'
+            ? 'wash'
+            : act === 'lie'
+              ? 'lie'
+              : act === 'enter' || act === 'board'
+                ? 'idle'
+                : 'dua';
 
-  const pose = idle ? STAND : act === 'sit' ? SIT : act === 'wash' ? WASH : act === 'lie' || act === 'enter' || act === 'board' ? STAND : DUA;
+  const pose = idle ? STAND : act === 'sit' || act === 'eat' || act === 'type' ? SIT : act === 'wash' ? WASH : act === 'lie' || act === 'enter' || act === 'board' ? STAND : DUA;
 
   // effects
   const steam = { meal: [190, 150], dates: [190, 160], friends: [206, 156], sickbed: [114, 150], office: [314, 124] }[art as string];
@@ -485,10 +643,7 @@ export function StoryFilm({ art, time, act, at, fx, lifted, idle, onDone }: Prop
   const stars = outdoorSky && (time === 'night' || time === 'dawn');
   const motes = indoor ? time !== 'night' || art === 'masjid_in' : time === 'night' || art === 'evening' || art === 'lantern';
 
-  const worldScale = Animated.add(
-    cam.interpolate({ inputRange: [0, 1], outputRange: [1.16, 1.02] }),
-    lift.interpolate({ inputRange: [0, 1], outputRange: [0, -0.06] }),
-  );
+  const worldScale = Animated.add(cam.interpolate({ inputRange: [0, 1], outputRange: [1.16, 1.02] }), lift.interpolate({ inputRange: [0, 1], outputRange: [0, -0.06] }));
 
   return (
     <Pressable onPress={skip} style={StyleSheet.absoluteFill} accessibilityHint="Tap to skip">
@@ -521,27 +676,54 @@ export function StoryFilm({ art, time, act, at, fx, lifted, idle, onDone }: Prop
         {/* character: the 3D mocap figure; the drawn one stands in while it loads */}
         <Animated.View
           pointerEvents="none"
-          style={{ position: 'absolute', left: 0, top: FLOOR + 6 - BOX * 0.9, width: BOX, height: BOX, opacity: fade, transform: [{ translateX: Animated.add(x, -BOX / 2) }] }}
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: FLOOR + 6 - BOX * 0.9,
+            width: BOX,
+            height: BOX,
+            opacity: fade,
+            transform: [{ translateX: Animated.add(x, -BOX / 2) }],
+          }}
         >
-          <Actor3D
-            mode={mode3d}
-            light={time === 'night' ? 'night' : time === 'sunset' || time === 'dawn' ? 'warm' : 'day'}
-            style={{ width: BOX, height: BOX }}
-            fallback={
-              <Animated.View
-                style={{
-                  position: 'absolute', left: BOX / 2 - 27, top: BOX * 0.9 - CH / 2 - (CH / 2) * S, width: 54, height: CH,
-                  transform: [
-                    { translateY: lie.interpolate({ inputRange: [0, 1], outputRange: [0, 14] }) },
-                    { rotate: lie.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-90deg'] }) },
-                    { scale: S },
-                  ],
-                }}
-              >
-                {phase === 'walk' ? <Walker walk={walk} /> : <Posed pose={pose} drop={act === 'sit' && !idle ? 22 : 0} />}
-              </Animated.View>
-            }
-          />
+          {/* a low wooden stool to sit on, where the scene has no chair of its own */}
+          {seated && (
+            <Svg width={56} height={50} viewBox="0 0 56 50" style={{ position: 'absolute', left: BOX / 2 - 30, top: BOX * 0.9 - 44 }}>
+              <Rect x={2} y={4} width={52} height={9} rx={4} fill="#8a5a36" />
+              <Rect x={2} y={4} width={52} height={3} rx={2} fill="#a8744a" />
+              <Rect x={7} y={12} width={6} height={36} rx={2} fill="#6e4528" />
+              <Rect x={43} y={12} width={6} height={36} rx={2} fill="#6e4528" />
+              <Rect x={10} y={30} width={36} height={4} rx={2} fill="#6e4528" />
+            </Svg>
+          )}
+          {/* up onto the mattress while lying (driven from JS, like the 3D pose that follows it) */}
+          <Animated.View style={{ flex: 1, transform: [{ translateY: lie.interpolate({ inputRange: [0, 1], outputRange: [0, -bedLift] }) }] }}>
+            <Actor3D
+              lie={lie}
+              onReady={() => setReady(true)}
+              mode={mode3d}
+              light={time === 'night' ? 'night' : time === 'sunset' || time === 'dawn' ? 'warm' : 'day'}
+              style={{ width: BOX, height: BOX }}
+              fallback={
+                <Animated.View
+                  style={{
+                    position: 'absolute',
+                    left: BOX / 2 - 27,
+                    top: BOX * 0.9 - CH / 2 - (CH / 2) * S,
+                    width: 54,
+                    height: CH,
+                    transform: [
+                      { translateY: lie.interpolate({ inputRange: [0, 1], outputRange: [0, onBed ? 50 : 14] }) },
+                      { rotate: lie.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-90deg'] }) },
+                      { scale: S },
+                    ],
+                  }}
+                >
+                  {phase === 'walk' ? <Walker walk={walk} /> : <Posed pose={pose} drop={(act === 'sit' || act === 'eat' || act === 'type') && !idle ? 22 : 0} />}
+                </Animated.View>
+              }
+            />
+          </Animated.View>
         </Animated.View>
 
         {motes && <Motes x0={W * 0.1} y0={H * 0.2} w={W * 0.8} h={FLOOR - H * 0.25} color={time === 'night' ? '#d8ff9a' : '#ffe7a8'} />}

@@ -11,6 +11,7 @@ import * as Notifications from 'expo-notifications';
 import { PrayerCall } from '@/components/PrayerCall';
 import type { CallWaqt } from '@/lib/store';
 import { preloadRunner } from '@/game/model';
+import { cleanupDownloads } from '@/lib/updater';
 import { useApp, usePrayerCall, usePrayerSettings } from '@/lib/store';
 
 function useHydrated() {
@@ -81,6 +82,8 @@ export default function RootLayout() {
   useEffect(() => {
     // the 3D figure for the story and reminders: parse it once, in the background
     const t = setTimeout(preloadRunner, 1500);
+    // installed updates leave their ~60 MB installer behind in the cache: remove it
+    cleanupDownloads();
     return () => clearTimeout(t);
   }, []);
   return (

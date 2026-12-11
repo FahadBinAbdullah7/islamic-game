@@ -139,7 +139,26 @@ export const useApp = create<State>()(
       name: 'dhikr-journey',
       version: 1,
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: ({ set: _s, completeWaqt: _c, readScene: _r, pickChoice: _p, markAlert: _m, ...rest }) => rest,
+      partialize: ({ set: _s, completeWaqt: _c, readScene: _r, pickChoice: _p, markAlert: _m, recite: _rc, ...rest }) => rest,
+      // keep the saved data small: day-by-day story progress only for the last week,
+      // reminder bookkeeping only for the last month (history, journal and garden stay)
+      onRehydrateStorage: () => (state) => {
+        if (!state) return;
+        const cut = (days: number) => {
+          const d = new Date(Date.now() - days * 86_400_000);
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        };
+        const week = cut(7);
+        const month = cut(31);
+        const keep = <T,>(o: Record<string, T> | undefined, min: string) => Object.fromEntries(Object.entries(o ?? {}).filter(([k]) => k >= min));
+        const alerts = Object.fromEntries(
+          Object.entries(state.eventAlerts ?? {}).filter(([k]) => {
+            const m = /\d{4}-\d{2}-\d{2}/.exec(k);
+            return !m || m[0] >= month;
+          }),
+        );
+        setTimeout(() => useApp.setState({ storyRead: keep(state.storyRead, week), storyPicks: keep(state.storyPicks, week), eventAlerts: alerts }), 0);
+      },
     },
   ),
 );

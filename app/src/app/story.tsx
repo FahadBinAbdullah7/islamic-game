@@ -35,8 +35,10 @@ export default function StoryScreen() {
   const [i, setI] = useState(() => {
     if (!isToday) return 0;
     const k = story.steps.findIndex((x) => !isDone(x));
-    return k === -1 ? Math.max(0, story.steps.length - 1) : k;
+    return k === -1 ? 0 : k;
   });
+  // the end of the day: shown after the last scene, and straight away if today is already lived
+  const [ended, setEnded] = useState(() => isToday && story.steps.length > 0 && story.steps.every(isDone));
   const [finished, setFinished] = useState(false);
   const step = story.steps[Math.min(i, story.steps.length - 1)];
   const h = story.hijri;
@@ -46,8 +48,9 @@ export default function StoryScreen() {
 
   const next = () => {
     if (i < story.steps.length - 1) setI(i + 1);
-    else router.back();
+    else setEnded(true);
   };
+  const prev = i > 0 ? () => setI(i - 1) : undefined;
 
   const onPick = (choiceId: string, optionId: string) => {
     if (isToday) pickChoice(key, choiceId, optionId);
@@ -55,13 +58,26 @@ export default function StoryScreen() {
     setI(i + 1);
   };
 
+  // one film for the whole story: the set changes scene by scene, the 3D figure stays loaded
+  const [actedKey, setActedKey] = useState('');
+  const sceneKey = step.kind === 'scene' ? `s:${step.id}` : `c:${step.id}`;
+  const sc = step.kind === 'scene' ? SCENES[step.id] : null;
+
   return (
     <View style={{ flex: 1, backgroundColor: '#000', direction: rtl ? 'rtl' : 'ltr' }}>
+      {sc ? (
+        <StoryFilm sceneKey={sceneKey} art={sc.art} time={sc.time} act={sc.act} at={sc.at} fx={sc.fx} lifted={actedKey === sceneKey} onDone={() => setActedKey(sceneKey)} />
+      ) : (
+        step.kind === 'choice' && <StoryFilm sceneKey={sceneKey} art={step.choice.art} time={step.choice.time} act="walk" at={0.5} idle lifted />
+      )}
       {step.kind === 'scene' ? (
         <SceneStep
           key={`s:${step.id}`}
           sceneId={step.id}
           occasionLine={SCENES[step.id].occasion ? story.occasions.map((o) => l(OCCASION_NAMES[o])).join(' · ') : undefined}
+          acted={actedKey === sceneKey}
+          onPrev={prev}
+          onEnd={() => setEnded(true)}
           isRead={readList.includes(step.id)}
           isToday={isToday}
           last={i === story.steps.length - 1}
@@ -69,7 +85,8 @@ export default function StoryScreen() {
           onAmeen={() => {
             const sc = SCENES[step.id];
             if (isToday && !readList.includes(sc.id)) {
-              const done = readScene(key, sc.id, sc.duas, sc.occasion, story.scenes.length);
+              // the last scene of the day completes it, whichever path was taken
+              const done = readScene(key, sc.id, sc.duas, sc.occasion, i === story.steps.length - 1 ? 0 : story.scenes.length);
               if (done) return setFinished(true);
             }
             next();
@@ -79,6 +96,18 @@ export default function StoryScreen() {
         <ChoiceStep key={`c:${step.id}`} choice={step.choice} picked={step.picked} onPick={(o) => (step.picked ? next() : onPick(step.id, o))} />
       )}
 
+      {ended && (
+        <DayEnd
+          isToday={isToday}
+          duas={story.scenes.reduce((n, id) => n + (readList.includes(id) ? SCENES[id].duas.length : 0), 0)}
+          onReplay={() => {
+            setEnded(false);
+            setActedKey('');
+            setI(0);
+          }}
+        />
+      )}
+
       {/* top bar: back, date, progress */}
       <SafeAreaView edges={['top']} style={st.top} pointerEvents="box-none">
         <View style={st.topRow}>
@@ -86,7 +115,8 @@ export default function StoryScreen() {
             <Text style={st.back}>{rtl ? '→' : '←'}</Text>
           </Pressable>
           <Text style={st.date}>
-            {n(h.day)} {HIJRI_MONTHS[lang][h.month - 1]} · {fromKey(key).toLocaleDateString(lang === 'bn' ? 'bn-BD' : lang === 'ar' ? 'ar' : 'en-GB', { day: 'numeric', month: 'short' })}
+            {n(h.day)} {HIJRI_MONTHS[lang][h.month - 1]} ·{' '}
+            {fromKey(key).toLocaleDateString(lang === 'bn' ? 'bn-BD' : lang === 'ar' ? 'ar' : 'en-GB', { day: 'numeric', month: 'short' })}
           </Text>
           <View style={{ width: 24 }} />
         </View>
@@ -101,22 +131,38 @@ export default function StoryScreen() {
 
 // ───────────── a scene: the film, then the dua rises ─────────────
 function SceneStep({
-  sceneId, occasionLine, isRead, isToday, last, finished, onAmeen,
-}: { sceneId: string; occasionLine?: string; isRead: boolean; isToday: boolean; last: boolean; finished: boolean; onAmeen: () => void }) {
+  sceneId,
+  occasionLine,
+  acted,
+  onPrev,
+  onEnd,
+  isRead,
+  isToday,
+  last,
+  finished,
+  onAmeen,
+}: {
+  sceneId: string;
+  occasionLine?: string;
+  acted: boolean;
+  onPrev?: () => void;
+  onEnd: () => void;
+  isRead: boolean;
+  isToday: boolean;
+  last: boolean;
+  finished: boolean;
+  onAmeen: () => void;
+}) {
   const { t, l } = useT();
   const { height: H } = useWindowDimensions();
   // keep clear of the phone's own navigation bar (buttons or gesture line)
   const { bottom: navBar } = useSafeAreaInsets();
   const scene = SCENES[sceneId];
-  const [acted, setActed] = useState(false);
   const title = useState(() => new Animated.Value(0))[0];
   const sheet = useState(() => new Animated.Value(0))[0];
 
   useEffect(() => {
-    Animated.sequence([
-      Animated.delay(300),
-      Animated.timing(title, { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
-    ]).start();
+    Animated.sequence([Animated.delay(300), Animated.timing(title, { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: true })]).start();
   }, [title]);
   useEffect(() => {
     if (acted) Animated.spring(sheet, { toValue: 1, friction: 9, tension: 45, useNativeDriver: true }).start();
@@ -125,14 +171,9 @@ function SceneStep({
   const label = isRead || !isToday ? (last ? t('finish') : t('next')) : t('ameen');
 
   return (
-    <View style={StyleSheet.absoluteFill}>
-      <StoryFilm art={scene.art} time={scene.time} act={scene.act} at={scene.at} fx={scene.fx} lifted={acted} onDone={() => setActed(true)} />
-
+    <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
       {/* chapter title */}
-      <Animated.View
-        pointerEvents="none"
-        style={[st.chapter, { opacity: title, transform: [{ translateY: title.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }]}
-      >
+      <Animated.View pointerEvents="none" style={[st.chapter, { opacity: title, transform: [{ translateY: title.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }]}>
         {occasionLine && <Text style={st.occasion}>✦ {occasionLine}</Text>}
         <Text style={st.chapterTitle}>{l(scene.title)}</Text>
       </Animated.View>
@@ -145,9 +186,7 @@ function SceneStep({
 
       {/* the dua sheet */}
       {acted && (
-        <Animated.View
-          style={[st.sheet, { maxHeight: H * 0.62, transform: [{ translateY: sheet.interpolate({ inputRange: [0, 1], outputRange: [H * 0.7, 0] }) }] }]}
-        >
+        <Animated.View style={[st.sheet, { maxHeight: H * 0.62, transform: [{ translateY: sheet.interpolate({ inputRange: [0, 1], outputRange: [H * 0.7, 0] }) }] }]}>
           <ScrollView contentContainerStyle={{ gap: 14, padding: 20, paddingBottom: 34 + navBar }} showsVerticalScrollIndicator={false}>
             <View style={st.grip} />
             <Txt style={{ fontSize: 15.5, lineHeight: 24, opacity: 0.9 }}>{l(scene.text)}</Txt>
@@ -160,9 +199,19 @@ function SceneStep({
               <View style={[st.duaCard, { borderColor: C.green, gap: 12 }]}>
                 <Txt style={{ color: C.green, fontSize: 16, fontWeight: '600', textAlign: 'center' }}>🌿 {t('storyDone')}</Txt>
                 <Button label={t('garden')} onPress={() => router.replace('/garden')} />
+                <Button kind="ghost" label={t('next')} onPress={onEnd} />
               </View>
             ) : (
-              <Button label={label} onPress={onAmeen} />
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                {onPrev && (
+                  <View style={{ flex: 1 }}>
+                    <Button kind="ghost" label={`‹ ${t('prevScene')}`} onPress={onPrev} />
+                  </View>
+                )}
+                <View style={{ flex: 2 }}>
+                  <Button label={label} onPress={onAmeen} />
+                </View>
+              </View>
             )}
             <Txt style={{ color: C.muted, textAlign: 'center', fontSize: 11 }}>{t('reviewNote')}</Txt>
           </ScrollView>
@@ -200,8 +249,7 @@ function ChoiceStep({ choice, picked, onPick }: { choice: Choice; picked?: strin
   };
 
   return (
-    <View style={StyleSheet.absoluteFill}>
-      <StoryFilm art={choice.art} time={choice.time} act="walk" at={0.5} idle lifted />
+    <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
       <View style={[st.choiceWrap, { bottom: 36 + navBar }]} pointerEvents="box-none">
         <Animated.View style={{ opacity: prompt, transform: [{ translateY: prompt.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }}>
           <Text style={st.yourChoice}>{t('yourChoice')}</Text>
@@ -223,12 +271,7 @@ function ChoiceStep({ choice, picked, onPick }: { choice: Choice; picked?: strin
                   ],
                 }}
               >
-                <Pressable
-                  onPress={() => press(o.id)}
-                  accessibilityRole="button"
-                  accessibilityLabel={l(o.label)}
-                  style={[st.card, isSel && st.cardSel, dim && { opacity: 0.45 }]}
-                >
+                <Pressable onPress={() => press(o.id)} accessibilityRole="button" accessibilityLabel={l(o.label)} style={[st.card, isSel && st.cardSel, dim && { opacity: 0.45 }]}>
                   <View style={st.thumb}>
                     <SceneArt kind={o.art} time={choice.time} />
                   </View>
@@ -248,6 +291,11 @@ function ChoiceStep({ choice, picked, onPick }: { choice: Choice; picked?: strin
 }
 
 const st = StyleSheet.create({
+  endWrap: { backgroundColor: '#03060fe6', justifyContent: 'center', padding: 22 },
+  endCard: { backgroundColor: '#0d1328', borderRadius: 24, padding: 22, gap: 14, borderWidth: 1, borderColor: '#5b4a22' },
+  endMoon: { color: C.gold, fontSize: 40, textAlign: 'center' },
+  endTitle: { color: C.gold, fontSize: 22, fontWeight: '800', textAlign: 'center' },
+  endBody: { color: C.text, fontSize: 15, lineHeight: 22, textAlign: 'center', marginBottom: 6 },
   top: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: 18, gap: 10 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 6 },
   back: { color: C.gold, fontSize: 26 },
@@ -258,26 +306,50 @@ const st = StyleSheet.create({
   chapter: { position: 'absolute', left: 24, right: 24, top: 118, alignItems: 'center', gap: 6 },
   occasion: { color: C.gold, fontWeight: '600', fontSize: 13 },
   chapterTitle: {
-    color: '#fff', fontSize: 30, fontWeight: '700', textAlign: 'center',
-    textShadowColor: 'rgba(0,0,0,0.55)', textShadowRadius: 12, textShadowOffset: { width: 0, height: 2 },
+    color: '#fff',
+    fontSize: 30,
+    fontWeight: '700',
+    textAlign: 'center',
+    textShadowColor: 'rgba(0,0,0,0.55)',
+    textShadowRadius: 12,
+    textShadowOffset: { width: 0, height: 2 },
   },
   skip: { position: 'absolute', bottom: 46, left: 0, right: 0, textAlign: 'center', color: '#fff', opacity: 0.7, fontSize: 13 },
   sheet: {
-    position: 'absolute', left: 0, right: 0, bottom: 0,
-    backgroundColor: 'rgba(12,16,18,0.94)', borderTopLeftRadius: 26, borderTopRightRadius: 26,
-    borderTopWidth: 1, borderColor: 'rgba(232,194,122,0.35)',
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(12,16,18,0.94)',
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
+    borderTopWidth: 1,
+    borderColor: 'rgba(232,194,122,0.35)',
   },
   grip: { alignSelf: 'center', width: 42, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.25)', marginBottom: 2 },
   duaCard: { backgroundColor: 'rgba(31,43,48,0.9)', borderRadius: 18, padding: 16, borderWidth: 1, borderColor: 'rgba(232,194,122,0.25)' },
   choiceWrap: { position: 'absolute', left: 18, right: 18, bottom: 36, gap: 18 },
   yourChoice: { color: C.gold, fontSize: 12, fontWeight: '700', letterSpacing: 2, textTransform: 'uppercase', textAlign: 'center', marginBottom: 6 },
   prompt: {
-    color: '#fff', fontSize: 24, fontWeight: '700', textAlign: 'center', lineHeight: 32,
-    textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 10, textShadowOffset: { width: 0, height: 2 },
+    color: '#fff',
+    fontSize: 24,
+    fontWeight: '700',
+    textAlign: 'center',
+    lineHeight: 32,
+    textShadowColor: 'rgba(0,0,0,0.6)',
+    textShadowRadius: 10,
+    textShadowOffset: { width: 0, height: 2 },
   },
   card: {
-    flexDirection: 'row', alignItems: 'center', gap: 14, padding: 10, paddingEnd: 16,
-    backgroundColor: 'rgba(14,19,21,0.82)', borderRadius: 20, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.14)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    padding: 10,
+    paddingEnd: 16,
+    backgroundColor: 'rgba(14,19,21,0.82)',
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.14)',
   },
   cardSel: { borderColor: C.gold, backgroundColor: 'rgba(40,32,18,0.86)' },
   thumb: { width: 92, height: 66, borderRadius: 14, overflow: 'hidden' },
@@ -285,3 +357,24 @@ const st = StyleSheet.create({
   cardHint: { color: '#cfd8d4', fontSize: 13 },
   chev: { color: '#fff', fontSize: 24, opacity: 0.8 },
 });
+
+/** the end of the day: a closing card, with a way to live the day again */
+function DayEnd({ isToday, duas, onReplay }: { isToday: boolean; duas: number; onReplay: () => void }) {
+  const { t, n } = useT();
+  const { bottom: navBar } = useSafeAreaInsets();
+  const v = useState(() => new Animated.Value(0))[0];
+  useEffect(() => {
+    Animated.timing(v, { toValue: 1, duration: 600, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [v]);
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, st.endWrap, { paddingBottom: 30 + navBar, opacity: v }]}>
+      <Animated.View style={[st.endCard, { transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] }]}>
+        <Text style={st.endMoon}>☾</Text>
+        <Text style={st.endTitle}>{isToday ? t('dayEndStory') : t('previewEnd')}</Text>
+        <Text style={st.endBody}>{isToday ? t('dayEndStoryBody', { n: n(duas) }) : t('previewEndBody')}</Text>
+        <Button label={t('replayDay')} onPress={onReplay} />
+        <Button kind="ghost" label={t('backHome')} onPress={() => router.back()} />
+      </Animated.View>
+    </Animated.View>
+  );
+}

@@ -16,7 +16,7 @@ export const INDOOR: ArtKind[] = ['bed', 'door', 'water', 'clothes', 'mirror', '
 export type TimeOfDay = 'dawn' | 'morning' | 'day' | 'sunset' | 'night';
 
 /** What the character does: walk in and raise hands, or a scene-specific action. */
-export type Act = 'walk' | 'wake' | 'enter' | 'wash' | 'sit' | 'board' | 'lie';
+export type Act = 'walk' | 'wake' | 'enter' | 'wash' | 'sit' | 'board' | 'lie' | 'dress' | 'eat' | 'type';
 
 export type Scene = {
   id: string;
@@ -66,7 +66,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   dress: s({
-    id: 'dress', act: 'walk', at: 0.28, art: 'clothes', time: 'morning', duas: ['wear_clothes'],
+    id: 'dress', act: 'dress', at: 0.28, art: 'clothes', time: 'morning', duas: ['wear_clothes'],
     title: { en: 'Getting dressed', bn: 'পোশাক পরা', ar: 'لبس الثياب' },
     text: {
       en: 'Clean clothes, ready for the day. You did not weave the cloth or grow the cotton — it was provided. Say so.',
@@ -111,7 +111,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   eat: s({
-    id: 'eat', act: 'sit', at: 0.22, art: 'meal', time: 'day', duas: ['before_eating'],
+    id: 'eat', act: 'eat', at: 0.22, art: 'meal', time: 'day', duas: ['before_eating'],
     title: { en: 'Lunch', bn: 'দুপুরের খাবার', ar: 'الغداء' },
     text: {
       en: 'A plate in front of you. Say Bismillah, eat with your right hand, and from what is nearest to you.',
@@ -120,7 +120,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   ate: s({
-    id: 'ate', act: 'sit', at: 0.22, art: 'meal', time: 'day', duas: ['after_eating'],
+    id: 'ate', act: 'eat', at: 0.22, art: 'meal', time: 'day', duas: ['after_eating'],
     title: { en: 'After the meal', bn: 'খাওয়ার পরে', ar: 'بعد الطعام' },
     text: {
       en: 'Full and grateful. This short praise after eating is a reason for past sins to be forgiven.',
@@ -138,7 +138,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   sleep: s({
-    id: 'sleep', act: 'lie', at: 0.45, art: 'moon', time: 'night', duas: ['before_sleep'],
+    id: 'sleep', act: 'lie', at: 0.45, art: 'bed', time: 'night', duas: ['before_sleep'],
     title: { en: 'Before sleep', bn: 'ঘুমানোর আগে', ar: 'قبل النوم' },
     text: {
       en: 'Lie on your right side. Sleep is a small death; waking is a small resurrection. Hand your soul to the One who keeps it.',
@@ -258,7 +258,7 @@ export const SCENES: Record<string, Scene> = {
   }),
   // ───────── Branching day: what you chose ─────────
   work: s({
-    id: 'work', act: 'sit', at: 0.3, art: 'office', time: 'morning', duas: ['work_rizq'],
+    id: 'work', act: 'type', at: 0.3, art: 'office', time: 'morning', duas: ['work_rizq'],
     title: { en: 'At work', bn: 'কর্মস্থলে', ar: 'في العمل' },
     text: {
       en: 'Your desk, your tools, your tasks. Work done honestly is worship. Ask for knowledge that benefits, provision that is pure, and deeds that are accepted.',
@@ -267,7 +267,7 @@ export const SCENES: Record<string, Scene> = {
     },
   }),
   school: s({
-    id: 'school', act: 'sit', at: 0.3, art: 'school', time: 'morning', duas: ['rabbi_zidni'],
+    id: 'school', act: 'type', at: 0.3, art: 'school', time: 'morning', duas: ['rabbi_zidni'],
     title: { en: 'In class', bn: 'ক্লাসে', ar: 'في الفصل' },
     text: {
       en: 'Books open, the lesson begins. The Prophet ﷺ was told to ask for an increase in only one thing: knowledge.',

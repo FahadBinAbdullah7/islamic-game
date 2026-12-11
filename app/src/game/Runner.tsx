@@ -1,6 +1,6 @@
 /* eslint-disable react/no-unknown-property -- three.js JSX intrinsics (react-three-fiber) */
 import { useFrame } from '@react-three/fiber/native';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { useRunnerModel } from './model';
@@ -172,7 +172,13 @@ function scrub(a: THREE.AnimationAction, t: number) {
 /** The motion-captured runner; the simple figure stands in while it loads. */
 export function Runner({ theme, hopRef }: { theme: Theme; hopRef: React.RefObject<Hop> }) {
   const gltf = useRunnerModel();
-  if (!gltf) return <SimpleRunner theme={theme} hopRef={hopRef} />;
+  // nothing for a moment rather than a flash of the old figure; it is only a fallback if loading stalls
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setLate(true), 3000);
+    return () => clearTimeout(t);
+  }, []);
+  if (!gltf) return late ? <SimpleRunner theme={theme} hopRef={hopRef} /> : null;
   return <MocapRunner gltf={gltf} theme={theme} hopRef={hopRef} />;
 }
 

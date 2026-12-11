@@ -1,7 +1,7 @@
 /* eslint-disable react/no-unknown-property -- three.js JSX intrinsics (react-three-fiber) */
 import { Canvas, useFrame } from '@react-three/fiber/native';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type Animated, type StyleProp, type ViewStyle } from 'react-native';
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { useRunnerModel } from './model';
@@ -13,13 +13,24 @@ import { dressAlem } from './outfit';
  * Real mocap for walking, standing and sitting; the arms are posed on top of that for
  * raising the hands in dua and for washing in wudu.
  */
-export type ActorMode = 'walk' | 'idle' | 'dua' | 'sit' | 'wash' | 'lie';
+export type ActorMode = 'walk' | 'idle' | 'dua' | 'sit' | 'wash' | 'lie' | 'dress' | 'eat' | 'type' | 'sitdua';
 
 const HEIGHT = 1.75;
 const CLIPS = ['Idle_Loop', 'Walk_Loop', 'Sitting_Idle_Loop'] as const;
 type Clip = (typeof CLIPS)[number];
 
-const CLIP_FOR: Record<ActorMode, Clip> = { walk: 'Walk_Loop', idle: 'Idle_Loop', dua: 'Idle_Loop', sit: 'Sitting_Idle_Loop', wash: 'Idle_Loop', lie: 'Idle_Loop' };
+const CLIP_FOR: Record<ActorMode, Clip> = {
+  walk: 'Walk_Loop',
+  idle: 'Idle_Loop',
+  dua: 'Idle_Loop',
+  sit: 'Sitting_Idle_Loop',
+  wash: 'Idle_Loop',
+  lie: 'Idle_Loop',
+  dress: 'Idle_Loop',
+  eat: 'Sitting_Idle_Loop',
+  type: 'Sitting_Idle_Loop',
+  sitdua: 'Sitting_Idle_Loop',
+};
 
 type Rig = {
   model: THREE.Group;
@@ -59,9 +70,12 @@ function buildRig(gltf: NonNullable<ReturnType<typeof useRunnerModel>>): Rig {
   // three.js drops the dots from node names (DEF-upper_arm.L → DEF-upper_armL)
   const bone = (n: string) => model.getObjectByName(n) ?? undefined;
   const bones = {
-    upL: bone('DEF-upper_armL'), upR: bone('DEF-upper_armR'),
-    foreL: bone('DEF-forearmL'), foreR: bone('DEF-forearmR'),
-    handL: bone('DEF-handL'), handR: bone('DEF-handR'),
+    upL: bone('DEF-upper_armL'),
+    upR: bone('DEF-upper_armR'),
+    foreL: bone('DEF-forearmL'),
+    foreR: bone('DEF-forearmR'),
+    handL: bone('DEF-handL'),
+    handR: bone('DEF-handR'),
   };
 
   const mixer = new THREE.AnimationMixer(model);
@@ -82,14 +96,33 @@ function buildRig(gltf: NonNullable<ReturnType<typeof useRunnerModel>>): Rig {
   return { model, mixer, actions, bones, F, S, baseYaw: 0 };
 }
 
-function Figure({ gltf, mode, facing, onShown }: { gltf: NonNullable<ReturnType<typeof useRunnerModel>>; mode: ActorMode; facing: 1 | -1; onShown: () => void }) {
+function Figure({
+  gltf,
+  mode,
+  facing,
+  onShown,
+  lie,
+}: {
+  gltf: NonNullable<ReturnType<typeof useRunnerModel>>;
+  mode: ActorMode;
+  facing: 1 | -1;
+  onShown: () => void;
+  lie?: Animated.Value;
+}) {
+  // when the scene drives lying down (sleep, waking), follow its value exactly
+  const lieRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (!lie) return;
+    const id = lie.addListener(({ value }) => (lieRef.current = value));
+    return () => lie.removeListener(id);
+  }, [lie]);
   const frames = useRef(0);
   const rig = useMemo(() => buildRig(gltf), [gltf]);
   const turn = useRef<THREE.Group>(null);
   const tilt = useRef<THREE.Group>(null);
   const seat = useRef<THREE.Group>(null);
   const weights = useRef<Record<Clip, number>>({ Idle_Loop: 1, Walk_Loop: 0, Sitting_Idle_Loop: 0 });
-  const arms = useRef({ dua: 0, wash: 0, lie: 0 });
+  const arms = useRef({ dua: 0, wash: 0, lie: 0, dress: 0, eat: 0, type: 0 });
 
   useEffect(() => {
     const { mixer, model } = rig;
@@ -124,20 +157,29 @@ function Figure({ gltf, mode, facing, onShown }: { gltf: NonNullable<ReturnType<
 
     // lying down: the whole body turns onto its back, slowly
     const a = arms.current;
-    a.dua += ((mode === 'dua' ? 1 : 0) - a.dua) * Math.min(1, dt * 4);
+    a.dua += ((mode === 'dua' || mode === 'sitdua' ? 1 : 0) - a.dua) * Math.min(1, dt * 4);
+    a.dress += ((mode === 'dress' ? 1 : 0) - a.dress) * Math.min(1, dt * 4);
+    a.eat += ((mode === 'eat' ? 1 : 0) - a.eat) * Math.min(1, dt * 4);
+    a.type += ((mode === 'type' ? 1 : 0) - a.type) * Math.min(1, dt * 4);
     a.wash += ((mode === 'wash' ? 1 : 0) - a.wash) * Math.min(1, dt * 4);
-    a.lie += ((mode === 'lie' ? 1 : 0) - a.lie) * Math.min(1, dt * 2.2);
+    a.lie = lieRef.current ?? a.lie + ((mode === 'lie' ? 1 : 0) - a.lie) * Math.min(1, dt * 2.2);
     const L = tilt.current;
     if (L) {
-      L.rotation.z = (a.lie * Math.PI) / 2 * facing;
-      L.position.set(facing * a.lie * 0.88, a.lie * 0.22, 0);
+      L.rotation.z = ((a.lie * Math.PI) / 2) * facing;
+      L.position.set(facing * a.lie * 0.88, a.lie * 0.13, 0);
     }
 
     model.updateMatrixWorld(true);
     model.getWorldQuaternion(tq2);
     const q = tq2.clone();
     const W = (u: number, f: number, s: number, side: 1 | -1) =>
-      dW.copy(Y).multiplyScalar(u).add(tmp.copy(F).multiplyScalar(f)).add(tmp.copy(S).multiplyScalar(s * side)).applyQuaternion(q).clone();
+      dW
+        .copy(Y)
+        .multiplyScalar(u)
+        .add(tmp.copy(F).multiplyScalar(f))
+        .add(tmp.copy(S).multiplyScalar(s * side))
+        .applyQuaternion(q)
+        .clone();
 
     // hands raised in dua: elbows by the sides, forearms up and forward, palms open to the sky
     if (a.dua > 0.01) {
@@ -149,6 +191,31 @@ function Figure({ gltf, mode, facing, onShown }: { gltf: NonNullable<ReturnType<
         aim(up, W(-0.86, 0.45, 0.2, side), a.dua);
         aim(fo, W(0.72 + sway, 0.68, -0.24, side), a.dua);
         aim(ha, W(0.45, 0.88, 0.02, side), a.dua);
+      }
+    }
+    const el = clock.elapsedTime;
+    // putting on a shirt: both arms go up through the sleeves and come down, again and again
+    if (a.dress > 0.01) {
+      const up = 0.5 - 0.5 * Math.cos(el * 3.2);
+      for (const side of [1, -1] as const) {
+        aim(side === 1 ? bones.upL : bones.upR, W(0.9, 0.2, 0.3, side), a.dress * up);
+        aim(side === 1 ? bones.foreL : bones.foreR, W(0.95, 0.1, -0.15, side), a.dress * up);
+      }
+    }
+    // eating: the right hand goes from the plate to the mouth; the left rests on the table
+    if (a.eat > 0.01) {
+      const bite = 0.5 - 0.5 * Math.cos(el * 2.6);
+      aim(bones.upR, W(-0.65, 0.7, 0.15, -1), a.eat);
+      aim(bones.foreR, W(-0.25 + 1.2 * bite, 0.9 - 0.6 * bite, -0.35 * bite, -1), a.eat);
+      aim(bones.upL, W(-0.8, 0.55, 0.12, 1), a.eat);
+      aim(bones.foreL, W(-0.15, 0.95, -0.25, 1), a.eat);
+    }
+    // working at a desk: forearms on the desk, fingers tapping
+    if (a.type > 0.01) {
+      for (const side of [1, -1] as const) {
+        const tap = Math.max(0, Math.sin(el * 11 + (side === 1 ? 0 : Math.PI))) * 0.12;
+        aim(side === 1 ? bones.upL : bones.upR, W(-0.75, 0.6, 0.14, side), a.type);
+        aim(side === 1 ? bones.foreL : bones.foreR, W(-0.08 + tap, 0.95, -0.2, side), a.type);
       }
     }
     // washing in wudu: forearms forward, hands meeting and rubbing
@@ -200,6 +267,8 @@ type Props = {
   /** warm light for sunset and lamps, cool for night */
   light?: 'day' | 'warm' | 'night';
   shadow?: boolean;
+  /** a 0..1 value for lying down that the scene animates (JS-driven) */
+  lie?: Animated.Value;
   /** called once the 3D figure is on screen */
   onReady?: () => void;
 };
@@ -210,17 +279,23 @@ const LIGHT = {
   night: { sky: '#9fb4ff', ground: '#1a1a2a', key: '#c8d4ff', keyI: 1.3, amb: 0.55 },
 };
 
-export function Actor3D({ mode, facing = 1, fallback, style, light = 'day', shadow = true, onReady }: Props) {
+export function Actor3D({ mode, facing = 1, fallback, style, light = 'day', shadow = true, onReady, lie }: Props) {
   const gltf = useRunnerModel();
   const [shown, setShown] = useState(false);
+  // the old drawn figure is only a last resort: it appears if the 3D one is still not there after 2.5 s
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setLate(true), 2500);
+    return () => clearTimeout(t);
+  }, []);
   const L = LIGHT[light];
   return (
     <View style={style} pointerEvents="none">
       {/* the drawn stand-in stays until the 3D figure's first frames are on screen */}
-      {!shown && fallback}
+      {!shown && late && <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, zIndex: 1 }}>{fallback}</View>}
       {gltf && (
         <Canvas
-          style={{ flex: 1, opacity: shown ? 1 : 0 }}
+          style={{ flex: 1 }}
           gl={{ alpha: true, antialias: true }}
           camera={{ fov: 28, near: 0.1, far: 50, position: [0, 1.0, 4.6] }}
           onCreated={({ gl, camera }) => {
@@ -232,10 +307,17 @@ export function Actor3D({ mode, facing = 1, fallback, style, light = 'day', shad
           <directionalLight color={L.key} intensity={L.keyI} position={[2.5, 4, 3]} />
           <directionalLight color="#ffffff" intensity={0.35} position={[-3, 2, -2]} />
           {shadow && <Shadow mode={mode} />}
-          <Figure gltf={gltf} mode={mode} facing={facing} onShown={() => {
-              setShown(true);
+          <Figure
+            gltf={gltf}
+            mode={mode}
+            facing={facing}
+            lie={lie}
+            onShown={() => {
+              // if the stand-in was showing, it stays a moment so there is no gap; otherwise nothing to hide
+              setTimeout(() => setShown(true), late ? 600 : 0);
               onReady?.();
-            }} />
+            }}
+          />
         </Canvas>
       )}
     </View>

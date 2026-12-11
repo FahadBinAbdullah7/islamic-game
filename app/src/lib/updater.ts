@@ -48,10 +48,25 @@ export async function checkForUpdate(): Promise<Release | null> {
   return { version, url: j.apk, size: Number(j.size) || 0, notes: String(j.notes ?? '').slice(0, 600), current };
 }
 
+/**
+ * Downloaded update installers (~60 MB each) are only needed until Android installs them.
+ * Remove every one left in the cache: called at app start and before a new download.
+ */
+export async function cleanupDownloads() {
+  try {
+    const dir = FileSystem.cacheDirectory;
+    if (!dir) return;
+    const files = await FileSystem.readDirectoryAsync(dir);
+    await Promise.all(files.filter((f) => /^update-.*\.apk$/i.test(f)).map((f) => FileSystem.deleteAsync(dir + f, { idempotent: true })));
+  } catch {
+    // nothing to clean
+  }
+}
+
 /** Download the APK and hand it to Android's installer. */
 export async function installUpdate(rel: Release, onProgress: (fraction: number) => void) {
   const dest = `${FileSystem.cacheDirectory}update-${rel.version}.apk`;
-  await FileSystem.deleteAsync(dest, { idempotent: true });
+  await cleanupDownloads();
   const dl = FileSystem.createDownloadResumable(rel.url, dest, {}, (p) => {
     const total = p.totalBytesExpectedToWrite || rel.size;
     if (total > 0) onProgress(p.totalBytesWritten / total);

@@ -63,7 +63,7 @@ export function useGameAudio(theme: Pick<Theme, 'surface' | 'weather' | 'particl
   const voice = useRef(0);
 
   useEffect(() => {
-    setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'mixWithOthers', shouldPlayInBackground: false }).catch(() => {});
+    setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'mixWithOthers', shouldPlayInBackground: false }).catch(() => {});
     const layers = layersFor({ surface, weather, particles });
     const players: Players = {
       ambient: layers.map((x) => createAudioPlayer(x.src)),
@@ -100,8 +100,17 @@ export function useGameAudio(theme: Pick<Theme, 'surface' | 'weather' | 'particl
     const x = p.current;
     if (!x) return;
     if (enabled) {
-      x.ambient.forEach((a) => a.play());
-      x.meadow.play();
+      // start each loop as soon as its file is ready (playing before it loads does nothing)
+      const start = (pl: AudioPlayer) => {
+        if (pl.isLoaded) return pl.play();
+        const sub = pl.addListener('playbackStatusUpdate', (st) => {
+          if (!st.isLoaded) return;
+          sub.remove();
+          if (p.current === x) pl.play();
+        });
+      };
+      x.ambient.forEach(start);
+      start(x.meadow);
     } else {
       x.ambient.forEach((a) => a.pause());
       x.meadow.pause();
