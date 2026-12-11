@@ -23,11 +23,15 @@ type State = {
   madhab: 'hanafi' | 'shafi';
   hijriOffset: number;
   notify: boolean;
+  /** minutes before the adhan to remind (0 = at the adhan) */
+  remindLead: number;
   sound: boolean;
   /** how the moon is drawn: as seen from the saved location, or by hemisphere */
   moonView: MoonView;
   /** show the moon screen each time the app opens */
   moonOnOpen: boolean;
+  /** the guided tour has been finished or skipped */
+  tourDone: boolean;
 
   history: History;
   storyRead: Record<string, string[]>;
@@ -39,7 +43,7 @@ type State = {
   /** reminder pop-ups already shown: "occasion:date:daysBefore" */
   eventAlerts: Record<string, true>;
 
-  set: (p: Partial<Pick<State, 'lang' | 'onboarded' | 'location' | 'method' | 'madhab' | 'hijriOffset' | 'notify' | 'sound' | 'moonView' | 'moonOnOpen'>>) => void;
+  set: (p: Partial<Pick<State, 'lang' | 'onboarded' | 'location' | 'method' | 'madhab' | 'hijriOffset' | 'notify' | 'remindLead' | 'sound' | 'moonView' | 'moonOnOpen' | 'tourDone'>>) => void;
   completeWaqt: (dayKey: string, w: WaqtId, c: Completion) => void;
   readScene: (dayKey: string, sceneId: string, duaIds: string[], occasion: string | undefined, totalScenes: number) => boolean;
   pickChoice: (dayKey: string, choiceId: string, optionId: string) => void;
@@ -56,9 +60,11 @@ export const useApp = create<State>()(
       madhab: 'hanafi',
       hijriOffset: 0,
       notify: true,
+      remindLead: 0,
       sound: true,
       moonView: 'location',
       moonOnOpen: true,
+      tourDone: false,
       history: {},
       storyRead: {},
       storyDone: {},
@@ -123,3 +129,9 @@ export const usePrayerSettings = (): PrayerSettings | null => {
   const madhab = useApp((s) => s.madhab);
   return useMemo(() => (loc ? { lat: loc.lat, lng: loc.lng, method, madhab } : null), [loc, method, madhab]);
 };
+
+/** a prayer reminder to show as an animated card inside the app (not saved) */
+export const usePrayerCall = create<{ call: { waqt: WaqtId; dua: string } | null; show: (c: { waqt: WaqtId; dua: string } | null) => void }>()((set) => ({
+  call: null,
+  show: (call) => set({ call }),
+}));

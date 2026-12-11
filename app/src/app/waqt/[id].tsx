@@ -29,6 +29,8 @@ function WaqtGameScreen() {
   const total = totalCount(game);
   const settings = usePrayerSettings()!;
   const completeWaqt = useApp((x) => x.completeWaqt);
+  // played already today? then this is a replay: more dhikr, no second tree
+  const [wasDone] = useState(() => !!useApp.getState().history[day]?.[id]);
   const sound = useApp((x) => x.sound);
   const setApp = useApp((x) => x.set);
   const audio = useGameAudio(game.theme.surface, sound);
@@ -149,9 +151,9 @@ function WaqtGameScreen() {
       {result && (
         <View style={st.overlay}>
           <Animated.View style={[st.panel, { opacity: panel, transform: [{ translateY: panel.interpolate({ inputRange: [0, 1], outputRange: [80, 0] }) }] }]}>
-            <Text style={{ fontSize: 40, textAlign: 'center' }}>{result === 'on_time' ? '🌳' : '🌼'}</Text>
+            <Text style={{ fontSize: 40, textAlign: 'center' }}>{wasDone ? '📿' : result === 'on_time' ? '🌳' : '🌼'}</Text>
             <Text style={st.doneTitle}>{t('complete')}</Text>
-            <Text style={st.doneText}>{result === 'on_time' ? t('plantedTree') : t('plantedFlower')}</Text>
+            <Text style={st.doneText}>{wasDone ? t('replayDone') : result === 'on_time' ? t('plantedTree') : t('plantedFlower')}</Text>
             <Button label={t('finish')} onPress={() => router.back()} />
           </Animated.View>
         </View>

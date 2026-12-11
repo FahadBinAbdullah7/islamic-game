@@ -1,7 +1,8 @@
+import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { LangPicker, LocationPicker } from '@/components/LocationPicker';
 import { UpdateCard } from '@/components/UpdateCard';
-import { C, Card, Screen, Txt, s } from '@/components/ui';
+import { Button, C, Card, Screen, Txt, s } from '@/components/ui';
 import { useT } from '@/lib/i18n';
 import { METHODS, type MethodId } from '@/lib/prayer';
 import { useApp } from '@/lib/store';
@@ -70,6 +71,27 @@ export default function SettingsScreen() {
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Chip label={t('on')} active={st.notify} onPress={() => st.set({ notify: true })} />
         <Chip label={t('off')} active={!st.notify} onPress={() => st.set({ notify: false })} />
+      </View>
+      {st.notify && (
+        <>
+          <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('remindLead')}</Txt>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {[0, 5, 10, 15].map((m) => (
+              <Chip key={m} label={m === 0 ? t('atAdhan') : t('minBefore', { m: n(m) })} active={(st.remindLead ?? 0) === m} onPress={() => st.set({ remindLead: m })} />
+            ))}
+          </View>
+        </>
+      )}
+
+      <View style={{ marginTop: 12 }}>
+        <Button
+          kind="ghost"
+          label={`🧭 ${t('tourAgain')}`}
+          onPress={() => {
+            st.set({ tourDone: false });
+            router.dismissTo('/');
+          }}
+        />
       </View>
 
       <View style={{ marginTop: 12 }}>

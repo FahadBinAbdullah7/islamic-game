@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, G, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { LangPicker, LocationPicker } from '@/components/LocationPicker';
 import { MoonIntro } from '@/components/MoonIntro';
 import { MoonView } from '@/components/MoonView';
 import { Motif } from '@/components/SceneArt';
+import { Tour, type Measurable, type TourStep } from '@/components/Tour';
 import { EventPopup, nextAlert, UpcomingCard } from '@/components/Upcoming';
 import { UpdateCard } from '@/components/UpdateCard';
 import { Button, C, Screen, Txt, s } from '@/components/ui';
@@ -55,6 +56,27 @@ function Onboarding() {
 // the moon greets you once per launch
 let moonShownThisLaunch = false;
 
+// the features the guided tour points at (one home screen, so a module registry is enough)
+const anchors: Record<string, Measurable | null> = {};
+const mark = (name: string) => (v: Measurable | null) => {
+  anchors[name] = v;
+};
+const anchor = (name: string) => anchors[name] ?? null;
+
+const TOUR: TourStep[] = [
+  { icon: '✨', title: 't_welcome', body: 't_welcome_b' },
+  { target: 'hero', icon: '🎮', title: 't_hero', body: 't_hero_b' },
+  { target: 'tiles', icon: '🕌', title: 't_tiles', body: 't_tiles_b' },
+  { target: 'story', icon: '📖', title: 't_story', body: 't_story_b' },
+  { target: 'coming', icon: '🗓', title: 't_coming', body: 't_coming_b' },
+  { target: 'moon', icon: '🌙', title: 't_moon', body: 't_moon_b' },
+  { target: 'journal', icon: '📿', title: 't_journal', body: 't_journal_b' },
+  { target: 'calendar', icon: '📅', title: 't_calendar', body: 't_calendar_b' },
+  { target: 'garden', icon: '🌳', title: 't_garden', body: 't_garden_b' },
+  { target: 'settings', icon: '⚙️', title: 't_settings', body: 't_settings_b' },
+  { icon: '🤲', title: 't_done', body: 't_done_b' },
+];
+
 const STORY_SKY: Record<TimeOfDay, [string, string]> = {
   dawn: ['#2a2f5a', '#f0a77a'],
   morning: ['#6fa9d8', '#fbe7c4'],
@@ -79,6 +101,33 @@ function Home() {
   const moonView = useApp((x) => x.moonView);
   const moonOnOpen = useApp((x) => x.moonOnOpen);
   const eventAlerts = useApp((x) => x.eventAlerts);
+  const tourDone = useApp((x) => x.tourDone);
+  const setApp = useApp((x) => x.set);
+  // the scroll that brings each toured feature into view
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const offset = useRef(0);
+  const scrollTo = useCallback(
+    (dy: number) =>
+      new Promise<number>((res) => {
+        const from = offset.current;
+        scroll.current?.scrollTo({ y: Math.max(0, from + dy), animated: true });
+        // wait until the scroll settles, then report how far it really moved
+        let last = NaN;
+        let n = 0;
+        const tick = () => {
+          const now = offset.current;
+          if (now === last || ++n > 15) return res(now - from);
+          last = now;
+          setTimeout(tick, 120);
+        };
+        setTimeout(tick, 350);
+      }),
+    [],
+  );
+  const endTour = useCallback(() => {
+    scroll.current?.scrollTo({ y: 0, animated: true });
+    setApp({ tourDone: true });
+  }, [setApp]);
   const now = useNow();
   const [showMoon, setShowMoon] = useState(() => moonOnOpen && !moonShownThisLaunch);
   const closeMoon = () => {
@@ -114,7 +163,7 @@ function Home() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen back={false}>
+      <Screen back={false} scrollRef={scroll} onScroll={(y) => (offset.current = y)}>
         {/* greeting, dates, the moon */}
         <View style={hs.header}>
           <View style={{ flex: 1 }}>
@@ -122,12 +171,14 @@ function Home() {
             <Txt style={hs.hijri}>
               {n(h.day)} {HIJRI_MONTHS[lang][h.month - 1]} {n(h.year)}
             </Txt>
-            <Txt style={s.muted}>{now.toLocaleDateString(lang === 'bn' ? 'bn-BD' : lang === 'ar' ? 'ar' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</Txt>
+            <Txt style={s.muted}>
+              {now.toLocaleDateString(lang === 'bn' ? 'bn-BD' : lang === 'ar' ? 'ar' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+            </Txt>
           </View>
-          <Pressable onPress={() => setShowMoon(true)} hitSlop={8} accessibilityLabel={t('tonightsMoon')} style={{ alignItems: 'center' }}>
+          <Pressable ref={mark('moon')} onPress={() => setShowMoon(true)} hitSlop={8} accessibilityLabel={t('tonightsMoon')} style={{ alignItems: 'center' }}>
             <MoonView size={50} fraction={moon.fraction} litRotation={moon.litRotation} faceRotation={moon.faceRotation} id="mini" glow={false} />
           </Pressable>
-          <Pressable onPress={() => router.push('/settings')} hitSlop={12} accessibilityLabel={t('settings')} style={hs.gear}>
+          <Pressable ref={mark('settings')} onPress={() => router.push('/settings')} hitSlop={12} accessibilityLabel={t('settings')} style={hs.gear}>
             <Text style={{ fontSize: 20, color: C.muted }}>⚙︎</Text>
           </Pressable>
         </View>
@@ -146,27 +197,30 @@ function Home() {
         <UpdateCard />
 
         {/* the prayer that matters now */}
-        {focus ? (
-          <HeroPrayer
-            waqt={focus.slot.waqt}
-            st={focus.st}
-            start={focus.slot.start}
-            now={now}
-            game={gameFor(focus.slot.waqt, fromKey(pKey), hijriOffset)}
-            onPlay={() => open(focus.slot.waqt)}
-          />
-        ) : (
-          <View style={[hs.hero, { backgroundColor: '#17301f', borderColor: C.green }]}>
-            <Txt style={[hs.heroTitle, { color: C.green }]}>✓ {t('allDone')}</Txt>
-            <Txt style={hs.heroHow}>{t('allDoneSub')}</Txt>
-          </View>
-        )}
+        <View ref={mark('hero')} collapsable={false}>
+          {focus ? (
+            <HeroPrayer
+              waqt={focus.slot.waqt}
+              st={focus.st}
+              start={focus.slot.start}
+              now={now}
+              game={gameFor(focus.slot.waqt, fromKey(pKey), hijriOffset)}
+              onPlay={() => open(focus.slot.waqt)}
+            />
+          ) : (
+            <View style={[hs.hero, { backgroundColor: '#17301f', borderColor: C.green }]}>
+              <Txt style={[hs.heroTitle, { color: C.green }]}>✓ {t('allDone')}</Txt>
+              <Txt style={hs.heroHow}>{t('allDoneSub')}</Txt>
+              <Txt style={hs.heroHow}>{t('replayHint')}</Txt>
+            </View>
+          )}
+        </View>
 
         {/* all five at a glance */}
         <SectionTitle>{t('todayPrayers')}</SectionTitle>
-        <View style={hs.tiles}>
+        <View style={hs.tiles} ref={mark('tiles')} collapsable={false}>
           {states.map(({ slot, st, done }) => {
-            const playable = !done && st !== 'locked';
+            const playable = st !== 'locked';
             const color = done === 'on_time' ? C.green : done === 'late' ? C.amber : st === 'open' ? C.gold : st === 'missed' ? C.amber : C.muted;
             const icon = done ? '✓' : st === 'locked' ? '🔒' : st === 'open' ? '▶' : '!';
             return (
@@ -189,18 +243,17 @@ function Home() {
                   {l(WAQT_NAMES[slot.waqt])}
                 </Text>
                 <Text style={hs.tileTime}>{n(fmtTime(slot.start))}</Text>
+                <Text style={[hs.tileAct, { color: done ? C.muted : st === 'locked' ? C.muted : C.gold }]} numberOfLines={1}>
+                  {done ? `↻ ${t('playAgain')}` : st === 'locked' ? '—' : `▶ ${t('startShort')}`}
+                </Text>
               </Pressable>
             );
           })}
         </View>
 
-        {/* the big days ahead */}
-        <SectionTitle>{t('comingUp')}</SectionTitle>
-        <UpcomingCard events={events} />
-
         {/* the story of the day */}
         <SectionTitle>{t('storyMode')}</SectionTitle>
-        <Pressable onPress={() => router.push('/story')} style={({ pressed }) => [hs.story, pressed && { opacity: 0.9 }]}>
+        <Pressable ref={mark('story')} onPress={() => router.push('/story')} style={({ pressed }) => [hs.story, pressed && { opacity: 0.9 }]}>
           <Svg width="100%" height={150} viewBox="0 0 380 150" preserveAspectRatio="xMidYMid slice">
             <Defs>
               <LinearGradient id="ssky" x1="0" y1="0" x2="0" y2="1">
@@ -229,10 +282,16 @@ function Home() {
               </Text>
             </View>
             <Txt style={{ color: C.gold, fontWeight: '700' }}>
-              {t('continue')} · {l(nextScene.title)} ›
+              ▶ {readCount === 0 ? t('storyPlay') : t('continue')} · {l(nextScene.title)} ›
             </Txt>
           </View>
         </Pressable>
+
+        {/* the big days ahead */}
+        <SectionTitle>{t('comingUp')}</SectionTitle>
+        <View ref={mark('coming')} collapsable={false}>
+          <UpcomingCard events={events} />
+        </View>
 
         {/* everything else */}
         <SectionTitle>{t('explore')}</SectionTitle>
@@ -243,13 +302,26 @@ function Home() {
             sub={`${t(`moon_${moon.id}` as StrKey)} · ${t('moonLit', { p: n(Math.round(moon.fraction * 100)) })}`}
             onPress={() => setShowMoon(true)}
           />
-          <Tile icon={<Text style={hs.emoji}>🗓</Text>} title={t('calendar')} sub={t('calendarSub')} onPress={() => router.push('/calendar')} />
-          <Tile icon={<Text style={hs.emoji}>📿</Text>} title={t('journal')} sub={t('journalSub', { n: n(Object.keys(journal).length) })} onPress={() => router.push('/journal')} />
-          <Tile icon={<Text style={hs.emoji}>🌳</Text>} title={t('garden')} sub={t('gardenSub', { n: n(garden.length) })} onPress={() => router.push('/garden')} />
+          <Tile anchor={mark('calendar')} icon={<Text style={hs.emoji}>🗓</Text>} title={t('calendar')} sub={t('calendarSub')} onPress={() => router.push('/calendar')} />
+          <Tile
+            anchor={mark('journal')}
+            icon={<Text style={hs.emoji}>📿</Text>}
+            title={t('journal')}
+            sub={t('journalSub', { n: n(Object.keys(journal).length) })}
+            onPress={() => router.push('/journal')}
+          />
+          <Tile
+            anchor={mark('garden')}
+            icon={<Text style={hs.emoji}>🌳</Text>}
+            title={t('garden')}
+            sub={t('gardenSub', { n: n(garden.length) })}
+            onPress={() => router.push('/garden')}
+          />
         </View>
       </Screen>
       {showMoon && <MoonIntro onClose={closeMoon} />}
-      {!showMoon && alert && <EventPopup key={alert.key} event={alert.event} alertKey={alert.key} />}
+      {!showMoon && !tourDone && <Tour steps={TOUR} anchor={anchor} scrollTo={scrollTo} onDone={endTour} />}
+      {!showMoon && tourDone && alert && <EventPopup key={alert.key} event={alert.event} alertKey={alert.key} />}
     </View>
   );
 }
@@ -280,7 +352,8 @@ function HeroPrayer({ waqt, st, start, now, game, onPlay }: { waqt: WaqtId; st: 
       <Text style={hs.heroLabel}>
         {label.toUpperCase()} · {l(WAQT_NAMES[waqt])} {n(fmtTime(start))}
       </Text>
-      <Txt style={hs.heroTitle}>{l(game.world)}</Txt>
+      <Txt style={hs.heroTitle}>🎮 {l(game.world)}</Txt>
+      <Txt style={[hs.heroHow, { fontWeight: '700' }]}>{t('heroGame', { w: l(WAQT_NAMES[waqt]) })}</Txt>
       <Txt style={hs.heroHow}>{t('howToPlay', { d: names, n: n(total) })}</Txt>
       {st !== 'locked' ? (
         <View style={hs.playBtn}>
@@ -295,9 +368,9 @@ function HeroPrayer({ waqt, st, start, now, game, onPlay }: { waqt: WaqtId; st: 
   );
 }
 
-function Tile({ icon, title, sub, onPress }: { icon: React.ReactNode; title: string; sub: string; onPress: () => void }) {
+function Tile({ icon, title, sub, onPress, anchor }: { icon: React.ReactNode; title: string; sub: string; onPress: () => void; anchor?: (v: Measurable | null) => void }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [hs.gridTile, pressed && { backgroundColor: C.cardHi }]}>
+    <Pressable ref={anchor} onPress={onPress} style={({ pressed }) => [hs.gridTile, pressed && { backgroundColor: C.cardHi }]}>
       <View style={hs.iconWrap}>{icon}</View>
       <Txt style={hs.gridTitle} numberOfLines={1}>
         {title}
@@ -380,6 +453,7 @@ const hs = StyleSheet.create({
   tileIcon: { fontSize: 16, fontWeight: '800' },
   tileName: { color: C.text, fontSize: 13, fontWeight: '600' },
   tileTime: { color: C.muted, fontSize: 11 },
+  tileAct: { fontSize: 10, fontWeight: '700', marginTop: 2 },
   story: {
     borderRadius: 22,
     overflow: 'hidden',

@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
+import type { ComponentRef, ReactNode, Ref } from 'react';
+import { Linking, Pressable, ScrollView, Share, StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { dua as getDua, translit } from '@/content/duas';
+import { sourceLinks } from '@/content/feelings';
 import { useT } from '@/lib/i18n';
 
 export const C = {
@@ -19,9 +20,22 @@ export const C = {
 };
 
 /** Root wrapper: safe area + RTL direction for Arabic (no app reload needed). */
-export function Screen({ children, scroll = true, title, back = true }: { children: ReactNode; scroll?: boolean; title?: string; back?: boolean }) {
+export function Screen({
+  children,
+  scroll = true,
+  title,
+  back = true,
+  scrollRef,
+  onScroll,
+}: {
+  children: ReactNode;
+  scroll?: boolean;
+  title?: string;
+  back?: boolean;
+  scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
+  onScroll?: (y: number) => void;
+}) {
   const { rtl, t } = useT();
-  const Body = scroll ? ScrollView : View;
   return (
     <SafeAreaView style={[s.root, { direction: rtl ? 'rtl' : 'ltr' }]} edges={['top', 'bottom']}>
       {(title || back) && (
@@ -37,9 +51,13 @@ export function Screen({ children, scroll = true, title, back = true }: { childr
           <View style={{ width: 24 }} />
         </View>
       )}
-      <Body style={{ flex: 1 }} contentContainerStyle={scroll ? s.content : undefined}>
-        {children}
-      </Body>
+      {scroll ? (
+        <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={s.content} onScroll={onScroll ? (e) => onScroll(e.nativeEvent.contentOffset.y) : undefined} scrollEventThrottle={32}>
+          {children}
+        </ScrollView>
+      ) : (
+        <View style={{ flex: 1 }}>{children}</View>
+      )}
     </SafeAreaView>
   );
 }
@@ -78,7 +96,7 @@ export function Button({ label, onPress, kind = 'primary', disabled }: { label: 
 }
 
 /** A dua: Arabic (always RTL), transliteration, translation in UI language, source. */
-export function DuaBlock({ id, compact }: { id: string; compact?: boolean }) {
+export function DuaBlock({ id, compact, links }: { id: string; compact?: boolean; links?: boolean }) {
   const { lang, t, l } = useT();
   const d = getDua(id);
   return (
@@ -93,6 +111,65 @@ export function DuaBlock({ id, compact }: { id: string; compact?: boolean }) {
           {t('source')}: {d.source}
         </Txt>
       )}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+        {(!compact || links) && <SourceLinks source={d.source} />}
+        <ShareDua id={id} />
+      </View>
+    </View>
+  );
+}
+
+/** share a dua as text to WhatsApp, Facebook, Messenger… through the phone's share sheet */
+export function ShareDua({ id }: { id: string }) {
+  const { lang, t } = useT();
+  const d = getDua(id);
+  const share = () => {
+    const meaning = lang === 'bn' ? d.bn : d.en;
+    const refs = sourceLinks(d.source).map((r) => r.url);
+    const message = [
+      d.ar,
+      '',
+      translit(d, lang),
+      lang !== 'ar' ? `“${meaning}”` : '',
+      '',
+      `📖 ${d.source}`,
+      ...refs,
+      '',
+      `— ${t('sharedFrom')}`,
+    ]
+      .filter((x, i, a) => x !== '' || a[i - 1] !== '')
+      .join('\n');
+    Share.share({ message }).catch(() => {});
+  };
+  return (
+    <Pressable
+      onPress={share}
+      accessibilityRole="button"
+      accessibilityLabel={t('share')}
+      hitSlop={6}
+      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, borderWidth: 1, borderColor: '#2f4a33', backgroundColor: pressed ? '#1d3325' : '#14271c' }]}
+    >
+      <Text style={{ color: C.green, fontSize: 12, fontWeight: '600' }}>📤 {t('share')}</Text>
+    </Pressable>
+  );
+}
+
+/** tappable references that open quran.com / sunnah.com */
+export function SourceLinks({ source }: { source: string }) {
+  const refs = sourceLinks(source);
+  if (!refs.length) return null;
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+      {refs.map((r) => (
+        <Pressable
+          key={r.url}
+          onPress={() => Linking.openURL(r.url)}
+          accessibilityRole="link"
+          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, borderWidth: 1, borderColor: '#5b4a22', backgroundColor: pressed ? '#2a2414' : '#1a1710' }]}
+        >
+          <Text style={{ color: C.gold, fontSize: 12, fontWeight: '600' }}>📖 {r.label} ↗</Text>
+        </Pressable>
+      ))}
     </View>
   );
 }

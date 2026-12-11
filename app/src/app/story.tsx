@@ -86,7 +86,7 @@ export default function StoryScreen() {
             <Text style={st.back}>{rtl ? '→' : '←'}</Text>
           </Pressable>
           <Text style={st.date}>
-            {n(h.day)} {HIJRI_MONTHS[lang][h.month - 1]}
+            {n(h.day)} {HIJRI_MONTHS[lang][h.month - 1]} · {fromKey(key).toLocaleDateString(lang === 'bn' ? 'bn-BD' : lang === 'ar' ? 'ar' : 'en-GB', { day: 'numeric', month: 'short' })}
           </Text>
           <View style={{ width: 24 }} />
         </View>

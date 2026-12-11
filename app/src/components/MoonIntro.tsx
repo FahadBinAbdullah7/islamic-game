@@ -188,6 +188,7 @@ export function MoonIntro({ onClose }: { onClose: () => void }) {
           <Text style={ms.hijri}>
             {n(hijri.day)} {HIJRI_MONTHS[lang][hijri.month - 1]} {n(hijri.year)}
           </Text>
+          <Text style={ms.greg}>{day.toLocaleDateString(lang === 'bn' ? 'bn-BD' : lang === 'ar' ? 'ar' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</Text>
         </Animated.View>
 
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
@@ -214,6 +215,7 @@ export function MoonIntro({ onClose }: { onClose: () => void }) {
               <Text style={ms.sub}>
                 {t('moonLit', { p: n(pct) })} · {note}
               </Text>
+              <Text style={ms.easy}>{t(`moonEasy_${moon.id}` as StrKey)}</Text>
             </View>
             <Pressable onPress={() => setDayShift((d) => d + 1)} hitSlop={14} style={ms.arrow} accessibilityLabel="next day">
               <Text style={ms.arrowTxt}>›</Text>
@@ -257,7 +259,9 @@ const ms = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   arrow: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: '#ffffff30', alignItems: 'center', justifyContent: 'center' },
   arrowTxt: { color: '#fff', fontSize: 26, lineHeight: 30 },
-  phase: { color: '#fff', fontSize: 24, fontWeight: '700' },
+  phase: { color: '#fff', fontSize: 24, fontWeight: '700', textAlign: 'center' },
+  greg: { color: '#c9d2ea', fontSize: 14, marginTop: 2 },
+  easy: { color: '#dfe6f5', fontSize: 14, lineHeight: 20, textAlign: 'center', marginTop: 6 },
   sub: { color: '#d6dcf2', fontSize: 14, marginTop: 4, textAlign: 'center' },
   place: { color: '#8f9ac2', fontSize: 12.5, textAlign: 'center' },
   panel: { backgroundColor: '#0c132bcc', borderRadius: 16, borderWidth: 1, borderColor: '#ffffff1f', padding: 12, gap: 8 },

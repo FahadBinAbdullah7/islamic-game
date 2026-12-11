@@ -5,7 +5,10 @@ import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { C } from '@/components/ui';
 import { scheduleReminders } from '@/lib/notifications';
-import { useApp, usePrayerSettings } from '@/lib/store';
+import * as Notifications from 'expo-notifications';
+import { PrayerCall } from '@/components/PrayerCall';
+import type { WaqtId } from '@/lib/prayer';
+import { useApp, usePrayerCall, usePrayerSettings } from '@/lib/store';
 
 function useHydrated() {
   const [ok, setOk] = useState(useApp.persist.hasHydrated());
@@ -18,9 +21,24 @@ function Reminders() {
   const lang = useApp((s) => s.lang);
   const notify = useApp((s) => s.notify);
   const hijriOffset = useApp((s) => s.hijriOffset);
+  const lead = useApp((s) => s.remindLead ?? 0);
   useEffect(() => {
-    if (settings) scheduleReminders(settings, lang, notify, hijriOffset);
-  }, [settings, lang, notify, hijriOffset]);
+    if (settings) scheduleReminders(settings, lang, notify, hijriOffset, lead);
+  }, [settings, lang, notify, hijriOffset, lead]);
+  // a prayer reminder (tapped, or arriving while the app is open) also shows as a card in the app
+  useEffect(() => {
+    const open = (data: Record<string, unknown> | undefined) => {
+      if (data?.waqt && data?.dua) usePrayerCall.getState().show({ waqt: data.waqt as WaqtId, dua: String(data.dua) });
+    };
+    const last = Notifications.getLastNotificationResponse();
+    if (last) open(last.notification.request.content.data);
+    const a = Notifications.addNotificationResponseReceivedListener((r) => open(r.notification.request.content.data));
+    const b = Notifications.addNotificationReceivedListener((n) => open(n.request.content.data));
+    return () => {
+      a.remove();
+      b.remove();
+    };
+  }, []);
   return null;
 }
 
@@ -33,6 +51,7 @@ export default function RootLayout() {
         <>
           <Reminders />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'fade' }} />
+          <PrayerCall />
         </>
       ) : (
         <View style={{ flex: 1, backgroundColor: C.bg, justifyContent: 'center' }}>

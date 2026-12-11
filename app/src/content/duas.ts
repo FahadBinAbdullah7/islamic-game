@@ -1,4 +1,5 @@
 import { DAY_DUAS } from './dayDuas';
+import { FEELING_DUAS } from './feelings';
 import { TR_BN } from './trBn';
 /**
  * Dua & dhikr content.
@@ -379,10 +380,10 @@ export const DUAS: Record<string, Dua> = {
 };
 
 export const dua = (id: string): Dua => {
-  const d = DUAS[id] ?? DAY_DUAS[id];
+  const d = DUAS[id] ?? DAY_DUAS[id] ?? FEELING_DUAS[id];
   if (!d) throw new Error(`Unknown dua: ${id}`);
   return d;
 };
 
 /** how to pronounce it, written in the reader's script: Bangla letters in Bangla, Latin otherwise */
-export const translit = (d: Dua, lang: string) => (lang === 'bn' ? (TR_BN[d.id] ?? d.tr) : d.tr);
+export const translit = (d: Dua, lang: string) => (lang === 'bn' ? (TR_BN[d.id] ?? (d as { trBn?: string }).trBn ?? d.tr) : d.tr);

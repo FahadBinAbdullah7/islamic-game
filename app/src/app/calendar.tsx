@@ -33,6 +33,12 @@ export default function CalendarScreen() {
     return out;
   }, [month]);
 
+  const hijriSpan = useMemo(() => {
+    const a = toHijri(month, offset);
+    const b = toHijri(new Date(month.getFullYear(), month.getMonth() + 1, 0), offset);
+    const name = (h: typeof a) => `${HIJRI_MONTHS[lang][h.month - 1]} ${n(h.year)}`;
+    return a.month === b.month ? name(a) : `${HIJRI_MONTHS[lang][a.month - 1]}${a.year === b.year ? '' : ` ${n(a.year)}`} – ${name(b)}`;
+  }, [month, offset, lang, n]);
   const todayKey = dateKey(today);
   const next = useMemo(() => upcomingEvents(fromKey(todayKey), offset), [todayKey, offset]);
   const selH = toHijri(sel, offset);
@@ -46,7 +52,10 @@ export default function CalendarScreen() {
           <Pressable hitSlop={12} onPress={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}>
             <Text style={{ color: C.gold, fontSize: 22 }}>‹</Text>
           </Pressable>
-          <Txt style={{ fontWeight: '600', fontSize: 16 }}>{month.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}</Txt>
+          <View style={{ alignItems: 'center' }}>
+            <Txt style={{ fontWeight: '600', fontSize: 16 }}>{month.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}</Txt>
+            <Txt style={{ color: C.gold, fontSize: 12 }}>{hijriSpan}</Txt>
+          </View>
           <Pressable hitSlop={12} onPress={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}>
             <Text style={{ color: C.gold, fontSize: 22 }}>›</Text>
           </Pressable>

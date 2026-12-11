@@ -48,7 +48,7 @@
           "locationWhenInUsePermission": "Your location is used only on this phone to calculate prayer times."
         }
       ],
-      "expo-notifications"
+      ["expo-notifications", { "icon": "./assets/android-icon-monochrome.png", "color": "#E3B04B" }]
     ],
     "scheme": "dhikrjourney"
   }
