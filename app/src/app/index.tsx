@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { LangPicker, LocationPicker } from '@/components/LocationPicker';
 import { MoonIntro } from '@/components/MoonIntro';
 import { MoonView } from '@/components/MoonView';
@@ -10,10 +10,9 @@ import { JarNudge, jarNudgeDue } from '@/components/JarNudge';
 import { EventPopup, nextAlert } from '@/components/Upcoming';
 import { UpdateCard } from '@/components/UpdateCard';
 import { Button, C, Screen, Txt, s } from '@/components/ui';
-import { gameFor } from '@/content/gameDays';
 import { EVENT_GUIDE, upcomingEvents } from '@/content/events';
 import { buildDayStory, MAJOR, OCCASION_NAMES } from '@/content/occasions';
-import { SCENES, type TimeOfDay } from '@/content/scenes';
+import { SCENES } from '@/content/scenes';
 import { addDays, dateKey, fromKey, HIJRI_MONTHS, startOfDay } from '@/lib/hijri';
 import { useT } from '@/lib/i18n';
 import { moonAt } from '@/lib/moon';
@@ -154,14 +153,6 @@ const TOUR: TourStep[] = [
   { icon: '🤲', title: 't_done', body: 't_done_b' },
 ];
 
-const STORY_SKY: Record<TimeOfDay, [string, string]> = {
-  dawn: ['#2a2f5a', '#f0a77a'],
-  morning: ['#6fa9d8', '#fbe7c4'],
-  day: ['#3f93d4', '#d8eef8'],
-  sunset: ['#3a2050', '#f4a35c'],
-  night: ['#060a1c', '#1d2a55'],
-};
-
 function Home() {
   const { t, l, n, lang } = useT();
   const settings = usePrayerSettings()!;
@@ -229,7 +220,6 @@ function Home() {
   const story = useMemo(() => buildDayStory(fromKey(todayKey), hijriOffset, picksToday ?? {}, yesterdayMoments ?? []), [todayKey, hijriOffset, picksToday, yesterdayMoments]);
   const read = storyRead[todayKey] ?? [];
   const readCount = read.filter((x) => story.scenes.includes(x)).length;
-  const nextScene = SCENES[story.scenes.find((x) => !read.includes(x)) ?? story.scenes[story.scenes.length - 1]];
   const event = SCENES[story.scenes.find((x) => x.startsWith('ev_')) ?? ''];
   const events = useMemo(() => upcomingEvents(fromKey(todayKey), hijriOffset), [todayKey, hijriOffset]);
   const alert = nextAlert(events, eventAlerts);
@@ -246,7 +236,6 @@ function Home() {
     done: history[pKey]?.[slot.waqt],
   }));
   const focus = states.find((x) => !x.done && x.st === 'open') ?? states.find((x) => !x.done && x.st === 'locked') ?? states.find((x) => !x.done);
-  const focusGame = focus ? gameFor(focus.slot.waqt, fromKey(pKey), hijriOffset) : null;
   const nextEvent = events[0];
 
   return (
@@ -298,7 +287,8 @@ function Home() {
         <View style={hs.grid}>
           <Cell
             anchor={mark('salah')}
-            colors={focus ? [focusGame!.theme.skyFrom, focusGame!.theme.skyTo] : ['#17301f', '#2c5a37']}
+            art="salah"
+            colors={['#1b2a6b', '#4a74c9']}
             icon={<Text style={hs.cellEmoji}>🕌</Text>}
             title={t('segSalah')}
             sub={
@@ -316,7 +306,8 @@ function Home() {
           </Cell>
           <Cell
             anchor={mark('story')}
-            colors={STORY_SKY[nextScene.time]}
+            art="story"
+            colors={['#5e2d58', '#e0866a']}
             icon={<Text style={hs.cellEmoji}>📖</Text>}
             title={t('storyMode')}
             sub={event ? l(event.title) : t('storyStart')}
@@ -328,7 +319,8 @@ function Home() {
           </Cell>
           <Cell
             anchor={mark('coming')}
-            colors={['#2a1f3a', '#553562']}
+            art="coming"
+            colors={['#36195c', '#9a5cc6']}
             icon={<Text style={hs.cellEmoji}>{nextEvent ? (EVENT_GUIDE[nextEvent.id]?.icon ?? '✦') : '✦'}</Text>}
             title={t('comingUp')}
             sub={nextEvent ? l(OCCASION_NAMES[nextEvent.id]) : t('comingSub')}
@@ -342,7 +334,8 @@ function Home() {
           </Cell>
           <Cell
             anchor={mark('routine')}
-            colors={['#14283a', '#21506a']}
+            art="routine"
+            colors={['#0c3a4a', '#25a0b4']}
             icon={<Text style={hs.cellEmoji}>🕗</Text>}
             title={t('routine')}
             sub={!routine ? t('routineSub') : todayPlan ? `${t('today')} · ${l(PLACE_NAMES[todayPlan.place])}` : t('routineTodayOff')}
@@ -351,7 +344,8 @@ function Home() {
             {todayPlan && <Text style={hs.cellFoot}>{`${n(clock12(todayPlan.wake, lang))} – ${n(clock12(todayPlan.sleep, lang))}`}</Text>}
           </Cell>
           <Cell
-            colors={['#16302c', '#2a5a50']}
+            art="duas"
+            colors={['#0d4434', '#34b07f']}
             icon={<Text style={hs.cellEmoji}>🤲</Text>}
             title={t('todayDuas')}
             sub={t('todaySub', { a: n(todayRead), b: n(5) })}
@@ -365,7 +359,8 @@ function Home() {
           </Cell>
           <Cell
             anchor={mark('more')}
-            colors={['#2a2414', '#5a4620']}
+            art="more"
+            colors={['#5a3208', '#e0a23a']}
             icon={<MoonView size={30} fraction={moon.fraction} litRotation={moon.litRotation} faceRotation={moon.faceRotation} id="seg" glow={false} />}
             title={t('segMore')}
             sub={t('moreSub')}
@@ -373,7 +368,9 @@ function Home() {
           />
           <Cell
             anchor={mark('settings')}
-            colors={['#1e2230', '#3a4058']}
+            art="settings"
+            wide
+            colors={['#20263a', '#56608a']}
             icon={<Text style={hs.cellEmoji}>⚙️</Text>}
             title={t('settings')}
             sub={t('settingsSub')}
@@ -398,12 +395,100 @@ function Home() {
   );
 }
 
-/** one card of the home page: all the same size, two to a row */
+type Art = 'salah' | 'story' | 'coming' | 'routine' | 'duas' | 'more' | 'settings';
+
+/** a faint drawing in the corner of each card: what the card is about, at a glance */
+function CardArt({ art }: { art: Art }) {
+  const c = '#ffffff';
+  switch (art) {
+    case 'salah':
+      return (
+        <G fill={c}>
+          <Path d="M48 100 V70 Q48 52 70 44 Q92 52 92 70 V100 Z" />
+          <Rect x={34} y={58} width={7} height={42} />
+          <Path d="M33 58 L37.5 46 L42 58 Z" />
+          <Rect x={99} y={58} width={7} height={42} />
+          <Path d="M98 58 L102.5 46 L107 58 Z" />
+          <Path d="M70 30 a7 7 0 1 0 5 12 a5.5 5.5 0 1 1 -5 -12 Z" />
+        </G>
+      );
+    case 'story':
+      return (
+        <G fill="none" stroke={c} strokeWidth={2.4} strokeLinejoin="round">
+          <Path d="M30 88 Q50 80 68 88 V52 Q50 44 30 52 Z" />
+          <Path d="M68 88 Q86 80 104 88 V52 Q86 44 68 52 Z" />
+          <Path d="M36 62 Q50 57 62 62 M36 70 Q50 65 62 70 M74 62 Q88 57 98 62 M74 70 Q88 65 98 70" strokeWidth={1.6} />
+          <Path d="M88 26 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 Z" fill={c} stroke="none" />
+        </G>
+      );
+    case 'coming':
+      return (
+        <G fill={c}>
+          <Path d="M74 28 a30 30 0 1 0 22 52 a24 24 0 1 1 -22 -52 Z" />
+          <Path d="M40 40 l1.6 4.6 4.6 1.6 -4.6 1.6 -1.6 4.6 -1.6 -4.6 -4.6 -1.6 4.6 -1.6 Z" />
+          <Circle cx={52} cy={22} r={1.8} />
+          <Circle cx={34} cy={70} r={1.4} />
+        </G>
+      );
+    case 'routine':
+      return (
+        <G fill="none" stroke={c} strokeWidth={2.6} strokeLinecap="round">
+          <Circle cx={74} cy={68} r={30} />
+          <Circle cx={74} cy={68} r={22} strokeWidth={1.2} />
+          <Line x1={74} y1={68} x2={74} y2={50} />
+          <Line x1={74} y1={68} x2={88} y2={74} />
+          {Array.from({ length: 12 }, (_, k) => {
+            const a = (k / 12) * Math.PI * 2;
+            return <Line key={k} x1={74 + Math.cos(a) * 26} y1={68 + Math.sin(a) * 26} x2={74 + Math.cos(a) * 29} y2={68 + Math.sin(a) * 29} strokeWidth={1.6} />;
+          })}
+        </G>
+      );
+    case 'duas':
+      return (
+        <G fill={c}>
+          {Array.from({ length: 21 }, (_, k) => {
+            const a = (k / 21) * Math.PI * 2 - Math.PI / 2;
+            return <Circle key={k} cx={72 + Math.cos(a) * 26} cy={62 + Math.sin(a) * 26} r={3.2} />;
+          })}
+          <Path d="M70 88 h4 v10 l-2 4 -2 -4 Z" />
+        </G>
+      );
+    case 'more':
+      return (
+        <G stroke={c} strokeWidth={1.4} fill={c}>
+          <Path d="M40 70 L58 52 L78 60 L96 36 M78 60 L86 86" fill="none" />
+          {[
+            [40, 70],
+            [58, 52],
+            [78, 60],
+            [96, 36],
+            [86, 86],
+          ].map(([x, y], k) => (
+            <Circle key={k} cx={x} cy={y} r={k === 3 ? 3.6 : 2.6} stroke="none" />
+          ))}
+        </G>
+      );
+    case 'settings':
+      return (
+        <G fill={c}>
+          {Array.from({ length: 8 }, (_, k) => (
+            <Rect key={k} x={70} y={30} width={10} height={16} rx={2} transform={`rotate(${k * 45} 75 64)`} />
+          ))}
+          <Circle cx={75} cy={64} r={24} />
+          <Circle cx={75} cy={64} r={9} fill="#000" opacity={0.5} />
+        </G>
+      );
+  }
+}
+
+/** one card of the home page: all the same size, two to a row (settings runs the full width) */
 function Cell({
   icon,
   title,
   sub,
   colors,
+  art,
+  wide,
   onPress,
   anchor,
   children,
@@ -412,16 +497,18 @@ function Cell({
   title: string;
   sub: string;
   colors: [string, string];
+  art: Art;
+  wide?: boolean;
   onPress: () => void;
   anchor?: (v: Measurable | null) => void;
   children?: React.ReactNode;
 }) {
-  const id = `cell${title.length}${sub.length}${colors[0].slice(1)}`;
+  const id = `cell${art}`;
   return (
     <Pressable
       ref={anchor}
       onPress={onPress}
-      style={({ pressed }) => [hs.cell, pressed && { opacity: 0.88, transform: [{ scale: 0.98 }] }]}
+      style={({ pressed }) => [hs.cell, wide && hs.cellWide, pressed && { opacity: 0.9, transform: [{ scale: 0.97 }] }]}
       accessibilityRole="button"
       accessibilityLabel={title}
     >
@@ -430,29 +517,67 @@ function Cell({
           <Defs>
             <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
               <Stop offset="0" stopColor={colors[0]} />
+              <Stop offset="0.55" stopColor={colors[0]} stopOpacity={0.85} />
               <Stop offset="1" stopColor={colors[1]} />
             </LinearGradient>
+            <RadialGradient id={`${id}b`} cx="0.95" cy="0.95" r="0.8">
+              <Stop offset="0" stopColor={colors[1]} stopOpacity={0.75} />
+              <Stop offset="1" stopColor={colors[1]} stopOpacity={0} />
+            </RadialGradient>
+            <RadialGradient id={`${id}g`} cx="0.15" cy="0.1" r="0.75">
+              <Stop offset="0" stopColor="#ffffff" stopOpacity={0.22} />
+              <Stop offset="1" stopColor="#ffffff" stopOpacity={0} />
+            </RadialGradient>
             <LinearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor="#000" stopOpacity={0.05} />
-              <Stop offset="1" stopColor="#000" stopOpacity={0.5} />
+              <Stop offset="0.45" stopColor="#000" stopOpacity={0} />
+              <Stop offset="1" stopColor="#000" stopOpacity={0.3} />
             </LinearGradient>
           </Defs>
+          <Rect width={100} height={100} fill="#0b0e18" />
           <Rect width={100} height={100} fill={`url(#${id})`} />
+          <Rect width={100} height={100} fill={`url(#${id}b)`} />
+          <Rect width={100} height={100} fill={`url(#${id}g)`} />
           <Rect width={100} height={100} fill={`url(#${id}s)`} />
         </Svg>
+        {/* the card's own drawing, kept in proportion, in the corner */}
+        <Svg width="100%" height="100%" viewBox="0 0 110 110" preserveAspectRatio="xMaxYMax meet" style={StyleSheet.absoluteFill}>
+          <G opacity={0.06}>
+            <CardArt art={art} />
+          </G>
+        </Svg>
       </View>
-      <View style={hs.cellTop}>
-        <View style={hs.cellIcon}>{icon}</View>
-        <Text style={hs.cellArrow}>›</Text>
-      </View>
-      <Text style={hs.cellTitle} numberOfLines={1}>
-        {title}
-      </Text>
-      <Text style={hs.cellSub} numberOfLines={2}>
-        {sub}
-      </Text>
-      <View style={{ flex: 1 }} />
-      {children}
+      <View style={hs.cellShine} pointerEvents="none" />
+      {wide ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, flex: 1 }}>
+          <View style={hs.cellIcon}>{icon}</View>
+          <View style={{ flex: 1 }}>
+            <Text style={hs.cellTitle}>{title}</Text>
+            <Text style={hs.cellSub} numberOfLines={1}>
+              {sub}
+            </Text>
+          </View>
+          <View style={hs.cellGo}>
+            <Text style={hs.cellGoTxt}>›</Text>
+          </View>
+        </View>
+      ) : (
+        <>
+          <View style={hs.cellTop}>
+            <View style={hs.cellIcon}>{icon}</View>
+            <View style={hs.cellGo}>
+              <Text style={hs.cellGoTxt}>›</Text>
+            </View>
+          </View>
+          <Text style={hs.cellTitle} numberOfLines={1}>
+            {title}
+          </Text>
+          <Text style={hs.cellSub} numberOfLines={2}>
+            {sub}
+          </Text>
+          <View style={{ flex: 1 }} />
+          {children}
+        </>
+      )}
     </Pressable>
   );
 }
@@ -536,13 +661,39 @@ const hs = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   tutorial: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, borderWidth: 1, borderColor: '#5b4a22', backgroundColor: '#2a2414' },
   tutorialTxt: { color: C.gold, fontSize: 13, fontWeight: '700' },
-  cell: { width: '47.5%', flexGrow: 1, height: 176, borderRadius: 24, padding: 14, overflow: 'hidden', borderWidth: 1, borderColor: '#ffffff1f' },
-  cellTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 10 },
-  cellIcon: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#ffffff1f', alignItems: 'center', justifyContent: 'center' },
+  cell: {
+    width: '47.5%',
+    flexGrow: 1,
+    height: 180,
+    borderRadius: 26,
+    padding: 15,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#ffffff26',
+    shadowColor: '#000',
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
+  },
+  cellWide: { width: '100%', height: 86, paddingVertical: 12 },
+  cellShine: { position: 'absolute', top: 0, left: 18, right: 18, height: 1, backgroundColor: '#ffffff55' },
+  cellTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 12 },
+  cellIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    backgroundColor: '#ffffff22',
+    borderWidth: 1,
+    borderColor: '#ffffff30',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   cellEmoji: { fontSize: 24 },
-  cellArrow: { color: '#ffffff99', fontSize: 24, fontWeight: '300', marginTop: -4 },
-  cellTitle: { color: '#fff', fontSize: 16, fontWeight: '800' },
-  cellSub: { color: '#ffffffcc', fontSize: 12.5, lineHeight: 17, marginTop: 3 },
+  cellGo: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#00000033', alignItems: 'center', justifyContent: 'center' },
+  cellGoTxt: { color: '#ffffffd0', fontSize: 18, fontWeight: '600', marginTop: -2 },
+  cellTitle: { color: '#fff', fontSize: 16.5, fontWeight: '800', letterSpacing: 0.2 },
+  cellSub: { color: '#ffffffc8', fontSize: 12.5, lineHeight: 17, marginTop: 3 },
   cellFoot: { color: C.gold, fontSize: 12.5, fontWeight: '700' },
   cellBar: { height: 5, borderRadius: 3, backgroundColor: '#ffffff2a', overflow: 'hidden' },
   cellBarFill: { height: 5, borderRadius: 3, backgroundColor: C.gold },
