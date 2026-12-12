@@ -1,6 +1,6 @@
 import { num, type L10n } from '@/lib/i18n';
 import { clock12, type WaqtId } from '@/lib/prayer';
-import type { Routine } from './routine';
+import { planOf, type DayPlan, type RoutinePlace, type Week } from './routine';
 import { FAJR_CHOICE, prayerChoice, type Where } from './salahScenes';
 import { addDays, toHijri, type Hijri } from '@/lib/hijri';
 import { CHOICES, type Choice } from './choices';
@@ -65,13 +65,13 @@ export type DayStory = {
   clock: Record<string, number>;
 };
 
-/** the routine as the story reads it (see content/routine.ts) */
-export type DayRoutine = Routine;
-
-/** Is today one of the routine's days? Then its usual place is offered first, with its hours. */
-export function routineToday(date: Date, routine: Routine | null | undefined) {
-  return routine && routine.days.includes(date.getDay()) ? routine : null;
+/** today's plan from the week: its usual place is offered first, with its hours */
+export function routineToday(date: Date, week: Week | null | undefined): DayPlan | null {
+  return week?.[date.getDay()] ?? null;
 }
+
+/** the kind of day a morning choice leads to (a journey keeps the free-form day) */
+const PLACE_OF: Record<string, RoutinePlace> = { work: 'work', business: 'work', school: 'school', home: 'home', study: 'home' };
 
 /** prayer start times of the day, in minutes after midnight */
 export type DayTimes = Record<WaqtId, number>;
@@ -90,7 +90,7 @@ const span = (a: number, b: number): L10n => {
  * evening after 7 pm, sleep. Entries starting with '#' only mark a part of the day (where the
  * day's own events go) and are not shown.
  */
-function timedDay(r: Routine, T: DayTimes): [string, number][] {
+function timedDay(r: DayPlan, T: DayTimes): [string, number][] {
   const out: [string, number][] = [
     ['wake', r.wake],
     ['?pray_fajr', r.wake + 1],
@@ -117,7 +117,7 @@ function timedDay(r: Routine, T: DayTimes): [string, number][] {
 }
 
 /** where the player is at a minute of a routine day */
-export function whereAt(r: Routine, m: number): Where {
+export function whereAt(r: DayPlan, m: number): Where {
   if (r.place === 'home') return 'home';
   if (m < r.leave || m >= r.home) return 'home';
   if (m >= r.start && m < r.end) return r.place;
@@ -130,7 +130,7 @@ export function buildDayStory(
   hijriOffset: number,
   picks: Record<string, string> = {},
   moments: string[] = [],
-  routine: Routine | null = null,
+  routine: Week | null = null,
   times: DayTimes = DEFAULT_TIMES,
 ): DayStory {
   const hijri = toHijri(date, hijriOffset);
@@ -139,9 +139,13 @@ export function buildDayStory(
   const eid = has('eid_fitr') || has('eid_adha');
   const fasting = !eid && (has('ramadan') || has('white_days') || has('arafah') || has('ashura'));
 
-  // a workday, school day or day at home from the routine, when the player spends it that way
-  const rt = eid ? null : routineToday(date, routine);
-  const onRoutine = !!rt && picks.morning === rt.place;
+  // today's plan from the week. Once the morning is chosen, the day follows a timeline:
+  // today's plan if it is that kind of day, else the times of another day of that kind
+  // (or the usual ones), so an office day never turns into a free afternoon.
+  const planned = eid ? null : routineToday(date, routine);
+  const place = eid ? undefined : PLACE_OF[picks.morning];
+  const rt = place ? (planned?.place === place ? planned : planOf(routine, place)) : planned;
+  const onRoutine = !!rt && !!place;
   const clock: Record<string, number> = {};
   let day: string[];
   if (rt && onRoutine) {
@@ -221,20 +225,20 @@ export function buildDayStory(
     ...ch,
     options: [...ch.options]
       // on a routine day the usual place comes first, with its hours (other plans stay possible)
-      .sort((a, b) => (rt && ch.id === 'morning' ? Number(b.id === rt.place) - Number(a.id === rt.place) : 0))
+      .sort((a, b) => (planned && ch.id === 'morning' ? Number(b.id === planned.place) - Number(a.id === planned.place) : 0))
       // the routine asks about Dhuhr on its own, so the break is for lunch, rest or a call
       .filter((o) => !(onRoutine && o.id === 'masjid' && (ch.id.startsWith('break_') || ch.id === 'midday')))
       .map((o) =>
-        rt && ch.id === 'morning' && o.id === rt.place
+        planned && ch.id === 'morning' && o.id === planned.place
           ? {
               ...o,
               label:
-                rt.place === 'work'
+                planned.place === 'work'
                   ? { en: 'My usual office day', bn: 'নিয়মিত অফিসের দিন', ar: 'يوم عملي المعتاد' }
-                  : rt.place === 'school'
+                  : planned.place === 'school'
                     ? { en: 'My usual school day', bn: 'নিয়মিত স্কুলের দিন', ar: 'يوم دراستي المعتاد' }
                     : { en: 'My usual day at home', bn: 'বাসায় নিয়মিত দিন', ar: 'يومي المعتاد في البيت' },
-              hint: span(rt.start, rt.end),
+              hint: span(planned.start, planned.end),
             }
           : o,
       )

@@ -71,19 +71,17 @@ export const TIME_ICONS: Record<RoutineTime, string> = { wake: '🌅', ready: '�
 /** the times this kind of day uses (a day at home has no commute) */
 export const timesFor = (place: RoutinePlace): RoutineTime[] => (place === 'home' ? ['wake', 'ready', 'start', 'lunch', 'end', 'sleep'] : ROUTINE_TIMES);
 
-/**
- * A full routine from whatever is saved: older versions only kept place, days, start and end,
- * so the rest is filled in around those. Times are kept in order (each after the one before).
- */
-export function fullRoutine(r: (Partial<Routine> & { place: RoutinePlace; days: number[] }) | null | undefined): Routine | null {
-  if (!r) return null;
+/** the plan for one day; a week has one per day (null = no plan that day) */
+export type DayPlan = Omit<Routine, 'days'>;
+export type Week = (DayPlan | null)[];
+
+const fill = (r: Partial<DayPlan> & { place: RoutinePlace }): DayPlan => {
   const base = ROUTINE_PRESETS[r.place] ?? ROUTINE_PRESETS.work;
   const start = r.start ?? base.start;
   const end = r.end ?? base.end;
-  const out: Routine = {
+  const out: DayPlan = {
     ...base,
     place: r.place,
-    days: r.days,
     wake: r.wake ?? Math.min(base.wake, start - 90),
     ready: r.ready ?? Math.min(base.ready, start - 60),
     leave: r.leave ?? start - 45,
@@ -98,10 +96,33 @@ export function fullRoutine(r: (Partial<Routine> & { place: RoutinePlace; days: 
     out.home = out.end;
   }
   return out;
+};
+
+/**
+ * The week from whatever is saved. Older versions kept one routine for a set of days
+ * ({ place, days, times… }); each of those days now gets its own copy to change.
+ */
+export function weekFrom(saved: unknown): Week | null {
+  if (!saved) return null;
+  if (Array.isArray(saved)) {
+    const w = Array.from({ length: 7 }, (_, i) => (saved[i] && (saved[i] as DayPlan).place ? fill(saved[i] as DayPlan) : null));
+    return w.some(Boolean) ? w : null;
+  }
+  const r = saved as Partial<Routine> & { place?: RoutinePlace };
+  if (!r.place) return null;
+  const plan = fill(r as DayPlan);
+  const days = r.days ?? [0, 1, 2, 3, 4];
+  return Array.from({ length: 7 }, (_, i) => (days.includes(i) ? { ...plan } : null));
+}
+
+/** a new plan of this kind, keeping the times of another day of the same kind if there is one */
+export function planOf(week: Week | null, place: RoutinePlace): DayPlan {
+  const same = week?.find((d) => d?.place === place);
+  return same ? { ...same } : { ...ROUTINE_PRESETS[place] };
 }
 
 /** change one time and push the later ones along so the day stays in order */
-export function setTime(r: Routine, key: RoutineTime, value: number): Routine {
+export function setTime(r: DayPlan, key: RoutineTime, value: number): DayPlan {
   const out = { ...r, [key]: Math.max(0, Math.min(24 * 60 - 5, value)) };
   const keys = timesFor(r.place);
   const i = keys.indexOf(key);

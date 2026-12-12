@@ -6,9 +6,9 @@ import { LangPicker, LocationPicker } from '@/components/LocationPicker';
 import { UpdateCard } from '@/components/UpdateCard';
 import { Button, C, Card, Screen, Txt, s } from '@/components/ui';
 import { useT } from '@/lib/i18n';
-import { clock12, METHODS, WAQT_NAMES, WAQTS, type MethodId } from '@/lib/prayer';
+import { METHODS, WAQT_NAMES, WAQTS, type MethodId } from '@/lib/prayer';
 import { useApp } from '@/lib/store';
-import { PLACE_NAMES } from '@/content/routine';
+import { PLACE_NAMES, weekFrom, type RoutinePlace } from '@/content/routine';
 
 function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   return (
@@ -30,15 +30,16 @@ function Chip({ label, active, onPress }: { label: string; active: boolean; onPr
 
 /** the user's usual day lives on its own page; here, a short summary and the way there */
 function RoutineCard() {
-  const { t, l, n, lang } = useT();
-  const r = useApp((x) => x.routine);
+  const { t, l, n } = useT();
+  const week = weekFrom(useApp((x) => x.routine));
+  const counts = (['work', 'school', 'home'] as RoutinePlace[]).map((p) => [p, (week ?? []).filter((d) => d?.place === p).length] as const).filter(([, c]) => c > 0);
   return (
     <>
       <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('routine')}</Txt>
       <Card onPress={() => router.push('/routine')} style={{ gap: 4 }}>
         <Text style={{ color: C.gold, fontSize: 15, fontWeight: '700' }}>🗓️ {t('routineOpen')} ›</Text>
         <Txt style={{ color: C.muted, fontSize: 12.5 }}>
-          {r ? t('routineSummary', { a: l(PLACE_NAMES[r.place]), d: `${n(clock12(r.wake, lang))} – ${n(clock12(r.sleep, lang))}` }) : t('routineOff')}
+          {counts.length ? counts.map(([p, c]) => t('routineCount', { n: n(c), p: l(PLACE_NAMES[p]) })).join(' · ') : t('routineOff')}
         </Txt>
       </Card>
     </>
@@ -97,12 +98,6 @@ export default function SettingsScreen() {
         <Chip label={`📍 ${t('moonMyLocation')}`} active={st.moonView === 'location'} onPress={() => st.set({ moonView: 'location' })} />
         <Chip label={t('moonNorth')} active={st.moonView === 'north'} onPress={() => st.set({ moonView: 'north' })} />
         <Chip label={t('moonSouth')} active={st.moonView === 'south'} onPress={() => st.set({ moonView: 'south' })} />
-      </View>
-
-      <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('moonOnOpen')}</Txt>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Chip label={t('on')} active={st.moonOnOpen} onPress={() => st.set({ moonOnOpen: true })} />
-        <Chip label={t('off')} active={!st.moonOnOpen} onPress={() => st.set({ moonOnOpen: false })} />
       </View>
 
       <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('notifications')}</Txt>

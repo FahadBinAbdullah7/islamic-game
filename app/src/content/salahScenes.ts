@@ -54,9 +54,9 @@ export const SALAH_SCENES: Record<string, Scene> = {
     duas: ['subhanallahi_wabihamdihi'],
     title: { en: 'Free time: a little dhikr', bn: 'অবসর সময়: একটু যিকির', ar: 'وقت فراغ: قليل من الذكر' },
     text: {
-      en: 'Ten quiet minutes before getting back to it. Say this a hundred times and your sins are wiped away, even if they were like the foam of the sea. Tap Play and count.',
-      bn: 'কাজে ফেরার আগে দশ মিনিটের অবসর। এটি একশো বার বললে গুনাহ মুছে যায়, সাগরের ফেনার মতো হলেও। Play চাপুন, গুনে গুনে বলুন।',
-      ar: 'عشر دقائق هادئة قبل أن تعود. من قالها مئة مرة حُطّت خطاياه وإن كانت مثل زبد البحر. اضغط تشغيل وعُدّ.',
+      en: 'Ten quiet minutes before getting back to it. Whoever says this a hundred times a day has his sins wiped away, even if they were like the foam of the sea. Start with ten now, and complete the hundred through the day.',
+      bn: 'কাজে ফেরার আগে দশ মিনিটের অবসর। দিনে একশো বার এটি পড়লে গুনাহ মাফ হয়ে যায়, সাগরের ফেনার মতো হলেও। এখন দশবার দিয়ে শুরু করুন, বাকিটা সারাদিনে পূর্ণ করুন।',
+      ar: 'عشر دقائق هادئة قبل أن تعود. من قالها في يوم مئة مرة حُطّت خطاياه وإن كانت مثل زبد البحر. ابدأ بعشر الآن وأكمل المئة خلال اليوم.',
     },
   },
 };

@@ -10,7 +10,9 @@ import { buildDayStory, OCCASION_NAMES, type DayTimes, type Step } from '@/conte
 import { SCENES, type TimeOfDay } from '@/content/scenes';
 import { addDays, dateKey, fromKey, HIJRI_MONTHS, startOfDay } from '@/lib/hijri';
 import { named, useT } from '@/lib/i18n';
-import { clock12, minutesOf, slotsFor } from '@/lib/prayer';
+import { clock12, minutesOf, slotsFor, type WaqtId } from '@/lib/prayer';
+import { sceneSuits } from '@/content/gameDays';
+import { SCENES_2D } from '@/game/scenes2d';
 import { useApp, usePrayerSettings } from '@/lib/store';
 
 const NO_PICKS: Record<string, string> = {};
@@ -54,6 +56,7 @@ export default function StoryScreen() {
     const m = story.clock[`${kind}:${id}`];
     return m === undefined ? undefined : `🕗 ${n(clock12(m, lang))}`;
   };
+  const plays = useMemo(() => planPlays(story.scenes, story.clock, dayTimes, key), [story, dayTimes, key]);
   const isDone = (x: Step) => (x.kind === 'scene' ? readList.includes(x.id) : !!x.picked);
   const [i, setI] = useState(() => {
     if (!isToday) return 0;
@@ -107,6 +110,7 @@ export default function StoryScreen() {
         <SceneStep
           key={`s:${step.id}`}
           sceneId={step.id}
+          play={plays[step.id]}
           occasionLine={
             step.mine
               ? t('fromYourDay')
@@ -193,38 +197,90 @@ function lightOf(m: number, T: DayTimes | undefined): TimeOfDay {
   return 'sunset';
 }
 
-const SUB33 = 'subhanallah:33,alhamdulillah:33,allahuakbar:34';
+/**
+ * The game a scene offers: its dhikr (the one that fits the moment) and the picture to play it
+ * in. 'tasbih' after a prayer is SubhanAllah, Alhamdulillah, Allahu Akbar ten times each
+ * (Abu Dawud 5065, Tirmidhi 3410). Story games are short: ten taps, not a hundred.
+ */
+const SHORT = 10;
+const TASBIH = `subhanallah:${SHORT},alhamdulillah:${SHORT},allahuakbar:${SHORT}`;
+const POOL = ['subhanallah', 'alhamdulillah', 'allahuakbar', 'tahlil', 'astaghfirullah', 'subhanallahi_wabihamdihi', 'salawat_short'];
 const PLAY_OF: Record<string, { dhikr: string; road?: string }> = {
-  leave: { dhikr: 'tahlil:33', road: 'go_stop' },
-  dhikr_break: { dhikr: 'subhanallahi_wabihamdihi:100' },
-  salah_now_dhuhr: { dhikr: SUB33 },
-  salah_now_asr: { dhikr: SUB33 },
-  salah_now_maghrib: { dhikr: SUB33 },
-  salah_now_isha: { dhikr: SUB33 },
-  ride: { dhikr: 'allahuakbar:33', road: 'go_trip' },
-  journey: { dhikr: 'allahuakbar:33', road: 'go_trip' },
-  arrive: { dhikr: 'subhanallah:33', road: 'go_trip' },
-  work: { dhikr: 'subhanallahi_wabihamdihi:33', road: 'go_work' },
-  school: { dhikr: 'subhanallah:33', road: 'go_school' },
-  study_home: { dhikr: 'subhanallah:33' },
-  help_home: { dhikr: 'alhamdulillah:33' },
-  market: { dhikr: 'tahlil:33', road: 'go_market' },
-  eid_visit: { dhikr: 'allahuakbar:33', road: 'go_market' },
-  masjid: { dhikr: SUB33, road: 'go_masjid' },
-  eat: { dhikr: 'alhamdulillah:33' },
-  nap: { dhikr: 'subhanallah:33' },
-  call_parents: { dhikr: 'alhamdulillah:33' },
-  visit_sick: { dhikr: 'astaghfirullah:33', road: 'go_hospital' },
-  park: { dhikr: 'subhanallah:33', road: 'go_park' },
-  friends: { dhikr: 'subhanallahi_wabihamdihi:33' },
-  windstorm: { dhikr: 'astaghfirullah:33' },
-  relatives: { dhikr: 'salawat_short:33', road: 'go_relatives' },
-  evening_walk: { dhikr: SUB33, road: 'go_park' },
-  protect_evening: { dhikr: 'astaghfirullah:33' },
-  family_time: { dhikr: 'salawat_short:33' },
-  work_end: { dhikr: 'astaghfirullah:33', road: 'go_home' },
-  school_end: { dhikr: 'astaghfirullah:33', road: 'go_home' },
+  leave: { dhikr: 'tahlil', road: 'go_stop' },
+  dhikr_break: { dhikr: 'subhanallahi_wabihamdihi' },
+  salah_now_dhuhr: { dhikr: 'tasbih' },
+  salah_now_asr: { dhikr: 'tasbih' },
+  salah_now_maghrib: { dhikr: 'tasbih' },
+  salah_now_isha: { dhikr: 'tasbih' },
+  ride: { dhikr: 'allahuakbar', road: 'go_trip' },
+  journey: { dhikr: 'allahuakbar', road: 'go_trip' },
+  arrive: { dhikr: 'subhanallah', road: 'go_trip' },
+  work: { dhikr: 'subhanallahi_wabihamdihi', road: 'go_work' },
+  school: { dhikr: 'subhanallah', road: 'go_school' },
+  study_home: { dhikr: 'subhanallah' },
+  help_home: { dhikr: 'alhamdulillah' },
+  market: { dhikr: 'tahlil', road: 'go_market' },
+  eid_visit: { dhikr: 'allahuakbar', road: 'go_market' },
+  masjid: { dhikr: 'tasbih', road: 'go_masjid' },
+  eat: { dhikr: 'alhamdulillah' },
+  nap: { dhikr: 'subhanallah' },
+  call_parents: { dhikr: 'alhamdulillah' },
+  visit_sick: { dhikr: 'astaghfirullah', road: 'go_hospital' },
+  park: { dhikr: 'subhanallah', road: 'go_park' },
+  friends: { dhikr: 'subhanallahi_wabihamdihi' },
+  windstorm: { dhikr: 'astaghfirullah' },
+  relatives: { dhikr: 'salawat_short', road: 'go_relatives' },
+  evening_walk: { dhikr: 'tasbih', road: 'go_park' },
+  protect_evening: { dhikr: 'astaghfirullah' },
+  family_time: { dhikr: 'salawat_short' },
+  work_end: { dhikr: 'astaghfirullah', road: 'go_home' },
+  school_end: { dhikr: 'astaghfirullah', road: 'go_home' },
 };
+type Play = { ids: string; scene: string };
+
+/** the prayer time a minute of the day falls in (before Fajr is still last night's Isha) */
+function waqtAt(m: number, T: DayTimes): WaqtId {
+  let w: WaqtId = 'isha';
+  for (const x of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as WaqtId[]) if (m >= T[x]) w = x;
+  return m < T.fajr ? 'isha' : w;
+}
+const WAQT_OF_LIGHT: Record<TimeOfDay, WaqtId> = { dawn: 'fajr', morning: 'dhuhr', day: 'asr', sunset: 'maghrib', night: 'isha' };
+
+/**
+ * The day's games, planned together so none repeats: each dhikr is played once a day (the
+ * prayers' tasbih aside), and each picture once, chosen to fit the time it happens.
+ */
+function planPlays(sceneIds: string[], clock: Record<string, number>, T: DayTimes | undefined, seedKey: string): Record<string, Play> {
+  const seed = [...seedKey].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const usedDhikr = new Set<string>();
+  const usedArt = new Set<string>();
+  const out: Record<string, Play> = {};
+  for (const id of sceneIds) {
+    const pref = PLAY_OF[id];
+    if (!pref) continue;
+    let ids = TASBIH;
+    if (pref.dhikr !== 'tasbih') {
+      const rot = POOL.map((_, k) => POOL[(k + seed) % POOL.length]);
+      const d = usedDhikr.has(pref.dhikr) ? rot.find((x) => !usedDhikr.has(x)) : pref.dhikr;
+      if (!d) continue; // every dhikr already played today
+      usedDhikr.add(d);
+      ids = `${d}:${SHORT}`;
+    }
+    const m = clock[`scene:${id}`];
+    const w = m !== undefined && T ? waqtAt(m, T) : WAQT_OF_LIGHT[SCENES[id]?.time ?? 'day'];
+    let art = pref.road && !usedArt.has(pref.road) ? pref.road : undefined;
+    if (!art) {
+      const fit = SCENES_2D.filter((x) => sceneSuits(x.id, w) && !usedArt.has(x.id));
+      const any = SCENES_2D.filter((x) => !usedArt.has(x.id));
+      const list = fit.length ? fit : any;
+      art = list.length ? list[(seed + Object.keys(out).length * 7) % list.length].id : undefined;
+    }
+    if (!art) continue;
+    usedArt.add(art);
+    out[id] = { ids, scene: art };
+  }
+  return out;
+}
 
 /** on a routine day, when each moment happens (minutes after midnight) */
 // ───────────── a scene: the film, then the dua rises ─────────────
@@ -238,6 +294,7 @@ function SceneStep({
   isToday,
   last,
   finished,
+  play,
   onAmeen,
 }: {
   sceneId: string;
@@ -249,6 +306,8 @@ function SceneStep({
   isToday: boolean;
   last: boolean;
   finished: boolean;
+  /** the game this scene offers today, if any */
+  play?: Play;
   onAmeen: () => void;
 }) {
   const { t, l } = useT();
@@ -311,14 +370,14 @@ function SceneStep({
                 </View>
               </View>
             )}
-            {!finished && PLAY_OF[scene.id] && (
+            {!finished && play && (
               <Button
                 kind="ghost"
                 label={`▶ ${t('scenePlay')}`}
                 onPress={() =>
                   router.push({
                     pathname: '/play',
-                    params: { ids: PLAY_OF[scene.id].dhikr, title: l(scene.title), key: `story:${scene.id}`, ...(PLAY_OF[scene.id].road ? { scene: PLAY_OF[scene.id].road } : {}) },
+                    params: { ids: play.ids, title: l(scene.title), key: `story:${scene.id}`, scene: play.scene },
                   })
                 }
               />

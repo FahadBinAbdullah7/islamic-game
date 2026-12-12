@@ -11,10 +11,10 @@ import { useApp } from '@/lib/store';
 export const fmtDay = (d: Date, lang: Lang, year = true) =>
   d.toLocaleDateString(lang === 'bn' ? 'bn-BD' : lang === 'ar' ? 'ar' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', ...(year ? { year: 'numeric' } : {}) });
 
-const openDay = (d: Date) => router.push({ pathname: '/calendar', params: { date: dateKey(d) } });
+export const openDay = (d: Date) => router.push({ pathname: '/calendar', params: { date: dateKey(d) } });
 
 /** a slow bob and a breathing glow behind the event's icon */
-function LiveIcon({ icon, size = 34 }: { icon: string; size?: number }) {
+export function LiveIcon({ icon, size = 34 }: { icon: string; size?: number }) {
   const v = useState(() => new Animated.Value(0))[0];
   useEffect(() => {
     const a = Animated.loop(

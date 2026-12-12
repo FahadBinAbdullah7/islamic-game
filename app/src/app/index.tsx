@@ -1,28 +1,29 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import Svg, { Defs, G, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { LangPicker, LocationPicker } from '@/components/LocationPicker';
 import { MoonIntro } from '@/components/MoonIntro';
 import { MoonView } from '@/components/MoonView';
-import { Motif } from '@/components/SceneArt';
 import { Tour, type Measurable, type TourStep } from '@/components/Tour';
 import { JarNudge, jarNudgeDue } from '@/components/JarNudge';
-import { EventPopup, nextAlert, UpcomingCard } from '@/components/Upcoming';
+import { EventPopup, nextAlert } from '@/components/Upcoming';
 import { UpdateCard } from '@/components/UpdateCard';
 import { Button, C, Screen, Txt, s } from '@/components/ui';
-import { dua, translit } from '@/content/duas';
-import { gameFor, type DayGame } from '@/content/gameDays';
-import { upcomingEvents } from '@/content/events';
+import { gameFor } from '@/content/gameDays';
+import { EVENT_GUIDE, upcomingEvents } from '@/content/events';
 import { buildDayStory, MAJOR, OCCASION_NAMES } from '@/content/occasions';
 import { SCENES, type TimeOfDay } from '@/content/scenes';
 import { addDays, dateKey, fromKey, HIJRI_MONTHS, startOfDay } from '@/lib/hijri';
-import { useT, type StrKey } from '@/lib/i18n';
+import { useT } from '@/lib/i18n';
 import { moonAt } from '@/lib/moon';
-import { clock12, computeStreak, currentPrayerDay, fmtDuration, fmtTime, slotsFor, slotState, WAQT_NAMES, type SlotState, type WaqtId } from '@/lib/prayer';
+import { clock12, computeStreak, currentPrayerDay, fmtTime, slotsFor, slotState, WAQT_NAMES } from '@/lib/prayer';
 import { dayId } from '@/content/today';
+import { PLACE_NAMES, weekFrom } from '@/content/routine';
 import { useTodaysDuas } from '@/lib/todayDuas';
-import { useApp, usePrayerCall, usePrayerSettings } from '@/lib/store';
+import { dayStreak, useApp, usePrayerCall, usePrayerSettings } from '@/lib/store';
+
+const NO_ACTIVE = { last: '', run: 0, total: 0 };
 
 function useNow(ms = 30_000) {
   const [now, setNow] = useState(new Date());
@@ -121,16 +122,10 @@ function Onboarding() {
   );
 }
 
-/**
- * The moon greets you at most three times a day: on the first open in the morning
- * (before noon), at midday (until 6 pm) and at night. Opening again in the same part
- * of the day goes straight home.
- */
 const dayPart = (d: Date) => (d.getHours() < 12 ? 'morning' : d.getHours() < 18 ? 'midday' : 'night');
+/** the moon greets you once, the very first time the app opens; after that it opens from the moon at the top */
 function moonDue(): boolean {
-  const d = new Date();
-  const seen = useApp.getState().moonSeen;
-  return !(seen?.day === dayId(d) && seen.parts.includes(dayPart(d)));
+  return !useApp.getState().moonSeen?.day;
 }
 function markMoonSeen() {
   const d = new Date();
@@ -149,14 +144,12 @@ const anchor = (name: string) => anchors[name] ?? null;
 
 const TOUR: TourStep[] = [
   { icon: '✨', title: 't_welcome', body: 't_welcome_b' },
-  { target: 'hero', icon: '🎮', title: 't_hero', body: 't_hero_b' },
-  { target: 'tiles', icon: '🕌', title: 't_tiles', body: 't_tiles_b' },
+  { target: 'salah', icon: '🕌', title: 't_hero', body: 't_salah_b' },
   { target: 'story', icon: '📖', title: 't_story', body: 't_story_b' },
   { target: 'coming', icon: '🗓', title: 't_coming', body: 't_coming_b' },
+  { target: 'routine', icon: '🕗', title: 't_routine', body: 't_routine_b' },
+  { target: 'more', icon: '✨', title: 't_more', body: 't_more_b' },
   { target: 'moon', icon: '🌙', title: 't_moon', body: 't_moon_b' },
-  { target: 'journal', icon: '📿', title: 't_journal', body: 't_journal_b' },
-  { target: 'calendar', icon: '📅', title: 't_calendar', body: 't_calendar_b' },
-  { target: 'garden', icon: '🌳', title: 't_garden', body: 't_garden_b' },
   { target: 'settings', icon: '⚙️', title: 't_settings', body: 't_settings_b' },
   { icon: '🤲', title: 't_done', body: 't_done_b' },
 ];
@@ -169,29 +162,21 @@ const STORY_SKY: Record<TimeOfDay, [string, string]> = {
   night: ['#060a1c', '#1d2a55'],
 };
 
-function SectionTitle({ children }: { children: string }) {
-  return <Txt style={hs.section}>{children}</Txt>;
-}
-
 function Home() {
   const { t, l, n, lang } = useT();
   const settings = usePrayerSettings()!;
   const history = useApp((x) => x.history);
   const hijriOffset = useApp((x) => x.hijriOffset);
   const storyRead = useApp((x) => x.storyRead);
-  const journal = useApp((x) => x.journal);
   const userName = useApp((x) => x.name);
-  const recited = useApp((x) => x.recited);
-  const jarCount = useApp((x) => x.jar?.duas.length ?? 0);
   const routine = useApp((x) => x.routine);
-  const jarDuas = useApp((x) => x.jar?.duas);
-  const jarNudgeAt = useApp((x) => x.jarNudgeAt);
+  const recited = useApp((x) => x.recited);
   const todayList = useTodaysDuas();
   const todayRead = recited?.day === dayId() ? todayList.filter((id) => recited.ids.includes(id)).length : 0;
-  const garden = useApp((x) => x.garden);
+  const jarDuas = useApp((x) => x.jar?.duas);
+  const jarNudgeAt = useApp((x) => x.jarNudgeAt);
   const location = useApp((x) => x.location);
   const moonView = useApp((x) => x.moonView);
-  const moonOnOpen = useApp((x) => x.moonOnOpen);
   const eventAlerts = useApp((x) => x.eventAlerts);
   const tourDone = useApp((x) => x.tourDone);
   const setApp = useApp((x) => x.set);
@@ -221,8 +206,9 @@ function Home() {
     setApp({ tourDone: true });
   }, [setApp]);
   const now = useNow();
+  const todayPlan = weekFrom(routine)?.[now.getDay()] ?? null;
   // not when a prayer alarm opened the app: the prayer screen comes first
-  const [showMoon, setShowMoon] = useState(() => moonOnOpen && moonDue() && !usePrayerCall.getState().call);
+  const [showMoon, setShowMoon] = useState(() => moonDue() && !usePrayerCall.getState().call);
   useEffect(() => {
     if (showMoon) markMoonSeen();
   }, [showMoon]);
@@ -232,6 +218,8 @@ function Home() {
   const pKey = dateKey(pDay);
   const slots = useMemo(() => slotsFor(fromKey(pKey), settings), [pKey, settings]);
   const streak = useMemo(() => computeStreak(history, now, settings), [history, now, settings]);
+  const active = useApp((x) => x.active) ?? NO_ACTIVE;
+  const days = dayStreak(active, dayId(now));
 
   const todayKey = dateKey(startOfDay(now));
   // the day as the player is living it: their own choices decide which scenes it has
@@ -258,7 +246,8 @@ function Home() {
     done: history[pKey]?.[slot.waqt],
   }));
   const focus = states.find((x) => !x.done && x.st === 'open') ?? states.find((x) => !x.done && x.st === 'locked') ?? states.find((x) => !x.done);
-  const open = (w: WaqtId) => router.push({ pathname: '/waqt/[id]', params: { id: w, day: pKey } });
+  const focusGame = focus ? gameFor(focus.slot.waqt, fromKey(pKey), hijriOffset) : null;
+  const nextEvent = events[0];
 
   return (
     <View style={{ flex: 1 }}>
@@ -277,15 +266,25 @@ function Home() {
           <Pressable ref={mark('moon')} onPress={() => setShowMoon(true)} hitSlop={8} accessibilityLabel={t('tonightsMoon')} style={{ alignItems: 'center' }}>
             <MoonView size={50} fraction={moon.fraction} litRotation={moon.litRotation} faceRotation={moon.faceRotation} id="mini" glow={false} />
           </Pressable>
-          <Pressable ref={mark('settings')} onPress={() => router.push('/settings')} hitSlop={12} accessibilityLabel={t('settings')} style={hs.gear}>
-            <Text style={{ fontSize: 20, color: C.muted }}>⚙︎</Text>
+          <Pressable onPress={() => setApp({ tourDone: false })} hitSlop={8} style={({ pressed }) => [hs.tutorial, pressed && { opacity: 0.8 }]} accessibilityRole="button">
+            <Text style={hs.tutorialTxt}>🧭 {t('tutorial')}</Text>
           </Pressable>
         </View>
 
         <View style={hs.chips}>
-          <View style={hs.chip}>
-            <Text style={hs.chipTxt}>🔥 {t('streakShort', { n: n(streak) })}</Text>
+          <View style={[hs.chip, days > 0 && { borderColor: '#e8853a' }]}>
+            <Text style={hs.chipTxt}>🔥 {days > 0 ? t('dayStreak', { n: n(days) }) : t('dayStreakNone')}</Text>
           </View>
+          {active.total > 0 && (
+            <View style={hs.chip}>
+              <Text style={hs.chipTxt}>📅 {t('daysTotal', { n: n(active.total) })}</Text>
+            </View>
+          )}
+          {streak > 0 && (
+            <View style={hs.chip}>
+              <Text style={hs.chipTxt}>🕌 {t('waqtStreak', { n: n(streak) })}</Text>
+            </View>
+          )}
           {major.map((o) => (
             <View key={o} style={[hs.chip, { borderColor: C.gold }]}>
               <Text style={[hs.chipTxt, { color: C.gold }]}>✦ {l(OCCASION_NAMES[o])}</Text>
@@ -295,62 +294,93 @@ function Home() {
 
         <UpdateCard />
 
-        {/* the prayer that matters now */}
-        <View ref={mark('hero')} collapsable={false}>
-          {focus ? (
-            <HeroPrayer
-              waqt={focus.slot.waqt}
-              st={focus.st}
-              start={focus.slot.start}
-              now={now}
-              game={gameFor(focus.slot.waqt, fromKey(pKey), hijriOffset)}
-              onPlay={() => open(focus.slot.waqt)}
-            />
-          ) : (
-            <View style={[hs.hero, { backgroundColor: '#17301f', borderColor: C.green }]}>
-              <Txt style={[hs.heroTitle, { color: C.green }]}>✓ {t('allDone')}</Txt>
-              <Txt style={hs.heroHow}>{t('allDoneSub')}</Txt>
-              <Txt style={hs.heroHow}>{t('replayHint')}</Txt>
+        {/* the app in six cards, two to a row */}
+        <View style={hs.grid}>
+          <Cell
+            anchor={mark('salah')}
+            colors={focus ? [focusGame!.theme.skyFrom, focusGame!.theme.skyTo] : ['#17301f', '#2c5a37']}
+            icon={<Text style={hs.cellEmoji}>🕌</Text>}
+            title={t('segSalah')}
+            sub={
+              focus
+                ? `${focus.st === 'open' ? t('nowPrayer') : focus.st === 'locked' ? t('nextPrayer') : t('missedPrayer')} · ${l(WAQT_NAMES[focus.slot.waqt])} ${n(fmtTime(focus.slot.start, lang))}`
+                : `✓ ${t('allDone')}`
+            }
+            onPress={() => router.push('/salah')}
+          >
+            <View style={hs.dots}>
+              {states.map(({ slot, st, done }) => (
+                <View key={slot.waqt} style={[hs.dot, done ? hs.dotDone : st === 'open' ? hs.dotOpen : st === 'missed' ? hs.dotMissed : null]} />
+              ))}
             </View>
-          )}
+          </Cell>
+          <Cell
+            anchor={mark('story')}
+            colors={STORY_SKY[nextScene.time]}
+            icon={<Text style={hs.cellEmoji}>📖</Text>}
+            title={t('storyMode')}
+            sub={event ? l(event.title) : t('storyStart')}
+            onPress={() => router.push('/story')}
+          >
+            <View style={hs.cellBar}>
+              <View style={[hs.cellBarFill, { width: `${(readCount / story.scenes.length) * 100}%` }]} />
+            </View>
+          </Cell>
+          <Cell
+            anchor={mark('coming')}
+            colors={['#2a1f3a', '#553562']}
+            icon={<Text style={hs.cellEmoji}>{nextEvent ? (EVENT_GUIDE[nextEvent.id]?.icon ?? '✦') : '✦'}</Text>}
+            title={t('comingUp')}
+            sub={nextEvent ? l(OCCASION_NAMES[nextEvent.id]) : t('comingSub')}
+            onPress={() => router.push('/coming')}
+          >
+            {nextEvent && (
+              <Text style={hs.cellFoot}>
+                {nextEvent.days < 0 ? t('underWay', { n: n(1 - nextEvent.days) }) : nextEvent.days === 0 ? t('isToday') : t('inDays', { n: n(nextEvent.days) })}
+              </Text>
+            )}
+          </Cell>
+          <Cell
+            anchor={mark('routine')}
+            colors={['#14283a', '#21506a']}
+            icon={<Text style={hs.cellEmoji}>🕗</Text>}
+            title={t('routine')}
+            sub={!routine ? t('routineSub') : todayPlan ? `${t('today')} · ${l(PLACE_NAMES[todayPlan.place])}` : t('routineTodayOff')}
+            onPress={() => router.push('/routine')}
+          >
+            {todayPlan && <Text style={hs.cellFoot}>{`${n(clock12(todayPlan.wake, lang))} – ${n(clock12(todayPlan.sleep, lang))}`}</Text>}
+          </Cell>
+          <Cell
+            colors={['#16302c', '#2a5a50']}
+            icon={<Text style={hs.cellEmoji}>🤲</Text>}
+            title={t('todayDuas')}
+            sub={t('todaySub', { a: n(todayRead), b: n(5) })}
+            onPress={() => router.push('/today')}
+          >
+            <View style={hs.dots}>
+              {[0, 1, 2, 3, 4].map((k) => (
+                <View key={k} style={[hs.dot, k < todayRead && hs.dotDone]} />
+              ))}
+            </View>
+          </Cell>
+          <Cell
+            anchor={mark('more')}
+            colors={['#2a2414', '#5a4620']}
+            icon={<MoonView size={30} fraction={moon.fraction} litRotation={moon.litRotation} faceRotation={moon.faceRotation} id="seg" glow={false} />}
+            title={t('segMore')}
+            sub={t('moreSub')}
+            onPress={() => router.push('/more')}
+          />
+          <Cell
+            anchor={mark('settings')}
+            colors={['#1e2230', '#3a4058']}
+            icon={<Text style={hs.cellEmoji}>⚙️</Text>}
+            title={t('settings')}
+            sub={t('settingsSub')}
+            onPress={() => router.push('/settings')}
+          />
         </View>
 
-        {/* all five at a glance */}
-        <SectionTitle>{t('todayPrayers')}</SectionTitle>
-        <View style={hs.tiles} ref={mark('tiles')} collapsable={false}>
-          {states.map(({ slot, st, done }) => {
-            const playable = st !== 'locked';
-            const color = done === 'on_time' ? C.green : done === 'late' ? C.amber : st === 'open' ? C.gold : st === 'missed' ? C.amber : C.muted;
-            const icon = done ? '✓' : st === 'locked' ? '🔒' : st === 'open' ? '▶' : '!';
-            return (
-              <Pressable
-                key={slot.waqt}
-                onPress={playable ? () => open(slot.waqt) : undefined}
-                style={({ pressed }) => [
-                  hs.tile,
-                  st === 'open' &&
-                    !done && {
-                      borderColor: C.gold,
-                      backgroundColor: '#241f14',
-                    },
-                  done && { borderColor: '#2f4a33' },
-                  pressed && playable && { opacity: 0.8 },
-                ]}
-              >
-                <Text style={[hs.tileIcon, { color }]}>{icon}</Text>
-                <Text style={hs.tileName} numberOfLines={1}>
-                  {l(WAQT_NAMES[slot.waqt])}
-                </Text>
-                <Text style={hs.tileTime}>{n(fmtTime(slot.start, lang))}</Text>
-                <Text style={[hs.tileAct, { color: done ? C.muted : st === 'locked' ? C.muted : C.gold }]} numberOfLines={1}>
-                  {done ? `↻ ${t('playAgain')}` : st === 'locked' ? '—' : `▶ ${t('startShort')}`}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        {/* the story of the day */}
         {/* after Isha: tell the app about your day, tomorrow's story is built from it */}
         {!checkedToday && now >= slots[4].start && (
           <Pressable onPress={() => router.push('/checkin')} style={({ pressed }) => [hs.checkin, pressed && { opacity: 0.85 }]} accessibilityRole="button">
@@ -359,80 +389,6 @@ function Home() {
             <Text style={{ color: C.gold, fontSize: 22 }}>›</Text>
           </Pressable>
         )}
-        <SectionTitle>{t('storyMode')}</SectionTitle>
-        <Pressable ref={mark('story')} onPress={() => router.push('/story')} style={({ pressed }) => [hs.story, pressed && { opacity: 0.9 }]}>
-          <Svg width="100%" height={150} viewBox="0 0 380 150" preserveAspectRatio="xMidYMid slice">
-            <Defs>
-              <LinearGradient id="ssky" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor={STORY_SKY[nextScene.time][0]} />
-                <Stop offset="1" stopColor={STORY_SKY[nextScene.time][1]} />
-              </LinearGradient>
-            </Defs>
-            <Rect width={380} height={150} fill="url(#ssky)" />
-            <G transform="translate(60 -8) scale(0.72)">
-              <Motif kind={nextScene.art} />
-            </G>
-          </Svg>
-          <View style={hs.storyBody}>
-            <Txt style={hs.storyTitle} numberOfLines={1}>
-              {event ? t('storyToday', { t: l(event.title) }) : t('storyStart')}
-            </Txt>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <View style={hs.bar}>
-                <View style={[hs.barFill, { width: `${(readCount / story.scenes.length) * 100}%` }]} />
-              </View>
-              <Text style={hs.barTxt}>
-                {t('storyProgress', {
-                  a: n(readCount),
-                  b: n(story.scenes.length),
-                })}
-              </Text>
-            </View>
-            <Txt style={{ color: C.gold, fontWeight: '700' }}>
-              ▶ {readCount === 0 ? t('storyPlay') : t('continue')} · {l(nextScene.title)} ›
-            </Txt>
-          </View>
-        </Pressable>
-
-        {/* the big days ahead */}
-        <SectionTitle>{t('comingUp')}</SectionTitle>
-        <View ref={mark('coming')} collapsable={false}>
-          <UpcomingCard events={events} />
-        </View>
-
-        {/* everything else */}
-        <SectionTitle>{t('explore')}</SectionTitle>
-        <View style={hs.grid}>
-          <Tile
-            icon={<MoonView size={30} fraction={moon.fraction} litRotation={moon.litRotation} faceRotation={moon.faceRotation} id="tile" glow={false} />}
-            title={t('tonightsMoon')}
-            sub={`${t(`moon_${moon.id}` as StrKey)} · ${t('moonLit', { p: n(Math.round(moon.fraction * 100)) })}`}
-            onPress={() => setShowMoon(true)}
-          />
-          <Tile anchor={mark('calendar')} icon={<Text style={hs.emoji}>🗓</Text>} title={t('calendar')} sub={t('calendarSub')} onPress={() => router.push('/calendar')} />
-          <Tile
-            anchor={mark('journal')}
-            icon={<Text style={hs.emoji}>📿</Text>}
-            title={t('journal')}
-            sub={t('journalSub', { n: n(Object.keys(journal).length) })}
-            onPress={() => router.push('/journal')}
-          />
-          <Tile icon={<Text style={hs.emoji}>✓</Text>} title={t('todayDuas')} sub={t('todaySub', { a: n(todayRead), b: n(5) })} onPress={() => router.push('/today')} />
-          <Tile icon={<Text style={hs.emoji}>🫙</Text>} title={t('jarTitle')} sub={t('jarSub', { n: n(jarCount) })} onPress={() => router.push('/jar')} />
-          <Tile
-            icon={<Text style={hs.emoji}>🕗</Text>}
-            title={t('routine')}
-            sub={routine ? `${n(clock12(routine.wake, lang))} – ${n(clock12(routine.sleep, lang))}` : t('routineSub')}
-            onPress={() => router.push('/routine')}
-          />
-          <Tile
-            anchor={mark('garden')}
-            icon={<Text style={hs.emoji}>🌳</Text>}
-            title={t('garden')}
-            sub={t('gardenSub', { n: n(garden.length) })}
-            onPress={() => router.push('/garden')}
-          />
-        </View>
       </Screen>
       {showMoon && <MoonIntro onClose={closeMoon} />}
       {!showMoon && !tourDone && <Tour steps={TOUR} anchor={anchor} scrollTo={scrollTo} onDone={endTour} />}
@@ -442,58 +398,61 @@ function Home() {
   );
 }
 
-function HeroPrayer({ waqt, st, start, now, game, onPlay }: { waqt: WaqtId; st: SlotState; start: Date; now: Date; game: DayGame; onPlay: () => void }) {
-  const { t, l, n, lang } = useT();
-  const total = game.segments.reduce((a, x) => a + x.count, 0);
-  const names = game.segments.map((x) => translit(dua(x.dua), lang)).join(' · ');
-  const label = st === 'open' ? t('nowPrayer') : st === 'locked' ? `${t('nextPrayer')} · ${t('opensIn', { t: fmtDuration(start.getTime() - now.getTime()) })}` : t('missedPrayer');
+/** one card of the home page: all the same size, two to a row */
+function Cell({
+  icon,
+  title,
+  sub,
+  colors,
+  onPress,
+  anchor,
+  children,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  sub: string;
+  colors: [string, string];
+  onPress: () => void;
+  anchor?: (v: Measurable | null) => void;
+  children?: React.ReactNode;
+}) {
+  const id = `cell${title.length}${sub.length}${colors[0].slice(1)}`;
   return (
-    <Pressable onPress={st === 'locked' ? undefined : onPlay} style={({ pressed }) => [hs.hero, pressed && st !== 'locked' && { opacity: 0.92 }]}>
+    <Pressable
+      ref={anchor}
+      onPress={onPress}
+      style={({ pressed }) => [hs.cell, pressed && { opacity: 0.88, transform: [{ scale: 0.98 }] }]}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+    >
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">
           <Defs>
-            <LinearGradient id="hero" x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor={game.theme.skyFrom} />
-              <Stop offset="1" stopColor={game.theme.skyTo} stopOpacity={0.85} />
+            <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+              <Stop offset="0" stopColor={colors[0]} />
+              <Stop offset="1" stopColor={colors[1]} />
             </LinearGradient>
-            <LinearGradient id="heroShade" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor="#000" stopOpacity={0.15} />
-              <Stop offset="1" stopColor="#000" stopOpacity={0.55} />
+            <LinearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor="#000" stopOpacity={0.05} />
+              <Stop offset="1" stopColor="#000" stopOpacity={0.5} />
             </LinearGradient>
           </Defs>
-          <Rect width={100} height={100} fill="url(#hero)" />
-          <Rect width={100} height={100} fill="url(#heroShade)" />
+          <Rect width={100} height={100} fill={`url(#${id})`} />
+          <Rect width={100} height={100} fill={`url(#${id}s)`} />
         </Svg>
       </View>
-      <Text style={hs.heroLabel}>
-        {label.toUpperCase()} · {l(WAQT_NAMES[waqt])} {n(fmtTime(start, lang))}
-      </Text>
-      <Txt style={hs.heroTitle}>🎮 {l(game.world)}</Txt>
-      <Txt style={[hs.heroHow, { fontWeight: '700' }]}>{t('heroGame', { w: l(WAQT_NAMES[waqt]) })}</Txt>
-      <Txt style={hs.heroHow}>{t('howToPlay', { d: names, n: n(total) })}</Txt>
-      {st !== 'locked' ? (
-        <View style={hs.playBtn}>
-          <Text style={hs.playTxt}>▶ {st === 'open' ? t('playNow') : t('playLate')}</Text>
-        </View>
-      ) : (
-        <View style={[hs.playBtn, { backgroundColor: '#ffffff22' }]}>
-          <Text style={[hs.playTxt, { color: '#fff' }]}>🔒 {t('opensIn', { t: fmtDuration(start.getTime() - now.getTime()) })}</Text>
-        </View>
-      )}
-    </Pressable>
-  );
-}
-
-function Tile({ icon, title, sub, onPress, anchor }: { icon: React.ReactNode; title: string; sub: string; onPress: () => void; anchor?: (v: Measurable | null) => void }) {
-  return (
-    <Pressable ref={anchor} onPress={onPress} style={({ pressed }) => [hs.gridTile, pressed && { backgroundColor: C.cardHi }]}>
-      <View style={hs.iconWrap}>{icon}</View>
-      <Txt style={hs.gridTitle} numberOfLines={1}>
+      <View style={hs.cellTop}>
+        <View style={hs.cellIcon}>{icon}</View>
+        <Text style={hs.cellArrow}>›</Text>
+      </View>
+      <Text style={hs.cellTitle} numberOfLines={1}>
         {title}
-      </Txt>
-      <Txt style={hs.gridSub} numberOfLines={2}>
+      </Text>
+      <Text style={hs.cellSub} numberOfLines={2}>
         {sub}
-      </Txt>
+      </Text>
+      <View style={{ flex: 1 }} />
+      {children}
     </Pressable>
   );
 }
@@ -574,48 +533,24 @@ const hs = StyleSheet.create({
   tileName: { color: C.text, fontSize: 13, fontWeight: '600' },
   tileTime: { color: C.muted, fontSize: 11 },
   tileAct: { fontSize: 10, fontWeight: '700', marginTop: 2 },
-  story: {
-    borderRadius: 22,
-    overflow: 'hidden',
-    backgroundColor: C.card,
-    borderWidth: 1,
-    borderColor: C.line,
-  },
-  storyBody: { padding: 14, gap: 8 },
-  storyTitle: { fontSize: 17, fontWeight: '700' },
-  bar: {
-    flex: 1,
-    height: 6,
-    backgroundColor: C.line,
-    borderRadius: 3,
-    overflow: 'hidden',
-  },
-  barFill: { height: 6, backgroundColor: C.gold, borderRadius: 3 },
-  barTxt: { color: C.muted, fontSize: 12 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  gridTile: {
-    width: '48.5%',
-    flexGrow: 1,
-    flexBasis: '45%',
-    backgroundColor: C.card,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: C.line,
-    padding: 14,
-    gap: 4,
-  },
-  iconWrap: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: '#ffffff0d',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 4,
-  },
-  emoji: { fontSize: 22 },
-  gridTitle: { fontSize: 15, fontWeight: '700' },
-  gridSub: { color: C.muted, fontSize: 12, lineHeight: 16 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  tutorial: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, borderWidth: 1, borderColor: '#5b4a22', backgroundColor: '#2a2414' },
+  tutorialTxt: { color: C.gold, fontSize: 13, fontWeight: '700' },
+  cell: { width: '47.5%', flexGrow: 1, height: 176, borderRadius: 24, padding: 14, overflow: 'hidden', borderWidth: 1, borderColor: '#ffffff1f' },
+  cellTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 10 },
+  cellIcon: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#ffffff1f', alignItems: 'center', justifyContent: 'center' },
+  cellEmoji: { fontSize: 24 },
+  cellArrow: { color: '#ffffff99', fontSize: 24, fontWeight: '300', marginTop: -4 },
+  cellTitle: { color: '#fff', fontSize: 16, fontWeight: '800' },
+  cellSub: { color: '#ffffffcc', fontSize: 12.5, lineHeight: 17, marginTop: 3 },
+  cellFoot: { color: C.gold, fontSize: 12.5, fontWeight: '700' },
+  cellBar: { height: 5, borderRadius: 3, backgroundColor: '#ffffff2a', overflow: 'hidden' },
+  cellBarFill: { height: 5, borderRadius: 3, backgroundColor: C.gold },
+  dots: { flexDirection: 'row', gap: 6 },
+  dot: { width: 12, height: 12, borderRadius: 6, backgroundColor: '#ffffff2a', borderWidth: 1, borderColor: '#ffffff40' },
+  dotDone: { backgroundColor: '#5fbf7a', borderColor: '#5fbf7a' },
+  dotOpen: { backgroundColor: C.gold, borderColor: C.gold },
+  dotMissed: { borderColor: '#e0a050', backgroundColor: '#e0a05040' },
 });
 
 export default function Index() {

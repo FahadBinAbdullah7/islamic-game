@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { JarCat, JarStatus } from '@/content/jar';
-import { fullRoutine, type Routine } from '@/content/routine';
+import { weekFrom, type Week } from '@/content/routine';
 import { dayId } from '@/content/today';
 import type { Lang } from './i18n';
 import type { Completion, History, MethodId, PrayerSettings, WaqtId } from './prayer';
@@ -26,15 +26,15 @@ const OCCASION_ITEM: Record<string, GardenKind> = {
 };
 const DAY_REWARDS: GardenKind[] = ['lantern', 'bench', 'stream'];
 
-export type { Routine } from '@/content/routine';
+export type { Week } from '@/content/routine';
 
 type State = {
   lang: Lang;
   onboarded: boolean;
   /** what the app calls the user (asked first, editable in Settings) */
   name: string;
-  /** the user's week: which days (0 = Sunday) they are at work or school, and the hours */
-  routine: Routine | null;
+  /** the user's week: a plan for each day (0 = Sunday): office, school or home, with its times; null = no plan */
+  routine: Week | null;
   location: { lat: number; lng: number; label: string } | null;
   method: MethodId;
   madhab: 'hanafi' | 'shafi';
@@ -75,6 +75,8 @@ type State = {
   felt: { day: string; ids: string[] };
   /** moon intro already shown today, by part of the day (morning, midday, night) */
   moonSeen: { day: string; parts: string[] };
+  /** days the app was really used (a prayer, a story scene, a dua, a check-in): the run of days in a row ending on `last`, and all days */
+  active: Active;
   /** at prayer time the prayer screen opens by itself (over the lock screen too); off = notification only */
   prayerPopup: boolean;
 
@@ -118,6 +120,37 @@ type State = {
   jarThank: (at: string, text: string) => void;
   jarOpened: (hijriYear: number) => void;
 };
+
+export type Active = { last: string; run: number; total: number };
+
+const prevDay = (id: string) => {
+  const [y, m, d] = id.split('-').map(Number);
+  return dayId(new Date(y, m - 1, d - 1));
+};
+
+/** today counted as an active day: the run grows if yesterday was one too, else starts again */
+export function bumpActive(a: Active | undefined, today = dayId()): Active {
+  const x = a ?? { last: '', run: 0, total: 0 };
+  if (x.last === today) return x;
+  return { last: today, run: x.last === prevDay(today) ? x.run + 1 : 1, total: x.total + 1 };
+}
+
+/** the streak to show today: it stays alive until the end of the day after the last active one */
+export function dayStreak(a: Active | undefined, today = dayId()): number {
+  if (!a?.last) return 0;
+  return a.last === today || a.last === prevDay(today) ? a.run : 0;
+}
+
+/** for people updating from a version without this: rebuilt from the days already saved */
+function activeFrom(st: Partial<State>): Active {
+  const days = [...new Set([...Object.keys(st.history ?? {}), ...Object.keys(st.storyRead ?? {}), ...Object.keys(st.checkins ?? {})])]
+    .filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k))
+    .sort();
+  if (!days.length) return { last: '', run: 0, total: 0 };
+  let run = 1;
+  for (let i = days.length - 1; i > 0 && days[i - 1] === prevDay(days[i]); i--) run++;
+  return { last: days[days.length - 1], run, total: days.length };
+}
 
 export type JarDua = {
   id: string;
@@ -165,6 +198,7 @@ export const useApp = create<State>()(
       felt: { day: '', ids: [] },
       moonSeen: { day: '', parts: [] },
       prayerPopup: true,
+      active: { last: '', run: 0, total: 0 },
       recited: { day: '', ids: [] },
       checkins: {},
       jar: { duas: [], thanks: [], opened: 0 },
@@ -177,6 +211,7 @@ export const useApp = create<State>()(
         if (prev === 'on_time' || prev === c) return;
         set((s) => ({
           history: { ...s.history, [dayKey]: { ...s.history[dayKey], [w]: c } },
+          active: bumpActive(s.active),
           // a late completion upgraded to on-time never happens; only plant once
           garden: prev ? s.garden : [...s.garden, { kind: c === 'on_time' ? 'tree' : 'flower', at: dayKey }],
         }));
@@ -202,12 +237,12 @@ export const useApp = create<State>()(
       jarRemove: (id) => set((s) => ({ jar: { ...s.jar, duas: s.jar.duas.filter((x) => x.id !== id) } })),
       jarThank: (at, text) => set((s) => ({ jar: { ...s.jar, thanks: [{ at, text }, ...s.jar.thanks.filter((x) => x.at !== at)].slice(0, MAX_THANKS) } })),
       jarOpened: (hijriYear) => set((s) => ({ jar: { ...s.jar, opened: hijriYear } })),
-      checkIn: (dayKey, ids) => set((s) => ({ checkins: { ...s.checkins, [dayKey]: ids } })),
+      checkIn: (dayKey, ids) => set((s) => ({ checkins: { ...s.checkins, [dayKey]: ids }, active: bumpActive(s.active) })),
       recite: (id, on = true) => {
         const s = get();
         const today = dayId();
         const ids = s.recited?.day === today ? s.recited.ids : [];
-        set({ recited: { day: today, ids: on ? [...new Set([...ids, id])] : ids.filter((x) => x !== id) } });
+        set({ recited: { day: today, ids: on ? [...new Set([...ids, id])] : ids.filter((x) => x !== id) }, ...(on ? { active: bumpActive(s.active, today) } : {}) });
       },
       readScene: (dayKey, sceneId, duaIds, occasion, totalScenes) => {
         const s = get();
@@ -226,6 +261,7 @@ export const useApp = create<State>()(
         set({
           recited: { day: today, ids: [...new Set([...base, ...duaIds])] },
           storyRead: { ...s.storyRead, [dayKey]: read },
+          active: bumpActive(s.active, today),
           storyDone: finished ? { ...s.storyDone, [dayKey]: true } : s.storyDone,
           journal,
           garden,
@@ -276,7 +312,8 @@ export const useApp = create<State>()(
               storyPicks: keep(state.storyPicks, week),
               checkins: keep(state.checkins, week),
               eventAlerts: alerts,
-              routine: fullRoutine(state.routine),
+              routine: weekFrom(state.routine),
+              active: state.active?.last ? state.active : activeFrom(state),
             }),
           0,
         );
