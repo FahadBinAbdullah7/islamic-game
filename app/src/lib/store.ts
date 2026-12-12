@@ -77,7 +77,7 @@ type State = {
   moonSeen: { day: string; parts: string[] };
   /** days the app was really used (a prayer, a story scene, a dua, a check-in): the run of days in a row ending on `last`, and all days */
   active: Active;
-  /** how many times each dua or dhikr was said today (taps and reads); starts again each day */
+  /** how many times each dhikr was said today; starts again each day (the day before is deleted) */
   counts: { day: string; by: Record<string, number> };
   /** at prayer time the prayer screen opens by itself (over the lock screen too); off = notification only */
   prayerPopup: boolean;
@@ -254,13 +254,9 @@ export const useApp = create<State>()(
         const s = get();
         const today = dayId();
         const ids = s.recited?.day === today ? s.recited.ids : [];
-        const fresh = on && !ids.includes(id);
-        const by = s.counts?.day === today ? { ...s.counts.by } : {};
-        if (fresh) by[id] = (by[id] ?? 0) + 1;
         set({
           recited: { day: today, ids: on ? [...new Set([...ids, id])] : ids.filter((x) => x !== id) },
           ...(on ? { active: bumpActive(s.active, today) } : {}),
-          ...(fresh ? { counts: { day: today, by } } : {}),
         });
       },
       readScene: (dayKey, sceneId, duaIds, occasion, totalScenes) => {
@@ -277,10 +273,7 @@ export const useApp = create<State>()(
         if (finished) garden.push({ kind: DAY_REWARDS[Object.keys(s.storyDone).length % DAY_REWARDS.length], at: dayKey });
         const today = dayId();
         const base = s.recited?.day === today ? s.recited.ids : [];
-        const by = s.counts?.day === today ? { ...s.counts.by } : {};
-        for (const id of duaIds) by[id] = (by[id] ?? 0) + 1;
         set({
-          counts: { day: today, by },
           recited: { day: today, ids: [...new Set([...base, ...duaIds])] },
           storyRead: { ...s.storyRead, [dayKey]: read },
           active: bumpActive(s.active, today),
@@ -337,6 +330,8 @@ export const useApp = create<State>()(
               eventAlerts: alerts,
               routine: weekFrom(state.routine),
               active: state.active?.last ? state.active : activeFrom(state),
+              // yesterday's dhikr count is not kept
+              counts: state.counts?.day === dayId() ? state.counts : { day: dayId(), by: {} },
             }),
           0,
         );

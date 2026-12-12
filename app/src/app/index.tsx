@@ -325,34 +325,6 @@ function Home() {
             </View>
           </Cell>
           <Cell
-            art="count"
-            colors={['#4a1030', '#d0507a']}
-            icon={<Text style={hs.cellEmoji}>📿</Text>}
-            title={t('countTitle')}
-            sub={countTotal ? t('countSub', { n: n(countTotal) }) : t('countNone')}
-            onPress={() => router.push('/counts')}
-          >
-            {countTop && (
-              <Text style={hs.cellFoot} numberOfLines={1}>
-                {`${countTop[0]} · ${n(countTop[1])}`}
-              </Text>
-            )}
-          </Cell>
-          <Cell
-            art="duas"
-            colors={['#0d4434', '#34b07f']}
-            icon={<Text style={hs.cellEmoji}>🤲</Text>}
-            title={t('todayDuas')}
-            sub={t('todaySub', { a: n(todayRead), b: n(5) })}
-            onPress={() => router.push('/today')}
-          >
-            <View style={hs.dots}>
-              {[0, 1, 2, 3, 4].map((k) => (
-                <View key={k} style={[hs.dot, k < todayRead && hs.dotDone]} />
-              ))}
-            </View>
-          </Cell>
-          <Cell
             anchor={mark('coming')}
             art="coming"
             colors={['#36195c', '#9a5cc6']}
@@ -379,9 +351,22 @@ function Home() {
             {todayPlan && <Text style={hs.cellFoot}>{`${n(clock12(todayPlan.wake, lang))} – ${n(clock12(todayPlan.sleep, lang))}`}</Text>}
           </Cell>
           <Cell
+            art="duas"
+            colors={['#0d4434', '#34b07f']}
+            icon={<Text style={hs.cellEmoji}>🤲</Text>}
+            title={t('todayDuas')}
+            sub={t('todaySub', { a: n(todayRead), b: n(5) })}
+            onPress={() => router.push('/today')}
+          >
+            <View style={hs.dots}>
+              {[0, 1, 2, 3, 4].map((k) => (
+                <View key={k} style={[hs.dot, k < todayRead && hs.dotDone]} />
+              ))}
+            </View>
+          </Cell>
+          <Cell
             anchor={mark('more')}
             art="more"
-            wide
             colors={['#5a3208', '#e0a23a']}
             icon={<MoonView size={30} fraction={moon.fraction} litRotation={moon.litRotation} faceRotation={moon.faceRotation} id="seg" glow={false} />}
             title={t('segMore')}
@@ -398,6 +383,21 @@ function Home() {
             sub={t('settingsSub')}
             onPress={() => router.push('/settings')}
           />
+          <Cell
+            art="count"
+            wide
+            colors={['#4a1030', '#d0507a']}
+            icon={<Text style={hs.cellEmoji}>📿</Text>}
+            title={t('countTitle')}
+            sub={countTotal ? t('countSub', { n: n(countTotal) }) : t('countNone')}
+            onPress={() => router.push('/counts')}
+          >
+            {countTop && (
+              <Text style={hs.cellFoot} numberOfLines={1}>
+                {`${countTop[0]} · ${n(countTop[1])}`}
+              </Text>
+            )}
+          </Cell>
         </View>
 
         {/* after Isha: tell the app about your day, tomorrow's story is built from it */}

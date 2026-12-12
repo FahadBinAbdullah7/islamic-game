@@ -153,7 +153,7 @@ export default function PlayScreen() {
     lastTap.current = now;
     const next = count + 1;
     setCount(next);
-    countTap(list[k]);
+    if (dhikrMode) countTap(list[k]); // dhikr only, not duas read three times
     const boundary = segments.slice(0, k + 1).reduce((a, b) => a + b, 0) === next && next < total;
     audio.step();
     audio.progress(next / total);
