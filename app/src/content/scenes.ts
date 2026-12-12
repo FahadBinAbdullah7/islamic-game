@@ -750,4 +750,4 @@ Object.assign(SCENES, SALAH_SCENES);
 for (const { slot: _slot, ...ev } of DAY_EVENTS) SCENES[ev.id] = ev;
 
 /** The shape of a day. Entries starting with '?' are choices (see choices.ts). */
-export const DAY_TEMPLATE = ['wake', '?pray_fajr', 'toilet', 'wudu', 'dress', 'mirror', '?morning', '?midday', '?afternoon', 'home', '?evening', 'sleep'];
+export const DAY_TEMPLATE = ['wake', 'toilet', 'wudu', '?pray_fajr', 'dress', 'mirror', '?morning', '?midday', '?afternoon', 'home', '?evening', 'sleep'];

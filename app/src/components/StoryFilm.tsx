@@ -638,7 +638,7 @@ export function StoryFilm({ sceneKey, art, time, act, at, fx, lifted, idle, onDo
   const pose = idle ? STAND : act === 'sit' || act === 'eat' || act === 'type' ? SIT : act === 'wash' ? WASH : act === 'lie' || act === 'enter' || act === 'board' ? STAND : DUA;
 
   // effects
-  const steam = { meal: [190, 150], dates: [190, 160], friends: [206, 156], sickbed: [114, 150], office: [314, 124] }[art as string];
+  const steam = { meal: [244, 124], dates: [260, 138], friends: [206, 156], sickbed: [114, 150], office: [314, 124] }[art as string];
   const birds = outdoorSky && (time === 'morning' || time === 'day' || time === 'sunset') && !fx;
   const stars = outdoorSky && (time === 'night' || time === 'dawn');
   const motes = indoor ? time !== 'night' || art === 'masjid_in' : time === 'night' || art === 'evening' || art === 'lantern';

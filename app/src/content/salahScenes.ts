@@ -33,16 +33,16 @@ export const SALAH_SCENES: Record<string, Scene> = {
   },
   fajr_missed: {
     id: 'fajr_missed',
-    act: 'wake',
-    at: 0.55,
-    art: 'bed',
+    act: 'sit',
+    at: 0.5,
+    art: 'family',
     time: 'morning',
     duas: ['astaghfirullah', 'muqim_salah'],
     title: { en: 'Pray it now — don’t let it go', bn: 'এখনই পড়ে নিন — ছেড়ে দেবেন না', ar: 'صلّها الآن — لا تتركها' },
     text: {
-      en: 'It happens. The Prophet ﷺ said: whoever sleeps through a prayer, let him pray it as soon as he remembers. Make wudu and pray it now. Tonight: sleep a little earlier and set an alarm for Fajr.',
-      bn: 'এমন হয়। নবী ﷺ বলেছেন: কেউ নামাজের সময় ঘুমিয়ে থাকলে, মনে পড়ামাত্র যেন পড়ে নেয়। ওজু করে এখনই পড়ে নিন। আজ রাতে একটু আগে ঘুমান, ফজরের অ্যালার্ম দিন।',
-      ar: 'يحدث هذا. قال النبي ﷺ: من نام عن صلاة فليصلّها إذا ذكرها. توضأ وصلّها الآن، ونم الليلة مبكرًا واضبط منبّهًا للفجر.',
+      en: 'It happens. The Prophet ﷺ said: whoever sleeps through a prayer, let him pray it as soon as he remembers. You have wudu — pray it now. Tonight: sleep a little earlier and set an alarm for Fajr.',
+      bn: 'এমন হয়। নবী ﷺ বলেছেন: কেউ নামাজের সময় ঘুমিয়ে থাকলে, মনে পড়ামাত্র যেন পড়ে নেয়। ওজু তো হয়েছে — এখনই পড়ে নিন। আজ রাতে একটু আগে ঘুমান, ফজরের অ্যালার্ম দিন।',
+      ar: 'يحدث هذا. قال النبي ﷺ: من نام عن صلاة فليصلّها إذا ذكرها. أنت على وضوء فصلّها الآن، ونم الليلة مبكرًا واضبط منبّهًا للفجر.',
     },
   },
   dhikr_break: {
@@ -112,7 +112,7 @@ for (const w of ['dhuhr', 'asr', 'maghrib', 'isha'] as WaqtId[]) {
 export const FAJR_CHOICE: Choice = {
   id: 'pray_fajr',
   time: 'dawn',
-  art: 'bed',
+  art: 'family',
   prompt: { en: 'Good morning! Did you pray Fajr today?', bn: 'শুভ সকাল! আজ ফজর পড়েছেন?', ar: 'صباح الخير! هل صليت الفجر اليوم؟' },
   options: [
     {
@@ -124,7 +124,7 @@ export const FAJR_CHOICE: Choice = {
     },
     {
       id: 'no',
-      art: 'bed',
+      art: 'family',
       scenes: ['fajr_missed'],
       label: { en: 'I missed it', bn: 'ছুটে গেছে', ar: 'فاتتني' },
       hint: { en: 'Pray it now', bn: 'এখনই পড়ে নিই', ar: 'أصليها الآن' },

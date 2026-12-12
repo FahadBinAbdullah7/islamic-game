@@ -485,7 +485,6 @@ function Walker({ x, y, s = 1, swing = 0, tool }: { x: number; y: number; s?: nu
       <Circle cx={0} cy={-46} r={6.2} fill={skin} />
       <Path d="M -5.6 -45 Q -5 -39.5 0 -39 Q 5 -39.5 5.6 -45 Q 3 -42 0 -42 Q -3 -42 -5.6 -45 Z" fill="#2e2420" />
       <Path d="M -6.2 -48 Q -6 -53.5 0 -53.6 Q 6 -53.5 6.2 -48 Z" fill="#f6f2ea" />
-      <Circle cx={2.4} cy={-46.5} r={0.7} fill="#1a1410" />
       {/* front arm */}
       {limb(4, -33, 10, -24 - swing * 10, 4.2, cloth)}
       <Circle cx={10} cy={-23 - swing * 10} r={2.1} fill={skin} />

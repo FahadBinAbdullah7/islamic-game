@@ -115,9 +115,10 @@ const span = (a: number, b: number): L10n => {
 function timedDay(r: DayPlan, T: DayTimes): [string, number][] {
   const out: [string, number][] = [
     ['wake', r.wake],
-    ['?pray_fajr', r.wake + 1],
     ['toilet', r.wake + 5],
     ['wudu', Math.max(r.wake + 10, r.ready - 10)],
+    // asked once wudu is made, so a missed Fajr can be prayed straight away
+    ['?pray_fajr', Math.max(r.wake + 11, r.ready - 9)],
     ['dress', r.ready],
     ['mirror', r.ready + 5],
     ['?morning', r.place === 'home' ? r.start : r.leave],
@@ -179,9 +180,9 @@ export function buildDayStory(
     // before the morning is chosen, a routine day still shows its morning hours
     if (rt) {
       clock['scene:wake'] = rt.wake;
-      clock['choice:pray_fajr'] = rt.wake + 1;
       clock['scene:toilet'] = rt.wake + 5;
       clock['scene:wudu'] = Math.max(rt.wake + 10, rt.ready - 10);
+      clock['choice:pray_fajr'] = Math.max(rt.wake + 11, rt.ready - 9);
       clock['scene:dress'] = rt.ready;
       clock['scene:mirror'] = rt.ready + 5;
       clock['choice:morning'] = rt.place === 'home' ? rt.start : rt.leave;
