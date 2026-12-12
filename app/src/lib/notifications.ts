@@ -160,8 +160,9 @@ export async function scheduleReminders(s: PrayerSettings, lang: Lang, enabled: 
               trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: when, channelId: 'waqt' },
             }),
           );
-        if (jar.waiting.length && dayNo > since && (dayNo - since) % 7 === 0) {
-          const id = weekDua(jar.waiting[Math.floor(dayNo / 7) % jar.waiting.length], Math.floor(dayNo / 7));
+        // once a day while a sealed dua is waiting (the same dua the in-app reminder shows)
+        if (jar.waiting.length && dayNo > since) {
+          const id = weekDua(jar.waiting[dayNo % jar.waiting.length], dayNo);
           job(at(20, 0), named(translate(lang, 'jarWeekTitle'), extras.name, lang), `${dua(id).ar}\n${translate(lang, 'jarWeekBody')}`);
         }
         if (hd.day === 1 && hd.month !== 1 && jar.waiting.length) job(at(20, 30), named(translate(lang, 'jarMonthTitle'), extras.name, lang), translate(lang, 'jarMonthBody'));

@@ -140,8 +140,6 @@ export default function JarScreen() {
 
   // when the jar opens next: the coming 1 Muharram
   const opens = useMemo(() => upcomingEvents(fromKey(today), hijriOffset).find((e) => e.id === 'new_year'), [today, hijriOffset]);
-  const thisYear = jar.duas.filter((d) => d.hy === h.year);
-  const counts = JAR_CATS.map((c) => ({ c, k: thisYear.filter((d) => d.cat === c.id).length })).filter((x) => x.k > 0);
   // once a month, from the month after sealing: has Allah answered? (by date and kind only)
   const due = jar.duas.filter((d) => {
     const hh = toHijri(fromKey(d.at), hijriOffset);
@@ -227,22 +225,6 @@ export default function JarScreen() {
         </Card>
       </Rise>
 
-      {/* what is inside, by kind only */}
-      {counts.length > 0 && (
-        <Rise i={5}>
-          <Txt style={js.section}>{t('jarInside', { y: n(h.year) })}</Txt>
-          <View style={[js.chips, { marginTop: 8 }]}>
-            {counts.map(({ c, k }) => (
-              <View key={c.id} style={js.countChip}>
-                <Text style={js.countTxt}>
-                  {c.icon} {l(c.label)} · {n(k)}
-                </Text>
-              </View>
-            ))}
-          </View>
-        </Rise>
-      )}
-
       <Rise i={7}>
         <View style={js.hadith}>
           <Txt style={{ lineHeight: 21 }}>{l(JAR_HADITH)}</Txt>
@@ -272,10 +254,9 @@ function MonthAsk({ d, monthKey }: { d: JarDua; monthKey: string }) {
   const hijriOffset = useApp((x) => x.hijriOffset);
   const jarMark = useApp((x) => x.jarMark);
   const hh = toHijri(fromKey(d.at), hijriOffset);
-  const kind = JAR_CATS.find((c) => c.id === d.cat)?.label;
   return (
     <Card style={{ gap: 10, borderColor: '#5b4a22' }}>
-      <Txt style={{ fontWeight: '700', lineHeight: 21 }}>{t('jarAskSealed', { d: `${n(hh.day)} ${HIJRI_MONTHS[lang][hh.month - 1]} ${n(hh.year)}`, k: kind ? l(kind) : '' })}</Txt>
+      <Txt style={{ fontWeight: '700', lineHeight: 21 }}>{t('jarAskSealed', { d: `${n(hh.day)} ${HIJRI_MONTHS[lang][hh.month - 1]} ${n(hh.year)}` })}</Txt>
       <View style={js.chips}>
         {(['yes', 'better', 'waiting', 'let_go'] as JarStatus[]).map((st) => (
           <Springy key={st} onPress={() => jarMark(d.id, st, monthKey)} style={js.chip}>
@@ -355,8 +336,6 @@ const js = StyleSheet.create({
   chipOn: { backgroundColor: C.gold, borderColor: C.gold },
   chipTxt: { color: C.text, fontSize: 13, fontWeight: '600' },
   groupTxt: { color: C.gold, fontSize: 11, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase', marginTop: 4 },
-  countChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, backgroundColor: '#2a2414', borderWidth: 1, borderColor: '#5b4a22' },
-  countTxt: { color: C.gold, fontSize: 13, fontWeight: '700' },
   kind: { color: C.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' },
   hadith: { backgroundColor: '#14271c', borderRadius: 14, padding: 14, borderWidth: 1, borderColor: '#2f4a33', gap: 10 },
   section: { fontSize: 13, fontWeight: '700', color: C.muted, letterSpacing: 0.6, textTransform: 'uppercase', marginTop: 6 },

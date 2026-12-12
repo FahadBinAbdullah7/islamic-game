@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { C, Card, DuaBlock, Rise, Screen, Springy, Txt, s } from '@/components/ui';
-import { dayId, todaysDuas } from '@/content/today';
+import { dayId, todaysFeelings } from '@/content/today';
+import { useTodaysDuas } from '@/lib/todayDuas';
 import { useT } from '@/lib/i18n';
 import { useApp } from '@/lib/store';
 
@@ -13,7 +14,10 @@ export default function TodayScreen() {
   const recite = useApp((x) => x.recite);
   const today = dayId();
   const read = recited?.day === today ? recited.ids : [];
-  const list = todaysDuas();
+  const list = useTodaysDuas();
+  const felt = useApp((x) => x.felt);
+  const checkins = useApp((x) => x.checkins);
+  const feelings = todaysFeelings(felt, checkins);
   const done = list.filter((id) => read.includes(id)).length;
   const others = read.filter((id) => !list.includes(id));
 
@@ -23,19 +27,7 @@ export default function TodayScreen() {
       <Txt style={ts.hello}>{done === list.length ? t('todayAllDone') : t('todayProgress', { a: n(done), b: n(list.length) })}</Txt>
       <Progress value={done / list.length} />
       <Txt style={[s.muted, { marginTop: -4 }]}>{t('todayHint')}</Txt>
-      <Rise i={0}>
-        <Springy
-          onPress={() => router.push({ pathname: '/play', params: { ids: list.join(','), title: t('todayDuas'), key: 'today', today: '1' } })}
-          style={ts.play}
-          accessibilityRole="button"
-        >
-          <Text style={ts.playIcon}>▶</Text>
-          <View style={{ flex: 1 }}>
-            <Text style={ts.playTitle}>{t('playToday')}</Text>
-            <Text style={ts.playSub}>{t('playTodaySub')}</Text>
-          </View>
-        </Springy>
-      </Rise>
+      {feelings.length > 0 && <Txt style={[s.muted, { marginTop: -4 }]}>{t('todayFromFeelings')}</Txt>}
 
       {list.map((id, i) => {
         const on = read.includes(id);
@@ -82,21 +74,6 @@ function Progress({ value }: { value: number }) {
 }
 
 const ts = StyleSheet.create({
-  play: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 18, backgroundColor: '#2a2414', borderWidth: 1, borderColor: C.gold },
-  playIcon: {
-    color: '#1b1408',
-    backgroundColor: C.gold,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    textAlign: 'center',
-    textAlignVertical: 'center',
-    fontSize: 18,
-    fontWeight: '800',
-    overflow: 'hidden',
-  },
-  playTitle: { color: C.gold, fontSize: 16, fontWeight: '800' },
-  playSub: { color: C.text, fontSize: 12.5, opacity: 0.8, marginTop: 2 },
   hello: { fontSize: 20, fontWeight: '800', color: C.gold },
   check: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#5b4a22', backgroundColor: '#1a1710' },
   checkTxt: { color: C.text, fontSize: 14, lineHeight: 20, flex: 1 },

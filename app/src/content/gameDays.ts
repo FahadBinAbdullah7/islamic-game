@@ -417,12 +417,13 @@ const PATHS: PathShape[] = [
 export type DayGame = WaqtGame & { world: L10n; hijriDay: number; scene?: string };
 
 /**
- * Which picture each prayer plays today: one of the flat dhikr scenes, or the 3D walk.
- * Shuffled by the date, so the five prayers of a day never share one and every day differs.
+ * Which picture each prayer plays today: the flat dhikr scenes, and the 3D walk once
+ * every day (in a different prayer each day). Shuffled by the date, so the five prayers
+ * of a day never share one and every day differs.
  */
 function dayScenes(date: Date): Record<WaqtId, string> {
   const dayNo = Math.floor((date.getTime() - date.getTimezoneOffset() * 60000) / 86400000);
-  const pool = ['runner', ...SCENES_2D.map((x) => x.id)];
+  const pool = SCENES_2D.map((x) => x.id);
   let seed = dayNo * 9301 + 49297;
   const next = () => {
     seed = (seed * 9301 + 49297) % 233280;
@@ -434,6 +435,7 @@ function dayScenes(date: Date): Record<WaqtId, string> {
   }
   const out = {} as Record<WaqtId, string>;
   ORDER.forEach((w, i) => (out[w] = pool[i]));
+  out[ORDER[((dayNo % 5) + 5) % 5]] = 'runner';
   return out;
 }
 

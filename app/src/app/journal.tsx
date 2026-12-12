@@ -5,6 +5,7 @@ import { Card, C, DuaBlock, Screen, Springy, Txt, s, Rise } from '@/components/u
 import { FEELINGS, searchFeelings, type Feeling } from '@/content/feelings';
 import { useT } from '@/lib/i18n';
 import { useApp } from '@/lib/store';
+import { dayId } from '@/content/today';
 
 /** a dua card that slides in, one after another */
 function Appear({ i, children }: { i: number; children: React.ReactNode }) {
@@ -32,6 +33,14 @@ export default function JournalScreen() {
   const q = useDeferredValue(typed);
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
   const [open, setOpen] = useState<string | null>(params.feeling ?? null);
+  const setApp = useApp((x) => x.set);
+  // a feeling opened is a feeling given: today's duas are drawn from it
+  const feel = (id: string) => {
+    const s = useApp.getState();
+    const day = dayId();
+    const ids = s.felt?.day === day ? s.felt.ids.filter((x) => x !== id) : [];
+    setApp({ felt: { day, ids: [...ids, id] } });
+  };
 
   const searching = q.trim().length > 0;
   const found = searching ? searchFeelings(q) : FEELINGS;
@@ -75,7 +84,15 @@ export default function JournalScreen() {
       <View style={fs.list}>
         {found.map((f, k) => (
           <Rise key={f.id} i={Math.min(k, 12)}>
-            <FeelingRow f={f} last={k === found.length - 1} open={shown === f.id} onPress={() => setOpen(shown === f.id ? null : f.id)} />
+            <FeelingRow
+              f={f}
+              last={k === found.length - 1}
+              open={shown === f.id}
+              onPress={() => {
+                if (shown !== f.id) feel(f.id);
+                setOpen(shown === f.id ? null : f.id);
+              }}
+            />
           </Rise>
         ))}
       </View>

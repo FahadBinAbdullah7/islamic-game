@@ -70,6 +70,10 @@ type State = {
   eventAlerts: Record<string, true>;
   /** the day the Dua Jar reminder last showed (it shows every few days while duas wait) */
   jarNudgeAt: string;
+  /** feelings opened today in "How do you feel"; today's duas are drawn from them */
+  felt: { day: string; ids: string[] };
+  /** moon intro already shown today, by part of the day (morning, midday, night) */
+  moonSeen: { day: string; parts: string[] };
   /** at prayer time the prayer screen opens by itself (over the lock screen too); off = notification only */
   prayerPopup: boolean;
 
@@ -94,6 +98,8 @@ type State = {
         | 'moonOnOpen'
         | 'tourDone'
         | 'jarNudgeAt'
+        | 'felt'
+        | 'moonSeen'
         | 'prayerPopup'
       >
     >,
@@ -155,6 +161,8 @@ export const useApp = create<State>()(
       garden: [],
       eventAlerts: {},
       jarNudgeAt: '',
+      felt: { day: '', ids: [] },
+      moonSeen: { day: '', parts: [] },
       prayerPopup: true,
       recited: { day: '', ids: [] },
       checkins: {},

@@ -1,4 +1,4 @@
-import { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { Circle, ClipPath, Defs, Ellipse, G, Line, LinearGradient, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 /**
  * Flat, hand-drawn style dhikr scenes: one picture that changes with every count.
@@ -564,10 +564,18 @@ function Ashes({ p, t }: Ctx) {
 }
 
 function Pool({ p, t, frac }: Ctx) {
-  const grow = 0.3 + 0.7 * sm(0, 0.3, p);
-  const level = 640 - 30 * sm(0, 1, p);
-  const rx = 112 * grow;
-  const ry = 28 * grow;
+  // the basin is a stone bowl seen from the side: its floor slopes up to the rim, so the
+  // water starts as a small pool on the floor and widens as it rises until it is full
+  const f = sm(0, 1, p);
+  const k = 0.42 + 0.58 * f;
+  const rx = 114 * k;
+  const ry = 32 * k;
+  const level = 640 + (1 - f) * 12;
+  const ring = Array.from({ length: 18 }, (_, i) => {
+    const a = (i / 18) * Math.PI * 2;
+    return { i, back: Math.sin(a) < 0, x: 180 + Math.cos(a) * 156, y: 646 + Math.sin(a) * 58, s: pop((p - (i / 18) * 0.9) / 0.08) };
+  });
+  const flower = (r: (typeof ring)[number]) => <Flower key={r.i} x={r.x} y={r.y} s={r.s} color={PETALS[r.i % 5]} stem={r.back ? 12 : 18} />;
   return (
     <>
       <Sky a={mix('#cfe3d8', '#9fd8f5', p)} b="#f2f6e2" />
@@ -581,24 +589,40 @@ function Pool({ p, t, frac }: Ctx) {
           <Stop offset="0" stopColor="#c2baa8" />
           <Stop offset="1" stopColor="#6e665a" />
         </LinearGradient>
+        {/* inside of the bowl: the far wall catches the light, the floor in front is in shade */}
+        <LinearGradient id="bowl" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#8f8676" />
+          <Stop offset="0.55" stopColor="#a39a88" />
+          <Stop offset="1" stopColor="#7a7262" />
+        </LinearGradient>
+        <ClipPath id="bowlClip">
+          <Ellipse cx={180} cy={640} rx={114} ry={32} />
+        </ClipPath>
       </Defs>
-      <Ellipse cx={180} cy={644} rx={134} ry={42} fill="#000000" opacity={0.12} />
+      {ring.filter((r) => r.back).map(flower)}
+      <Ellipse cx={180} cy={646} rx={136} ry={44} fill="#000000" opacity={0.12} />
       <Ellipse cx={180} cy={640} rx={130} ry={40} fill="url(#stone)" />
-      <Ellipse cx={180} cy={636} rx={116} ry={32} fill="#3a322b" />
-      {p > 0.01 && (
-        <G>
-          <Ellipse cx={180} cy={level} rx={rx} ry={ry} fill="url(#water)" />
-          <Ellipse cx={180 - rx * 0.15} cy={level - ry * 0.4} rx={rx * 0.7} ry={ry * 0.3} fill="#ffffff" opacity={0.16} />
-          <Ripples x={180} y={level} w={rx * 0.85} t={t} />
-        </G>
-      )}
+      <G clipPath="url(#bowlClip)">
+        <Ellipse cx={180} cy={640} rx={114} ry={32} fill="url(#bowl)" />
+        {/* stone courses on the inner wall, so the empty bowl is never a blank hole */}
+        {[0.62, 0.86].map((q) => (
+          <Ellipse key={q} cx={180} cy={640 + (1 - q) * 14} rx={114 * q} ry={32 * q} fill="none" stroke="#6e665a" strokeWidth={1} opacity={0.22} />
+        ))}
+        <Ellipse cx={180} cy={612} rx={114} ry={14} fill="#5f574b" opacity={0.35} />
+        {p > 0.01 && (
+          <G>
+            <Ellipse cx={180} cy={level} rx={rx} ry={ry} fill="url(#water)" />
+            <Ellipse cx={180} cy={level} rx={rx} ry={ry} fill="none" stroke="#e6f7ff" strokeWidth={1.5} opacity={0.5} />
+            <Ellipse cx={180 - rx * 0.15} cy={level - ry * 0.35} rx={rx * 0.62} ry={ry * 0.26} fill="#ffffff" opacity={0.18} />
+            <Ripples x={180} y={level} w={rx * 0.8} t={t} />
+          </G>
+        )}
+      </G>
+      <Ellipse cx={180} cy={640} rx={114} ry={32} fill="none" stroke="#d8d0c0" strokeWidth={2} opacity={0.6} />
       <Path d="M50 640 Q 180 700 310 640 L 310 660 Q 180 720 50 660 Z" fill="url(#stone)" />
       <Path d="M50 640 Q 180 700 310 640" stroke="#d8d0c0" strokeWidth={2} fill="none" opacity={0.7} />
       <DropFall x={180} from={300} to={level} frac={frac} rx={rx * 0.35} />
-      {Array.from({ length: 16 }, (_, k) => {
-        const a = (k / 16) * Math.PI * 2;
-        return <Flower key={k} x={180 + Math.cos(a) * 148} y={650 + Math.sin(a) * 52} s={pop((p - (k / 16) * 0.9) / 0.08)} color={PETALS[k % 5]} />;
-      })}
+      {ring.filter((r) => !r.back).map(flower)}
       {/* overflow: a stream runs away at the end */}
       <Stream d="M300 650 C 330 670 320 700 350 720" width={9} t={t} opacity={sm(0.92, 1, p)} />
       <Birds t={t} show={sm(0.85, 1, p)} />
@@ -1766,6 +1790,344 @@ export const ROADS: Scene2D[] = (
   ] as [Dest, Tod, string, string, string][]
 ).map(([d, tod, en, bn, ar]) => S(`go_${d}`, en, bn, ar, road(d, tod), { surface: tod === 'night' ? 'night' : 'dusk', particles: 'none' }));
 
+/** a still pond at dawn: pads float in, then lotus flowers open one by one */
+function Lotus({ p, t }: Ctx) {
+  const pads = [
+    [110, 600, 1],
+    [230, 585, 0.9],
+    [170, 640, 1.2],
+    [80, 660, 1.1],
+    [280, 640, 1.05],
+    [140, 560, 0.75],
+    [250, 680, 1.25],
+    [60, 590, 0.8],
+    [300, 590, 0.85],
+    [200, 700, 1.3],
+  ] as const;
+  return (
+    <>
+      <Sky a={mix('#3a3a5a', '#f2c6a8', p)} b={mix('#6a6080', '#fff0d8', p)} />
+      <Sun x={250} y={480} r={22} color="#fff0d0" glow={0.3 + p * 0.7} />
+      <Hills y={500} color={mix('#3a4a4a', '#7aa088', p)} amp={26} />
+      <Sea y={520} color={mix('#2a3a52', '#7ab8c8', p)} t={t} sky={mix('#5a5a7a', '#ffe0c0', p)} />
+      {pads.map(([x, y, s], k) => {
+        const g = pop((p * 1.4 - k * 0.07) / 0.12);
+        if (g <= 0.01) return null;
+        const bob = Math.sin(t * 1.2 + k) * 1.5;
+        const open = sm(0.35 + k * 0.06, 0.5 + k * 0.06, p);
+        const r = 22 * s * g;
+        return (
+          <G key={k} transform={`translate(${x} ${y + bob})`}>
+            <Ellipse cx={2} cy={3} rx={r * 1.05} ry={r * 0.36} fill="#000000" opacity={0.12} />
+            <Path d={`M0 0 L ${r * 0.97} ${-r * 0.083} A ${r} ${r * 0.34} 0 1 0 ${r * 0.97} ${r * 0.083} Z`} fill="#4f9a4a" />
+            <Path d={`M0 0 L ${-r * 0.8} ${-r * 0.2} M0 0 L ${-r * 0.6} ${r * 0.22} M0 0 L ${r * 0.1} ${-r * 0.32}`} stroke="#3c7a3a" strokeWidth={1} opacity={0.6} />
+            {open > 0.01 && (
+              <G transform={`translate(${-r * 0.1} ${-4 * s}) scale(${s})`}>
+                {[-2, -1, 0, 1, 2].map((i) => (
+                  <Path
+                    key={i}
+                    d="M0 0 C -6 -6 -5 -16 0 -22 C 5 -16 6 -6 0 0 Z"
+                    fill={i === 0 ? '#ffd0e0' : '#f3a6c4'}
+                    stroke="#e07ca2"
+                    strokeWidth={0.6}
+                    transform={`rotate(${i * 26 * open}) scale(${0.6 + 0.4 * open})`}
+                  />
+                ))}
+                <Circle cx={0} cy={-6} r={3.2 * open} fill="#ffd34a" />
+              </G>
+            )}
+          </G>
+        );
+      })}
+      <Ripples x={170} y={620} w={70} t={t} />
+      <Birds t={t} show={sm(0.85, 1, p)} y={360} />
+    </>
+  );
+}
+
+/** a kite climbs higher with every count, its tail streaming in the wind */
+function Kite({ p, t }: Ctx) {
+  const h = sm(0, 1, p);
+  const kx = 150 + 60 * h + Math.sin(t * 1.3) * 10 * (0.4 + h);
+  const ky = 600 - 330 * h + Math.cos(t * 1.7) * 6;
+  const tilt = Math.sin(t * 1.3) * 10;
+  const hand = { x: 92, y: 640 };
+  const sag = 40 * (1 - h) + 18;
+  return (
+    <>
+      <Sky a={mix('#8ec6e8', '#5aa8e0', p)} b="#eaf6ff" />
+      <Sun x={290} y={250} r={20} color="#fff6d0" glow={0.6} />
+      <Clouds t={t} y={300} color="#ffffff" opacity={0.85} n={3} speed={9} />
+      <Hills y={600} color="#8cc070" amp={36} />
+      <Ground y={650} color="#76b25e" seed={7} />
+      <Path d={`M${hand.x} ${hand.y} Q ${(hand.x + kx) / 2 - 10} ${(hand.y + ky) / 2 + sag} ${kx} ${ky + 26}`} stroke="#ffffff" strokeWidth={1.1} fill="none" opacity={0.85} />
+      {/* tail: a row of bows swinging behind */}
+      {Array.from({ length: 6 }, (_, k) => {
+        const tx = kx - 6 - k * 9 + Math.sin(t * 3 + k * 0.9) * (4 + k);
+        const ty = ky + 40 + k * 12;
+        return (
+          <Path
+            key={k}
+            d={`M${tx - 5} ${ty - 3} L ${tx} ${ty} L ${tx - 5} ${ty + 3} Z M${tx + 5} ${ty - 3} L ${tx} ${ty} L ${tx + 5} ${ty + 3} Z`}
+            fill={k % 2 ? '#ffd34a' : '#ff6a5a'}
+          />
+        );
+      })}
+      <G transform={`translate(${kx} ${ky}) rotate(${tilt})`}>
+        <Path d="M0 -26 L 20 0 L 0 26 L -20 0 Z" fill="#2fb3b0" />
+        <Path d="M0 -26 L 20 0 L 0 0 Z" fill="#7fd8d0" />
+        <Path d="M0 0 L -20 0 L 0 26 Z" fill="#1f8a88" />
+        <Path d="M0 -26 L 0 26 M-20 0 L 20 0" stroke="#0f5a58" strokeWidth={1.2} />
+      </G>
+      {/* the one flying it, seen from behind on the hill */}
+      <G transform={`translate(${hand.x - 10} 652)`}>
+        <Ellipse cx={4} cy={2} rx={16} ry={4} fill="#000000" opacity={0.15} />
+        <Path d="M-9 0 L -7 -30 L 7 -30 L 9 0 Z" fill="#e8e0cc" />
+        <Circle cx={0} cy={-38} r={8} fill="#3a2a20" />
+        <Path d="M6 -26 L 12 -14" stroke="#e8e0cc" strokeWidth={4} strokeLinecap="round" />
+      </G>
+      <Birds t={t} show={sm(0.6, 1, p)} y={330} />
+    </>
+  );
+}
+
+/** a nest on a branch: the eggs crack one by one, and at the end the mother comes home */
+function Nest({ p, t, n }: Ctx) {
+  const eggs = [
+    [158, 0],
+    [180, 1],
+    [202, 2],
+  ] as const;
+  const back = sm(0.9, 1, p);
+  return (
+    <>
+      <Sky a={mix('#c8d8e0', '#a8d8f2', p)} b="#f4f0e2" />
+      <Clouds t={t} y={300} color="#ffffff" opacity={0.6} n={2} />
+      <Hills y={640} color="#a8c898" amp={24} />
+      {/* leaves behind */}
+      {Array.from({ length: 14 }, (_, k) => (
+        <Ellipse
+          key={k}
+          cx={40 + rnd(k + 9) * 280}
+          cy={430 + rnd(k + 19) * 120}
+          rx={16}
+          ry={7}
+          fill={k % 2 ? '#6aa850' : '#5a9a44'}
+          transform={`rotate(${rnd(k) * 180} ${40 + rnd(k + 9) * 280} ${430 + rnd(k + 19) * 120})`}
+        />
+      ))}
+      <Path d="M-10 610 C 80 590 200 600 380 560" stroke="#6b4a2e" strokeWidth={16} fill="none" strokeLinecap="round" />
+      <Path d="M-10 604 C 80 584 200 594 380 554" stroke="#8a6440" strokeWidth={4} fill="none" opacity={0.6} />
+      {/* nest */}
+      <Ellipse cx={180} cy={600} rx={62} ry={22} fill="#7a5a36" />
+      {Array.from({ length: 22 }, (_, k) => {
+        const a = (k / 22) * Math.PI;
+        return (
+          <Path
+            key={k}
+            d={`M${180 - 62 + k * 5.8} ${598 + Math.sin(a * 3) * 3} q 14 ${8 - (k % 3) * 4} 26 ${-2 + (k % 2) * 4}`}
+            stroke={k % 2 ? '#a07a48' : '#5e4226'}
+            strokeWidth={2}
+            fill="none"
+          />
+        );
+      })}
+      <Ellipse cx={180} cy={588} rx={48} ry={12} fill="#4a3420" />
+      {eggs.map(([x, i]) => {
+        const g = cl(p * 3 - i);
+        const crack = sm(0.3, 0.75, g);
+        const out = sm(0.75, 1, g);
+        const hop = out > 0 ? Math.abs(Math.sin(t * 6 + i)) * 3 * out : 0;
+        const wob = g > 0.05 && g < 0.75 ? Math.sin(t * 10 + i * 2 + n) * 6 * crack : 0;
+        return (
+          <G key={i}>
+            {out < 1 && (
+              <G transform={`rotate(${wob} ${x} 590)`} opacity={1 - out}>
+                <Ellipse cx={x} cy={578} rx={11} ry={14} fill="#dfe9ef" />
+                <Ellipse cx={x - 3} cy={572} rx={3.5} ry={5} fill="#ffffff" opacity={0.7} />
+                {crack > 0.05 && <Path d={`M${x - 10} 578 l 5 -4 l 4 5 l 5 -6 l 5 5`} stroke="#6a7a84" strokeWidth={1.2} fill="none" opacity={crack} />}
+              </G>
+            )}
+            {out > 0 && (
+              <G transform={`translate(${x} ${584 - hop}) scale(${0.6 + 0.4 * out})`}>
+                <Ellipse cx={0} cy={0} rx={11} ry={10} fill="#f6d36a" />
+                <Circle cx={0} cy={-12} r={7.5} fill="#f8dc7a" />
+                <Circle cx={-2.5} cy={-13} r={1.4} fill="#2a2018" />
+                <Circle cx={2.5} cy={-13} r={1.4} fill="#2a2018" />
+                <Path d={`M-3 -9 L 0 ${-4 - Math.abs(Math.sin(t * 8 + i)) * 3} L 3 -9 Z`} fill="#ff8a3a" />
+                <Path d="M-6 -4 L -12 -2 M6 -4 L 12 -2" stroke="#e8c050" strokeWidth={3} strokeLinecap="round" />
+              </G>
+            )}
+          </G>
+        );
+      })}
+      {/* the mother flies in with food */}
+      {back > 0.01 && (
+        <G transform={`translate(${380 - 150 * back} ${420 + 130 * back})`}>
+          <Ellipse cx={0} cy={0} rx={18} ry={11} fill="#8a5a3a" />
+          <Circle cx={14} cy={-8} r={8} fill="#8a5a3a" />
+          <Ellipse cx={14} cy={-5} rx={5} ry={4} fill="#e8a070" />
+          <Circle cx={16} cy={-10} r={1.6} fill="#1a1410" />
+          <Path d="M21 -8 L 28 -6 L 21 -4 Z" fill="#e8a020" />
+          <Path d={`M-4 -4 Q -18 ${-24 - Math.sin(t * 14) * 10} -32 -10`} stroke="#6a4028" strokeWidth={6} fill="none" strokeLinecap="round" />
+        </G>
+      )}
+    </>
+  );
+}
+
+/** an orchard tree: blossoms, green fruit, then ripe fruit gathered into a basket */
+function Orchard({ p, t }: Ctx) {
+  const fruits = Array.from({ length: 22 }, (_, k) => {
+    const a = rnd(k + 40) * Math.PI * 2;
+    const r = Math.sqrt(rnd(k + 41)) * 78;
+    return { k, x: 180 + Math.cos(a) * r, y: 470 + Math.sin(a) * r * 0.75 };
+  });
+  const picked = Math.floor(sm(0.75, 1, p) * 10);
+  return (
+    <>
+      <Sky a={mix('#b8d8ea', '#8fcbee', p)} b="#f6f4e4" />
+      <Sun x={70} y={320} r={20} color="#fff3c8" glow={0.4 + p * 0.6} />
+      <Clouds t={t} y={290} color="#ffffff" opacity={0.7} n={2} />
+      <Hills y={590} color="#a6c890" amp={34} />
+      <Ground y={630} color="#7db466" seed={9} />
+      <Tree x={58} y={630} s={1} c1="#5e9c48" c2="#78b45a" sway={Math.sin(t) * 1.5} />
+      <Tree x={312} y={636} s={1.1} c1="#5e9c48" c2="#78b45a" sway={Math.sin(t + 1) * 1.5} />
+      {/* the big tree */}
+      <Ellipse cx={186} cy={634} rx={70} ry={10} fill="#000000" opacity={0.15} />
+      <Path d="M170 634 C 172 590 168 560 160 530 L 176 528 C 182 560 188 590 192 634 Z" fill="#6b4a2e" />
+      <Path d="M176 560 C 196 540 214 530 236 520" stroke="#6b4a2e" strokeWidth={8} fill="none" strokeLinecap="round" />
+      <Ellipse cx={184} cy={474} rx={98} ry={80} fill="#4e8a3e" />
+      <Circle cx={146} cy={462} r={52} fill="#5e9c48" />
+      <Circle cx={222} cy={466} r={54} fill="#5a9644" />
+      <Circle cx={182} cy={430} r={46} fill="#6aaa52" />
+      <Circle cx={162} cy={418} r={20} fill="#8cc472" opacity={0.6} />
+      {fruits.map(({ k, x, y }) => {
+        if (k < picked) return null;
+        const bloom = sm(k * 0.012, 0.15 + k * 0.012, p);
+        const grow = sm(0.2 + k * 0.01, 0.5 + k * 0.01, p);
+        const ripe = sm(0.45 + k * 0.008, 0.72 + k * 0.008, p);
+        if (bloom <= 0.01) return null;
+        return grow < 0.05 ? (
+          <G key={k}>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <Circle key={i} cx={x + Math.cos(i * 1.26) * 5 * bloom} cy={y + Math.sin(i * 1.26) * 5 * bloom} r={4.2 * bloom} fill="#ffe4ee" />
+            ))}
+            <Circle cx={x} cy={y} r={2.4 * bloom} fill="#f0b040" />
+          </G>
+        ) : (
+          <G key={k}>
+            <Circle cx={x} cy={y} r={3 + 5 * grow} fill={mix('#9acb50', '#e8402e', ripe)} />
+            <Circle cx={x - 2 * grow} cy={y - 2 * grow} r={1.6 * grow} fill="#ffffff" opacity={0.5} />
+            <Path d={`M${x} ${y - 3 - 5 * grow} l 2 -4`} stroke="#5a3a22" strokeWidth={1.2} />
+          </G>
+        );
+      })}
+      {/* basket fills as fruit is picked */}
+      <G transform="translate(250 650)">
+        <Ellipse cx={0} cy={14} rx={34} ry={6} fill="#000000" opacity={0.16} />
+        {Array.from({ length: picked }, (_, i) => (
+          <Circle key={i} cx={-20 + (i % 5) * 10} cy={-4 - Math.floor(i / 5) * 8} r={6} fill="#e0402e" />
+        ))}
+        <Path d="M-30 -4 L 30 -4 L 24 14 L -24 14 Z" fill="#b8864a" />
+        <Path d="M-27 2 L 27 2 M-25 8 L 25 8" stroke="#8a6034" strokeWidth={1.5} />
+        <Path d="M-26 -4 Q 0 -36 26 -4" stroke="#8a6034" strokeWidth={3} fill="none" />
+      </G>
+      <Birds t={t} show={sm(0.9, 1, p)} />
+    </>
+  );
+}
+
+/** a masjid rises brick by brick: walls, arches, the dome, the minaret, then its lamps */
+function Masjid({ p, t }: Ctx) {
+  const walls = sm(0, 0.5, p);
+  const dome = sm(0.5, 0.72, p);
+  const minaret = sm(0.62, 0.85, p);
+  const lit = sm(0.88, 1, p);
+  const rows = 12;
+  const shown = walls * rows;
+  const brick = 14;
+  return (
+    <>
+      <Sky a={mix('#e8b890', '#24305a', lit)} b={mix('#fff0d8', '#f0a070', lit)} />
+      <Sun x={70} y={360 + lit * 330} r={22} color="#ffe0a0" glow={0.6 - lit * 0.4} />
+      {lit > 0.2 &&
+        Array.from({ length: 14 }, (_, k) => (
+          <Circle key={k} cx={rnd(k + 60) * W} cy={190 + rnd(k + 61) * 160} r={1 + rnd(k) * 1.2} fill="#ffffff" opacity={lit * (0.5 + 0.5 * Math.sin(t * 2 + k))} />
+        ))}
+      <Hills y={600} color={mix('#c8a878', '#3a3a50', lit)} amp={20} />
+      <Ground y={640} color={mix('#d8c090', '#5a5060', lit)} tufts={6} seed={11} />
+      {/* scaffold while it is being built */}
+      {walls < 1 && <Path d="M88 640 L 88 470 M272 640 L 272 470 M84 560 L 276 560 M84 500 L 276 500" stroke="#8a6a44" strokeWidth={3} opacity={0.7 * (1 - dome)} />}
+      {/* walls, row by row from the ground up */}
+      {Array.from({ length: rows }, (_, r) => {
+        const f = cl(shown - r);
+        if (f <= 0) return null;
+        const y = 640 - (r + 1) * brick;
+        const n = 8;
+        return (
+          <G key={r}>
+            {Array.from({ length: n }, (_, c) => {
+              const bf = cl(f * n - c);
+              if (bf <= 0) return null;
+              const x = 100 + c * 20 - (r % 2) * 10;
+              const x0 = Math.max(100, x);
+              const x1 = Math.min(260, x + 20);
+              if (x1 <= x0) return null;
+              return <Rect key={c} x={x0} y={y + (1 - bf) * -8} width={x1 - x0 - 1.2} height={brick - 1.2} fill={(r + c) % 3 ? '#efe2c8' : '#e2d2b2'} opacity={bf} />;
+            })}
+          </G>
+        );
+      })}
+      {/* door and windows show once the walls are up */}
+      {walls > 0.55 && (
+        <G opacity={sm(0.55, 0.8, walls)}>
+          <Path d="M164 640 L 164 586 Q 180 562 196 586 L 196 640 Z" fill={mix('#6a4a30', '#ffcf6a', lit)} />
+          {[124, 236].map((x) => (
+            <Path key={x} d={`M${x - 10} 600 L ${x - 10} 574 Q ${x} 560 ${x + 10} 574 L ${x + 10} 600 Z`} fill={mix('#6a5a48', '#ffd27a', lit)} />
+          ))}
+        </G>
+      )}
+      {/* dome grows up from the roof */}
+      {dome > 0.01 && (
+        <G>
+          <Rect x={96} y={466} width={168} height={8} fill="#d8c8a8" opacity={dome} />
+          <Path d={`M120 466 C 120 ${466 - 80 * dome} 240 ${466 - 80 * dome} 240 466 Z`} fill="#e8eef0" />
+          <Path d={`M180 ${466 - 60 * dome} C 210 ${466 - 58 * dome} 236 ${466 - 30 * dome} 240 466 L 210 466 Z`} fill="#c8d4da" opacity={0.6} />
+          {dome > 0.9 && <Path d="M180 406 L 180 390" stroke="#d8b040" strokeWidth={2} />}
+          {dome > 0.9 && <Path d="M186 386 A 6 6 0 1 1 186 376 A 4.5 4.5 0 1 0 186 386 Z" fill="#e8c050" />}
+        </G>
+      )}
+      {/* minaret */}
+      {minaret > 0.01 && (
+        <G>
+          <Rect x={274} y={640 - 200 * minaret} width={22} height={200 * minaret} fill="#efe2c8" />
+          <Rect x={274} y={640 - 200 * minaret} width={7} height={200 * minaret} fill="#ffffff" opacity={0.35} />
+          {minaret > 0.8 && (
+            <G>
+              <Rect x={268} y={440} width={34} height={8} fill="#d8c8a8" />
+              <Path d="M276 440 Q 285 410 294 440 Z" fill="#e8eef0" />
+              <Circle cx={285} cy={470} r={3} fill={mix('#6a5a48', '#ffd27a', lit)} />
+            </G>
+          )}
+        </G>
+      )}
+      {/* lamps along the front at the end */}
+      {lit > 0.01 &&
+        Array.from({ length: 7 }, (_, k) => {
+          const x = 70 + k * 37;
+          const on = sm(k / 7, (k + 1) / 7, lit);
+          return (
+            <G key={k}>
+              <Circle cx={x} cy={660} r={12} fill="#ffd27a" opacity={on * 0.25} />
+              <Circle cx={x} cy={660} r={3.5} fill="#ffe8a8" opacity={on} />
+            </G>
+          );
+        })}
+    </>
+  );
+}
+
 export const SCENES_2D: Scene2D[] = [
   S('bloom', 'A Flower Opens', 'একটি ফুল ফোটে', 'زهرة تتفتح', Bloom, { surface: 'river', particles: 'none' }),
   S('ashes', 'From Ashes to Green', 'ছাই থেকে সবুজ', 'من الرماد إلى الخضرة', Ashes, { surface: 'lava', particles: 'embers' }),
@@ -1790,4 +2152,9 @@ export const SCENES_2D: Scene2D[] = [
   S('butterflies', 'Out of the Cocoons', 'গুটি থেকে প্রজাপতি', 'من الشرانق', Butterflies, { surface: 'river', particles: 'none' }),
   S('waterfall', 'The Waterfall Wakes', 'জলপ্রপাত জেগে ওঠে', 'الشلال يستيقظ', Waterfall, { surface: 'river', particles: 'none' }),
   S('garden3', 'Three Flowers', 'তিনটি ফুল', 'ثلاث زهرات', Garden3, { surface: 'river', particles: 'none' }),
+  S('lotus', 'The Lotus Pond', 'পদ্মপুকুর', 'بركة اللوتس', Lotus, { surface: 'river', particles: 'none' }),
+  S('kite', 'The Kite Climbs', 'ঘুড়ি ওড়ে', 'الطائرة الورقية تعلو', Kite, { surface: 'dusk', particles: 'none' }),
+  S('nest', 'The Nest Hatches', 'বাসায় ছানা ফোটে', 'العش يفقس', Nest, { surface: 'river', particles: 'none' }),
+  S('orchard', 'The Orchard Ripens', 'ফলের বাগান পাকে', 'البستان ينضج', Orchard, { surface: 'desert', particles: 'none' }),
+  S('masjid', 'A Masjid, Brick by Brick', 'ইটে ইটে মসজিদ', 'مسجد لبنة لبنة', Masjid, { surface: 'dusk', particles: 'none' }),
 ];

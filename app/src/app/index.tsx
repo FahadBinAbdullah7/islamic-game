@@ -20,7 +20,8 @@ import { addDays, dateKey, fromKey, HIJRI_MONTHS, startOfDay } from '@/lib/hijri
 import { useT, type StrKey } from '@/lib/i18n';
 import { moonAt } from '@/lib/moon';
 import { computeStreak, currentPrayerDay, fmtDuration, fmtTime, slotsFor, slotState, WAQT_NAMES, type SlotState, type WaqtId } from '@/lib/prayer';
-import { dayId, todaysDuas } from '@/content/today';
+import { dayId } from '@/content/today';
+import { useTodaysDuas } from '@/lib/todayDuas';
 import { useApp, usePrayerCall, usePrayerSettings } from '@/lib/store';
 
 function useNow(ms = 30_000) {
@@ -120,8 +121,24 @@ function Onboarding() {
   );
 }
 
-// the moon greets you once per launch
-let moonShownThisLaunch = false;
+/**
+ * The moon greets you at most three times a day: on the first open in the morning
+ * (before noon), at midday (until 6 pm) and at night. Opening again in the same part
+ * of the day goes straight home.
+ */
+const dayPart = (d: Date) => (d.getHours() < 12 ? 'morning' : d.getHours() < 18 ? 'midday' : 'night');
+function moonDue(): boolean {
+  const d = new Date();
+  const seen = useApp.getState().moonSeen;
+  return !(seen?.day === dayId(d) && seen.parts.includes(dayPart(d)));
+}
+function markMoonSeen() {
+  const d = new Date();
+  const day = dayId(d);
+  const seen = useApp.getState().moonSeen;
+  const parts = seen?.day === day ? seen.parts : [];
+  if (!parts.includes(dayPart(d))) useApp.getState().set({ moonSeen: { day, parts: [...parts, dayPart(d)] } });
+}
 
 // the features the guided tour points at (one home screen, so a module registry is enough)
 const anchors: Record<string, Measurable | null> = {};
@@ -168,7 +185,8 @@ function Home() {
   const jarCount = useApp((x) => x.jar?.duas.length ?? 0);
   const jarDuas = useApp((x) => x.jar?.duas);
   const jarNudgeAt = useApp((x) => x.jarNudgeAt);
-  const todayRead = recited?.day === dayId() ? todaysDuas().filter((id) => recited.ids.includes(id)).length : 0;
+  const todayList = useTodaysDuas();
+  const todayRead = recited?.day === dayId() ? todayList.filter((id) => recited.ids.includes(id)).length : 0;
   const garden = useApp((x) => x.garden);
   const location = useApp((x) => x.location);
   const moonView = useApp((x) => x.moonView);
@@ -203,11 +221,11 @@ function Home() {
   }, [setApp]);
   const now = useNow();
   // not when a prayer alarm opened the app: the prayer screen comes first
-  const [showMoon, setShowMoon] = useState(() => moonOnOpen && !moonShownThisLaunch && !usePrayerCall.getState().call);
-  const closeMoon = () => {
-    moonShownThisLaunch = true;
-    setShowMoon(false);
-  };
+  const [showMoon, setShowMoon] = useState(() => moonOnOpen && moonDue() && !usePrayerCall.getState().call);
+  useEffect(() => {
+    if (showMoon) markMoonSeen();
+  }, [showMoon]);
+  const closeMoon = () => setShowMoon(false);
 
   const pDay = currentPrayerDay(now, settings);
   const pKey = dateKey(pDay);

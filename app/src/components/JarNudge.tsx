@@ -2,23 +2,23 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { C, DuaBlock, Txt } from './ui';
-import { JAR_CATS, weekDua, type JarCat } from '@/content/jar';
+import { weekDua, type JarCat } from '@/content/jar';
 import { fromKey } from '@/lib/hijri';
 import { useT } from '@/lib/i18n';
 import { useApp, type JarDua } from '@/lib/store';
 
-/** days between reminders: about twice a week */
-const EVERY = 3;
+/** days between reminders: once a day */
+const EVERY = 1;
 const dayNo = (key: string) => Math.round(fromKey(key).getTime() / 86_400_000);
 
 /**
- * Which sealed kind to remind about today, if a reminder is due: every few days while any dua is
- * still waiting. Only the kind is named, never the dua's own words.
+ * Which sealed kind to remind about today, if a reminder is due: once a day while any dua is
+ * still waiting. Nothing about the dua is shown: not its words, not its kind.
  */
 export function jarNudgeDue(duas: JarDua[], nudgeAt: string, today: string): JarCat | null {
   const waiting = duas.filter((d) => d.status === 'waiting');
   if (!waiting.length) return null;
-  // the first reminder comes a few days after the newest dua was sealed
+  // the first reminder comes the day after the newest dua was sealed
   const from = nudgeAt || waiting.reduce((a, d) => (d.at > a ? d.at : a), '');
   if (dayNo(today) - dayNo(from) < EVERY) return null;
   const cats = [...new Set(waiting.map((d) => d.cat))].sort();
@@ -26,11 +26,10 @@ export function jarNudgeDue(duas: JarDua[], nudgeAt: string, today: string): Jar
 }
 
 export function JarNudge({ cat, today }: { cat: JarCat; today: string }) {
-  const { t, l } = useT();
+  const { t } = useT();
   const setApp = useApp((x) => x.set);
   const recite = useApp((x) => x.recite);
-  const c = JAR_CATS.find((x) => x.id === cat);
-  const dua = weekDua(cat, Math.floor(dayNo(today) / 7));
+  const dua = weekDua(cat, dayNo(today));
   const v = useState(() => new Animated.Value(0))[0];
   useEffect(() => {
     Animated.spring(v, { toValue: 1, friction: 7, tension: 50, useNativeDriver: true }).start();
@@ -55,10 +54,10 @@ export function JarNudge({ cat, today }: { cat: JarCat; today: string }) {
         >
           <ScrollView contentContainerStyle={{ gap: 12 }} style={{ maxHeight: 560 }}>
             <View style={{ alignItems: 'center' }}>
-              <Text style={{ fontSize: 44 }}>{c?.icon ?? '🫙'}</Text>
+              <Text style={{ fontSize: 44 }}>🫙</Text>
               <Text style={j.title}>{t('jarNudgeTitle')}</Text>
             </View>
-            <Txt style={j.txt}>{t('jarNudgeText', { k: c ? l(c.label) : '' })}</Txt>
+            <Txt style={j.txt}>{t('jarNudgeText')}</Txt>
             <View style={j.duaBox}>
               <DuaBlock id={dua} compact />
             </View>
