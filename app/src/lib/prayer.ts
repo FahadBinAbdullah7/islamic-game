@@ -1,5 +1,5 @@
 import { CalculationMethod, Coordinates, Madhab, PrayerTimes } from 'adhan';
-import type { L10n } from './i18n';
+import type { L10n, Lang } from './i18n';
 import { addDays, dateKey, startOfDay } from './hijri';
 
 export type WaqtId = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
@@ -66,8 +66,7 @@ export function currentPrayerDay(now: Date, s: PrayerSettings): Date {
 }
 
 export type SlotState = 'locked' | 'open' | 'missed';
-export const slotState = (slot: Slot, now: Date): SlotState =>
-  now < slot.start ? 'locked' : now < slot.end ? 'open' : 'missed';
+export const slotState = (slot: Slot, now: Date): SlotState => (now < slot.start ? 'locked' : now < slot.end ? 'open' : 'missed');
 
 export type Completion = 'on_time' | 'late';
 export type History = Record<string, Partial<Record<WaqtId, Completion>>>;
@@ -118,8 +117,22 @@ export const CITIES: { label: string; lat: number; lng: number }[] = [
   { label: 'Toronto', lat: 43.6532, lng: -79.3832 },
 ];
 
-export const fmtTime = (d: Date) =>
-  `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+/**
+ * A time of day the way people say it: "7:05 PM", never "19:05". Bangla names the part of
+ * the day ("সন্ধ্যা 7:05"), Arabic adds ص/م. Wrap in n() to get the language's digits.
+ */
+export function clock12(minutes: number, lang: Lang = 'en'): string {
+  const m = ((Math.round(minutes) % 1440) + 1440) % 1440;
+  const h = Math.floor(m / 60);
+  const hm = `${h % 12 || 12}:${String(m % 60).padStart(2, '0')}`;
+  if (lang === 'bn') return `${h >= 4 && h < 12 ? 'সকাল' : h >= 12 && h < 15 ? 'দুপুর' : h >= 15 && h < 18 ? 'বিকাল' : h >= 18 && h < 20 ? 'সন্ধ্যা' : 'রাত'} ${hm}`;
+  if (lang === 'ar') return `${hm} ${h < 12 ? 'ص' : 'م'}`;
+  return `${hm} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
+export const fmtTime = (d: Date, lang: Lang = 'en') => clock12(d.getHours() * 60 + d.getMinutes(), lang);
+/** minutes after midnight of a Date */
+export const minutesOf = (d: Date) => d.getHours() * 60 + d.getMinutes();
 
 export const fmtDuration = (ms: number) => {
   const m = Math.max(0, Math.round(ms / 60000));

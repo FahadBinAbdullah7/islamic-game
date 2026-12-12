@@ -158,13 +158,13 @@ function WaqtGameScreen() {
 
       <SafeAreaView style={st.mute} pointerEvents="box-none">
         <Pressable onPress={() => setApp({ sound: !sound })} hitSlop={14} accessibilityLabel={t(sound ? 'soundOff' : 'soundOn')}>
-          <Text style={{ color: '#fff', fontSize: 20, opacity: 0.8 }}>{sound ? '🔊' : '🔇'}</Text>
+          <Text style={st.icon}>{sound ? '🔊' : '🔇'}</Text>
         </Pressable>
       </SafeAreaView>
 
       <SafeAreaView style={st.close} pointerEvents="box-none">
         <Pressable onPress={() => router.back()} hitSlop={14} accessibilityLabel={t('back')}>
-          <Text style={{ color: '#fff', fontSize: 26, opacity: 0.8 }}>×</Text>
+          <Text style={[st.icon, { fontSize: 24 }]}>×</Text>
         </Pressable>
       </SafeAreaView>
 
@@ -190,14 +190,29 @@ function WaqtGameScreen() {
 
 const shadow = { textShadowColor: 'rgba(0,0,0,0.65)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 1 } };
 const st = StyleSheet.create({
-  waqt: { color: C.gold, opacity: 0.95, fontSize: 12, fontWeight: '700', letterSpacing: 1.2, textAlign: 'center', marginTop: 16, ...shadow },
+  // a dark pill behind text drawn over the picture, so it reads on bright skies and dark nights alike
+  waqt: {
+    color: C.gold,
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+    textAlign: 'center',
+    marginTop: 14,
+    maxWidth: '78%',
+    backgroundColor: 'rgba(12,14,20,0.62)',
+    paddingHorizontal: 14,
+    paddingVertical: 5,
+    borderRadius: 14,
+    overflow: 'hidden',
+    alignSelf: 'center',
+  },
   card: {
     marginHorizontal: 22,
     marginTop: 10,
     paddingVertical: 10,
     paddingHorizontal: 16,
     borderRadius: 22,
-    backgroundColor: 'rgba(8,10,14,0.42)',
+    backgroundColor: 'rgba(8,10,14,0.58)',
     borderWidth: 1,
     borderColor: 'rgba(243,223,176,0.35)',
     alignItems: 'center',
@@ -232,9 +247,21 @@ const st = StyleSheet.create({
   tickOn: { backgroundColor: 'rgba(90,60,20,0.55)' },
   hintWrap: { alignItems: 'center', marginBottom: 36, gap: 2 },
   hintHand: { fontSize: 28 },
-  hint: { color: '#fff', textAlign: 'center', opacity: 0.95, fontSize: 15, fontWeight: '600', ...shadow },
-  close: { position: 'absolute', top: 0, right: 0, padding: 18 },
-  mute: { position: 'absolute', top: 0, left: 0, padding: 18 },
+  hint: {
+    color: '#fff',
+    textAlign: 'center',
+    fontSize: 15,
+    fontWeight: '600',
+    backgroundColor: 'rgba(12,14,20,0.62)',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 14,
+    overflow: 'hidden',
+    alignSelf: 'center',
+  },
+  icon: { color: '#fff', fontSize: 18, width: 38, height: 38, lineHeight: 38, textAlign: 'center', borderRadius: 19, overflow: 'hidden', backgroundColor: 'rgba(12,14,20,0.55)' },
+  close: { position: 'absolute', top: 0, right: 0, padding: 14 },
+  mute: { position: 'absolute', top: 0, left: 0, padding: 14 },
   overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
   panel: { backgroundColor: C.card, margin: 16, marginBottom: 40, borderRadius: 22, padding: 22, gap: 12, borderWidth: 1, borderColor: 'rgba(243,223,176,0.3)' },
   doneTitle: { color: C.gold, fontSize: 22, fontWeight: '700', textAlign: 'center' },

@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { JarCat, JarStatus } from '@/content/jar';
+import { fullRoutine, type Routine } from '@/content/routine';
 import { dayId } from '@/content/today';
 import type { Lang } from './i18n';
 import type { Completion, History, MethodId, PrayerSettings, WaqtId } from './prayer';
@@ -25,7 +26,7 @@ const OCCASION_ITEM: Record<string, GardenKind> = {
 };
 const DAY_REWARDS: GardenKind[] = ['lantern', 'bench', 'stream'];
 
-export type Routine = { place: 'work' | 'school'; days: number[]; start: number; end: number };
+export type { Routine } from '@/content/routine';
 
 type State = {
   lang: Lang;
@@ -269,7 +270,14 @@ export const useApp = create<State>()(
           }),
         );
         setTimeout(
-          () => useApp.setState({ storyRead: keep(state.storyRead, week), storyPicks: keep(state.storyPicks, week), checkins: keep(state.checkins, week), eventAlerts: alerts }),
+          () =>
+            useApp.setState({
+              storyRead: keep(state.storyRead, week),
+              storyPicks: keep(state.storyPicks, week),
+              checkins: keep(state.checkins, week),
+              eventAlerts: alerts,
+              routine: fullRoutine(state.routine),
+            }),
           0,
         );
       },

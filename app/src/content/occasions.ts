@@ -1,4 +1,7 @@
-import type { L10n } from '@/lib/i18n';
+import { num, type L10n } from '@/lib/i18n';
+import { clock12, type WaqtId } from '@/lib/prayer';
+import type { Routine } from './routine';
+import { FAJR_CHOICE, prayerChoice, type Where } from './salahScenes';
 import { addDays, toHijri, type Hijri } from '@/lib/hijri';
 import { CHOICES, type Choice } from './choices';
 import { DAY_EVENTS } from './dayEvents';
@@ -58,34 +61,121 @@ export type DayStory = {
   scenes: string[];
   occasions: OccasionId[];
   hijri: Hijri;
+  /** on a routine day, the time of each step: "scene:id" / "choice:id" → minutes after midnight */
+  clock: Record<string, number>;
 };
 
-/** Assemble the day for a date: the template, that day's occasions, and the choices made so far. */
-/** the user's week, as the story needs it (see Routine in the store) */
-export type DayRoutine = { place: 'work' | 'school'; days: number[]; start: number; end: number };
+/** the routine as the story reads it (see content/routine.ts) */
+export type DayRoutine = Routine;
 
-/** Is today one of the routine's days (and not Eid)? Then the morning is already decided. */
-export function routineToday(date: Date, routine: DayRoutine | null | undefined) {
+/** Is today one of the routine's days? Then its usual place is offered first, with its hours. */
+export function routineToday(date: Date, routine: Routine | null | undefined) {
   return routine && routine.days.includes(date.getDay()) ? routine : null;
 }
 
-export function buildDayStory(date: Date, hijriOffset: number, picks: Record<string, string> = {}, moments: string[] = [], routine: DayRoutine | null = null): DayStory {
+/** prayer start times of the day, in minutes after midnight */
+export type DayTimes = Record<WaqtId, number>;
+const DEFAULT_TIMES: DayTimes = { fajr: 5 * 60, dhuhr: 12 * 60 + 10, asr: 15 * 60 + 40, maghrib: 17 * 60 + 40, isha: 19 * 60 + 10 };
+
+const both = (m: number): L10n => ({ en: clock12(m, 'en'), bn: num(clock12(m, 'bn'), 'bn'), ar: num(clock12(m, 'ar'), 'ar') });
+const span = (a: number, b: number): L10n => {
+  const x = both(a);
+  const y = both(b);
+  return { en: `${x.en} – ${y.en}`, bn: `${x.bn} – ${y.bn}`, ar: `${x.ar} – ${y.ar}` };
+};
+
+/**
+ * The day as a timeline, when it is spent the usual way: wake, Fajr, shower, dress, out of
+ * the door, work, the prayers at their real times, lunch, a free moment of dhikr, home, the
+ * evening after 7 pm, sleep. Entries starting with '#' only mark a part of the day (where the
+ * day's own events go) and are not shown.
+ */
+function timedDay(r: Routine, T: DayTimes): [string, number][] {
+  const out: [string, number][] = [
+    ['wake', r.wake],
+    ['?pray_fajr', r.wake + 1],
+    ['toilet', r.wake + 5],
+    ['wudu', Math.max(r.wake + 10, r.ready - 10)],
+    ['dress', r.ready],
+    ['mirror', r.ready + 5],
+    ['?morning', r.place === 'home' ? r.start : r.leave],
+    [r.place === 'home' ? '?midday' : `?break_${r.place}`, r.lunch],
+    ['dhikr_break', r.lunch + 40],
+    ['#midday', r.lunch + 41],
+    ['#afternoon', r.end - 1],
+  ];
+  if (r.place === 'home') out.push(['#home', r.end]);
+  else out.push([r.place === 'work' ? 'work_end' : 'school_end', r.end], ['home', r.home]);
+  const evening = Math.max(r.home + 15, 19 * 60);
+  out.push(['?evening', evening < r.sleep ? evening : r.home + 15], ['sleep', r.sleep]);
+  for (const w of ['dhuhr', 'asr', 'maghrib', 'isha'] as WaqtId[]) if (T[w] > r.wake && T[w] < r.sleep) out.push([`?pray_${w}`, T[w]]);
+  // stable sort: the order above breaks ties
+  return out
+    .map((x, i) => [x, i] as const)
+    .sort((a, b) => a[0][1] - b[0][1] || a[1] - b[1])
+    .map((x) => x[0]);
+}
+
+/** where the player is at a minute of a routine day */
+export function whereAt(r: Routine, m: number): Where {
+  if (r.place === 'home') return 'home';
+  if (m < r.leave || m >= r.home) return 'home';
+  if (m >= r.start && m < r.end) return r.place;
+  return 'way';
+}
+
+/** Assemble the day for a date: the template (or the routine's timeline), that day's occasions, and the choices made so far. */
+export function buildDayStory(
+  date: Date,
+  hijriOffset: number,
+  picks: Record<string, string> = {},
+  moments: string[] = [],
+  routine: Routine | null = null,
+  times: DayTimes = DEFAULT_TIMES,
+): DayStory {
   const hijri = toHijri(date, hijriOffset);
   const occ = occasionsOn(date, hijri);
-  let day = [...DAY_TEMPLATE];
   const has = (x: OccasionId) => occ.includes(x);
-  const after = (anchor: string, ...ids: string[]) => {
+  const eid = has('eid_fitr') || has('eid_adha');
+  const fasting = !eid && (has('ramadan') || has('white_days') || has('arafah') || has('ashura'));
+
+  // a workday, school day or day at home from the routine, when the player spends it that way
+  const rt = eid ? null : routineToday(date, routine);
+  const onRoutine = !!rt && picks.morning === rt.place;
+  const clock: Record<string, number> = {};
+  let day: string[];
+  if (rt && onRoutine) {
+    const tl = timedDay(rt, times);
+    day = tl.map((x) => x[0]);
+    for (const [id, m] of tl) clock[id.startsWith('?') ? `choice:${id.slice(1)}` : `scene:${id}`] = m;
+  } else {
+    day = [...DAY_TEMPLATE];
+    // before the morning is chosen, a routine day still shows its morning hours
+    if (rt) {
+      clock['scene:wake'] = rt.wake;
+      clock['choice:pray_fajr'] = rt.wake + 1;
+      clock['scene:toilet'] = rt.wake + 5;
+      clock['scene:wudu'] = Math.max(rt.wake + 10, rt.ready - 10);
+      clock['scene:dress'] = rt.ready;
+      clock['scene:mirror'] = rt.ready + 5;
+      clock['choice:morning'] = rt.place === 'home' ? rt.start : rt.leave;
+    }
+  }
+
+  // a missing anchor falls back to its marker ('?midday' → '#midday'), then to the end
+  const at = (anchor: string) => {
     const i = day.indexOf(anchor);
+    return i !== -1 ? i : day.indexOf(`#${anchor.replace('?', '')}`);
+  };
+  const after = (anchor: string, ...ids: string[]) => {
+    const i = at(anchor);
     day.splice(i === -1 ? day.length : i + 1, 0, ...ids);
   };
   const before = (anchor: string, ...ids: string[]) => {
-    const i = day.indexOf(anchor);
+    const i = at(anchor);
     day.splice(i === -1 ? day.length : i, 0, ...ids);
   };
   const remove = (...ids: string[]) => (day = day.filter((x) => !ids.includes(x)));
-
-  const eid = has('eid_fitr') || has('eid_adha');
-  const fasting = !eid && (has('ramadan') || has('white_days') || has('arafah') || has('ashura'));
 
   if (fasting) {
     if (has('ramadan')) after('wudu', 'suhoor');
@@ -106,7 +196,7 @@ export function buildDayStory(date: Date, hijriOffset: number, picks: Record<str
   // this day's own event: thirty days, thirty different things
   const ev = DAY_EVENTS[(hijri.day - 1) % DAY_EVENTS.length];
   const anchor = { morning: '?morning', midday: '?midday', afternoon: '?afternoon', night: '' }[ev.slot];
-  if (anchor && day.includes(anchor)) after(anchor, ev.id);
+  if (anchor && at(anchor) !== -1) after(anchor, ev.id);
   else if (ev.slot === 'night') before('sleep', ev.id);
   else before('home', ev.id);
   if (has('odd_night')) before('sleep', 'qadr_night');
@@ -114,27 +204,26 @@ export function buildDayStory(date: Date, hijriOffset: number, picks: Record<str
   const mine = new Set(momentScenes(moments).filter((id) => SCENES[id] && !day.includes(id)));
   before('home', ...mine);
   if (has('new_month') || has('new_year')) before('sleep', 'crescent');
+  day = day.filter((x) => !x.startsWith('#'));
 
-  // a workday or school day from the routine: the morning is set, the middle of the day is a
-  // break there, and the day closes with leaving (before the afternoon if it ends early)
-  const rt = eid ? null : routineToday(date, routine);
-  if (rt && picks.morning === rt.place) {
-    const brk = `?break_${rt.place}`;
-    day = day.map((x) => (x === '?midday' ? brk : x));
-    const end = rt.place === 'work' ? 'work_end' : 'school_end';
-    if (rt.end >= 17 * 60) {
-      remove('?afternoon');
-      before('home', end);
-    } else after(brk, end);
-  }
+  const choiceFor = (id: string): Choice => {
+    if (id === 'pray_fajr') return FAJR_CHOICE;
+    if (id.startsWith('pray_')) {
+      const w = id.slice(5) as WaqtId;
+      const m = clock[`choice:${id}`] ?? times[w];
+      return prayerChoice(w, rt ? whereAt(rt, m) : 'home', both(m));
+    }
+    return CHOICES[id];
+  };
 
   // the options a choice offers today: no lunch while fasting, Eid visits instead of the market
-  const hm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   const optionsFor = (ch: Choice): Choice => ({
     ...ch,
     options: [...ch.options]
       // on a routine day the usual place comes first, with its hours (other plans stay possible)
       .sort((a, b) => (rt && ch.id === 'morning' ? Number(b.id === rt.place) - Number(a.id === rt.place) : 0))
+      // the routine asks about Dhuhr on its own, so the break is for lunch, rest or a call
+      .filter((o) => !(onRoutine && o.id === 'masjid' && (ch.id.startsWith('break_') || ch.id === 'midday')))
       .map((o) =>
         rt && ch.id === 'morning' && o.id === rt.place
           ? {
@@ -142,8 +231,10 @@ export function buildDayStory(date: Date, hijriOffset: number, picks: Record<str
               label:
                 rt.place === 'work'
                   ? { en: 'My usual office day', bn: 'নিয়মিত অফিসের দিন', ar: 'يوم عملي المعتاد' }
-                  : { en: 'My usual school day', bn: 'নিয়মিত স্কুলের দিন', ar: 'يوم دراستي المعتاد' },
-              hint: { en: `${hm(rt.start)} – ${hm(rt.end)}`, bn: `${hm(rt.start)} – ${hm(rt.end)}`, ar: `${hm(rt.start)} – ${hm(rt.end)}` },
+                  : rt.place === 'school'
+                    ? { en: 'My usual school day', bn: 'নিয়মিত স্কুলের দিন', ar: 'يوم دراستي المعتاد' }
+                    : { en: 'My usual day at home', bn: 'বাসায় নিয়মিত দিন', ar: 'يومي المعتاد في البيت' },
+              hint: span(rt.start, rt.end),
             }
           : o,
       )
@@ -156,6 +247,15 @@ export function buildDayStory(date: Date, hijriOffset: number, picks: Record<str
       .filter((o) => o.scenes.length > 0),
   });
 
+  // the scenes a choice leads to get their own times on a routine day
+  const sceneTime = (choiceId: string, sceneId: string, k: number) => {
+    if (!rt || (!onRoutine && choiceId !== 'pray_fajr')) return undefined;
+    const fixed: Record<string, number> = { leave: rt.leave, ride: rt.leave + 10, work: rt.start, school: rt.start, help_home: rt.start, study_home: rt.start };
+    if (choiceId === 'morning' && fixed[sceneId] !== undefined) return fixed[sceneId];
+    const base = clock[`choice:${choiceId}`];
+    return base === undefined ? undefined : base + 2 + k * 20;
+  };
+
   const steps: Step[] = [];
   const scenes: string[] = [];
   let open = true; // still before the first unanswered choice
@@ -165,9 +265,14 @@ export function buildDayStory(date: Date, hijriOffset: number, picks: Record<str
       if (open) steps.push(mine.has(beat) ? { kind: 'scene', id: beat, mine: true } : { kind: 'scene', id: beat });
       continue;
     }
-    const choice = optionsFor(CHOICES[beat.slice(1)]);
+    const choice = optionsFor(choiceFor(beat.slice(1)));
     const opt = choice.options.find((o) => o.id === picks[choice.id]);
-    scenes.push(...(opt ?? choice.options[0]).scenes);
+    const shown = (opt ?? choice.options[0]).scenes;
+    shown.forEach((id, k) => {
+      const m = sceneTime(choice.id, id, k);
+      if (m !== undefined && clock[`scene:${id}`] === undefined) clock[`scene:${id}`] = m;
+    });
+    scenes.push(...shown);
     if (!open) continue;
     steps.push({ kind: 'choice', id: choice.id, choice, picked: opt?.id });
     if (opt) for (const id of opt.scenes) steps.push({ kind: 'scene', id });
@@ -179,6 +284,7 @@ export function buildDayStory(date: Date, hijriOffset: number, picks: Record<str
     scenes: uniq(scenes, (x) => x),
     occasions: occ,
     hijri,
+    clock,
   };
 }
 

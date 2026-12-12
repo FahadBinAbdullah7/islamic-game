@@ -404,6 +404,33 @@ export const DUAS: Record<string, Dua> = {
     when: { en: 'When someone sneezes and praises Allah.', bn: 'কেউ হাঁচি দিয়ে আলহামদুলিল্লাহ বললে।', ar: 'إذا عطس أحد وحمد الله.' },
     source: 'Sahih al-Bukhari 6224',
   },
+  // ───────── Salah ─────────
+  antas_salam: {
+    id: 'antas_salam',
+    ar: 'اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ',
+    tr: 'Allahumma antas-salam wa minkas-salam, tabarakta ya dhal-jalali wal-ikram',
+    en: 'O Allah, You are Peace and from You comes peace. Blessed are You, O Owner of majesty and honour.',
+    bn: 'হে আল্লাহ, তুমিই শান্তি, তোমার কাছ থেকেই শান্তি। তুমি বরকতময়, হে মহিমা ও সম্মানের অধিকারী।',
+    when: {
+      en: 'Right after the salam of every prayer, after saying Astaghfirullah three times.',
+      bn: 'প্রতি নামাজের সালাম ফেরানোর পরপর, তিনবার আস্তাগফিরুল্লাহ বলার পর।',
+      ar: 'بعد السلام من كل صلاة، بعد الاستغفار ثلاثًا.',
+    },
+    source: 'Sahih Muslim 591',
+  },
+  muqim_salah: {
+    id: 'muqim_salah',
+    ar: 'رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِنْ ذُرِّيَّتِي، رَبَّنَا وَتَقَبَّلْ دُعَاءِ',
+    tr: "Rabbij'alni muqimas-salati wa min dhurriyyati, Rabbana wa taqabbal du'a",
+    en: 'My Lord, make me one who keeps up the prayer, and my children too. Our Lord, accept my prayer.',
+    bn: 'হে আমার রব, আমাকে নামাজ কায়েমকারী বানাও, আমার সন্তানদেরকেও। হে আমাদের রব, আমার দোয়া কবুল করো।',
+    when: {
+      en: 'The dua of Prophet Ibrahim (as): ask Allah to keep you steady on your prayers.',
+      bn: 'নবী ইবরাহীম (আ.)-এর দোয়া: নামাজে অবিচল থাকার জন্য আল্লাহর কাছে চান।',
+      ar: 'دعاء إبراهيم عليه السلام: اسأل الله أن يثبتك على الصلاة.',
+    },
+    source: 'Quran 14:40',
+  },
   evening: {
     id: 'evening',
     ar: 'اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ',

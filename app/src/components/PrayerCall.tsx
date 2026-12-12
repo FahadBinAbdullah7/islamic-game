@@ -327,8 +327,8 @@ export function PrayerCall() {
   const soon = call.phase === 'soon';
   // the waqt's own times, as the alarm (or the app) worked them out
   const range = call.start && call.end ? { start: new Date(call.start), end: new Date(call.end) } : null;
-  const s0 = range ? n(fmtTime(range.start)) : '';
-  const e0 = range ? n(fmtTime(range.end)) : '';
+  const s0 = range ? n(fmtTime(range.start, lang)) : '';
+  const e0 = range ? n(fmtTime(range.end, lang)) : '';
   const lead = call.lead ?? useApp.getState().remindLead ?? 5;
   const title = night ? t('tahajjudTitle') : soon ? t('azanSoonTitle', { w, m: n(lead) }) : range ? t('prayStartTitle', { w }) : t('remindTitle', { w });
   const line = night ? t('tahajjudBody') : soon ? t('azanSoonLine', { w, s: s0 }) : range ? t('prayStartLine', { w, e: e0 }) : t('remindLine', { w });

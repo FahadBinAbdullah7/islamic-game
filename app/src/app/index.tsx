@@ -19,7 +19,7 @@ import { SCENES, type TimeOfDay } from '@/content/scenes';
 import { addDays, dateKey, fromKey, HIJRI_MONTHS, startOfDay } from '@/lib/hijri';
 import { useT, type StrKey } from '@/lib/i18n';
 import { moonAt } from '@/lib/moon';
-import { computeStreak, currentPrayerDay, fmtDuration, fmtTime, slotsFor, slotState, WAQT_NAMES, type SlotState, type WaqtId } from '@/lib/prayer';
+import { clock12, computeStreak, currentPrayerDay, fmtDuration, fmtTime, slotsFor, slotState, WAQT_NAMES, type SlotState, type WaqtId } from '@/lib/prayer';
 import { dayId } from '@/content/today';
 import { useTodaysDuas } from '@/lib/todayDuas';
 import { useApp, usePrayerCall, usePrayerSettings } from '@/lib/store';
@@ -183,6 +183,7 @@ function Home() {
   const userName = useApp((x) => x.name);
   const recited = useApp((x) => x.recited);
   const jarCount = useApp((x) => x.jar?.duas.length ?? 0);
+  const routine = useApp((x) => x.routine);
   const jarDuas = useApp((x) => x.jar?.duas);
   const jarNudgeAt = useApp((x) => x.jarNudgeAt);
   const todayList = useTodaysDuas();
@@ -340,7 +341,7 @@ function Home() {
                 <Text style={hs.tileName} numberOfLines={1}>
                   {l(WAQT_NAMES[slot.waqt])}
                 </Text>
-                <Text style={hs.tileTime}>{n(fmtTime(slot.start))}</Text>
+                <Text style={hs.tileTime}>{n(fmtTime(slot.start, lang))}</Text>
                 <Text style={[hs.tileAct, { color: done ? C.muted : st === 'locked' ? C.muted : C.gold }]} numberOfLines={1}>
                   {done ? `↻ ${t('playAgain')}` : st === 'locked' ? '—' : `▶ ${t('startShort')}`}
                 </Text>
@@ -419,6 +420,12 @@ function Home() {
           <Tile icon={<Text style={hs.emoji}>✓</Text>} title={t('todayDuas')} sub={t('todaySub', { a: n(todayRead), b: n(5) })} onPress={() => router.push('/today')} />
           <Tile icon={<Text style={hs.emoji}>🫙</Text>} title={t('jarTitle')} sub={t('jarSub', { n: n(jarCount) })} onPress={() => router.push('/jar')} />
           <Tile
+            icon={<Text style={hs.emoji}>🕗</Text>}
+            title={t('routine')}
+            sub={routine ? `${n(clock12(routine.wake, lang))} – ${n(clock12(routine.sleep, lang))}` : t('routineSub')}
+            onPress={() => router.push('/routine')}
+          />
+          <Tile
             anchor={mark('garden')}
             icon={<Text style={hs.emoji}>🌳</Text>}
             title={t('garden')}
@@ -459,7 +466,7 @@ function HeroPrayer({ waqt, st, start, now, game, onPlay }: { waqt: WaqtId; st: 
         </Svg>
       </View>
       <Text style={hs.heroLabel}>
-        {label.toUpperCase()} · {l(WAQT_NAMES[waqt])} {n(fmtTime(start))}
+        {label.toUpperCase()} · {l(WAQT_NAMES[waqt])} {n(fmtTime(start, lang))}
       </Text>
       <Txt style={hs.heroTitle}>🎮 {l(game.world)}</Txt>
       <Txt style={[hs.heroHow, { fontWeight: '700' }]}>{t('heroGame', { w: l(WAQT_NAMES[waqt]) })}</Txt>

@@ -6,8 +6,9 @@ import { LangPicker, LocationPicker } from '@/components/LocationPicker';
 import { UpdateCard } from '@/components/UpdateCard';
 import { Button, C, Card, Screen, Txt, s } from '@/components/ui';
 import { useT } from '@/lib/i18n';
-import { METHODS, WAQT_NAMES, WAQTS, type MethodId } from '@/lib/prayer';
-import { useApp, type Routine } from '@/lib/store';
+import { clock12, METHODS, WAQT_NAMES, WAQTS, type MethodId } from '@/lib/prayer';
+import { useApp } from '@/lib/store';
+import { PLACE_NAMES } from '@/content/routine';
 
 function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   return (
@@ -27,58 +28,18 @@ function Chip({ label, active, onPress }: { label: string; active: boolean; onPr
   );
 }
 
-const DAY_NAMES: Record<'en' | 'bn' | 'ar', string[]> = {
-  en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-  bn: ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'],
-  ar: ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'],
-};
-const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-
-/** the user's week: where they go, which days, and the hours (the story follows it) */
+/** the user's usual day lives on its own page; here, a short summary and the way there */
 function RoutineCard() {
-  const { t, n, lang } = useT();
-  const routine = useApp((x) => x.routine);
-  const set = useApp((x) => x.set);
-  const r: Routine = routine ?? { place: 'work', days: [0, 1, 2, 3, 4], start: 9 * 60, end: 17 * 60 };
-  const save = (p: Partial<Routine>) => set({ routine: { ...r, ...p } });
-  const step = (which: 'start' | 'end', d: number) => {
-    const v = Math.min(23 * 60 + 30, Math.max(5 * 60, r[which] + d));
-    if (which === 'start' ? v < r.end : v > r.start) save({ [which]: v });
-  };
-  const week = ((r.end - r.start) / 60) * r.days.length;
+  const { t, l, n, lang } = useT();
+  const r = useApp((x) => x.routine);
   return (
     <>
       <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('routine')}</Txt>
-      <Card style={{ gap: 10 }}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          <Chip label={t('routineOff')} active={!routine} onPress={() => set({ routine: null })} />
-          <Chip label={t('routineWork')} active={routine?.place === 'work'} onPress={() => save({ place: 'work' })} />
-          <Chip label={t('routineSchool')} active={routine?.place === 'school'} onPress={() => save({ place: 'school' })} />
-        </View>
-        {routine && (
-          <>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-              {DAY_NAMES[lang].map((d, i) => (
-                <Chip
-                  key={i}
-                  label={d}
-                  active={routine.days.includes(i)}
-                  onPress={() => save({ days: routine.days.includes(i) ? routine.days.filter((x) => x !== i) : [...routine.days, i].sort() })}
-                />
-              ))}
-            </View>
-            {(['start', 'end'] as const).map((w) => (
-              <View key={w} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <Txt style={{ width: 54 }}>{t(w === 'start' ? 'routineFrom' : 'routineTo')}</Txt>
-                <Chip label="−" active={false} onPress={() => step(w, -30)} />
-                <Text style={{ color: C.gold, fontSize: 20, fontWeight: '700', minWidth: 70, textAlign: 'center' }}>{n(hhmm(routine[w]))}</Text>
-                <Chip label="+" active={false} onPress={() => step(w, 30)} />
-              </View>
-            ))}
-            <Txt style={{ color: C.muted, fontSize: 12.5, lineHeight: 18 }}>{t('routineWeek', { h: n(Math.round(week * 10) / 10) })}</Txt>
-          </>
-        )}
-        <Txt style={{ color: C.muted, fontSize: 12, lineHeight: 18 }}>{t('routineHint')}</Txt>
+      <Card onPress={() => router.push('/routine')} style={{ gap: 4 }}>
+        <Text style={{ color: C.gold, fontSize: 15, fontWeight: '700' }}>🗓️ {t('routineOpen')} ›</Text>
+        <Txt style={{ color: C.muted, fontSize: 12.5 }}>
+          {r ? t('routineSummary', { a: l(PLACE_NAMES[r.place]), d: `${n(clock12(r.wake, lang))} – ${n(clock12(r.sleep, lang))}` }) : t('routineOff')}
+        </Txt>
       </Card>
     </>
   );

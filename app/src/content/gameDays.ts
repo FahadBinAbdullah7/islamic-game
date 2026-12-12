@@ -417,25 +417,81 @@ const PATHS: PathShape[] = [
 export type DayGame = WaqtGame & { world: L10n; hijriDay: number; scene?: string };
 
 /**
- * Which picture each prayer plays today: the flat dhikr scenes, and the 3D walk once
- * every day (in a different prayer each day). Shuffled by the date, so the five prayers
- * of a day never share one and every day differs.
+ * Which prayers each picture suits, by its light: dawn scenes for Fajr, daylight for Dhuhr
+ * and Asr, dusk for Maghrib, the night sky for Isha. A picture is never shown at the wrong hour.
+ */
+const WHEN: Record<string, WaqtId[]> = {
+  bloom: ['fajr', 'dhuhr'],
+  ashes: ['fajr'],
+  pool: ['dhuhr', 'asr'],
+  jars: ['maghrib', 'isha'],
+  dig: ['dhuhr', 'asr'],
+  stars: ['isha'],
+  seed: ['fajr', 'dhuhr', 'asr'],
+  spring: ['fajr', 'dhuhr'],
+  sunrise: ['fajr'],
+  lanterns: ['maghrib', 'isha'],
+  path: ['dhuhr', 'asr'],
+  rain: ['dhuhr', 'asr'],
+  galaxy: ['isha'],
+  bridge: ['dhuhr', 'asr'],
+  honey: ['maghrib'],
+  boat: ['fajr', 'asr'],
+  mountain: ['dhuhr', 'asr'],
+  fullmoon: ['isha'],
+  fireflies: ['maghrib', 'isha'],
+  wheat: ['asr', 'maghrib'],
+  butterflies: ['dhuhr', 'asr'],
+  waterfall: ['dhuhr', 'asr'],
+  garden3: ['dhuhr', 'asr'],
+  lotus: ['fajr'],
+  kite: ['dhuhr', 'asr'],
+  nest: ['fajr', 'dhuhr'],
+  orchard: ['dhuhr', 'asr'],
+  masjid: ['maghrib'],
+};
+/** the part of the day by the clock, roughly as the prayers divide it (for pictures only) */
+export function waqtByHour(d: Date): WaqtId {
+  const m = d.getHours() * 60 + d.getMinutes();
+  return m >= 4 * 60 && m < 7 * 60
+    ? 'fajr'
+    : m < 15 * 60 && m >= 7 * 60
+      ? 'dhuhr'
+      : m >= 15 * 60 && m < 17 * 60 + 30
+        ? 'asr'
+        : m >= 17 * 60 + 30 && m < 19 * 60
+          ? 'maghrib'
+          : 'isha';
+}
+export const sceneSuits = (id: string, w: WaqtId) => (WHEN[id] ?? ORDER).includes(w);
+
+/**
+ * Which picture each prayer plays today: a flat dhikr scene that fits the hour, and the 3D
+ * walk once every day (in a different prayer each day). Shuffled by the date, so the five
+ * prayers of a day never share one and every day differs.
  */
 function dayScenes(date: Date): Record<WaqtId, string> {
   const dayNo = Math.floor((date.getTime() - date.getTimezoneOffset() * 60000) / 86400000);
-  const pool = SCENES_2D.map((x) => x.id);
   let seed = dayNo * 9301 + 49297;
   const next = () => {
     seed = (seed * 9301 + 49297) % 233280;
     return seed / 233280;
   };
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(next() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
   const out = {} as Record<WaqtId, string>;
-  ORDER.forEach((w, i) => (out[w] = pool[i]));
-  out[ORDER[((dayNo % 5) + 5) % 5]] = 'runner';
+  const used = new Set<string>();
+  const runner = ORDER[((dayNo % 5) + 5) % 5];
+  // the prayers with the fewest fitting pictures choose first, so none is left without one
+  const order = [...ORDER].sort((a, b) => SCENES_2D.filter((x) => sceneSuits(x.id, a)).length - SCENES_2D.filter((x) => sceneSuits(x.id, b)).length);
+  for (const w of order) {
+    if (w === runner) {
+      out[w] = 'runner';
+      continue;
+    }
+    const fit = SCENES_2D.map((x) => x.id).filter((id) => sceneSuits(id, w) && !used.has(id));
+    const id = fit.length ? fit[Math.floor(next() * fit.length)] : 'runner';
+    used.add(id);
+    out[w] = id;
+  }
   return out;
 }
 

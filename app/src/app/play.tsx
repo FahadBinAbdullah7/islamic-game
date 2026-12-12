@@ -6,6 +6,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Button, C, SourceLinks } from '@/components/ui';
 import { dua, translit } from '@/content/duas';
 import { ROADS, SCENES_2D, type Dest } from '@/game/scenes2d';
+import { sceneSuits, waqtByHour } from '@/content/gameDays';
 import { Scene2DView } from '@/game/Scene2DView';
 import { useGameAudio } from '@/game/useGameAudio';
 import { useT, type L10n } from '@/lib/i18n';
@@ -99,10 +100,15 @@ export default function PlayScreen() {
   const [round, setRound] = useState(0);
   // a story walk keeps its own scene (and its arrival); otherwise a scene for the day, new on replay
   const road = round === 0 ? ROADS.find((x) => x.id === only) : undefined;
-  const scene = useMemo(
-    () => road ?? SCENES_2D.find((x) => x.id === only && round === 0) ?? SCENES_2D[(hash(`${key ?? ids}:${new Date().toDateString()}`) + round * 7) % SCENES_2D.length],
-    [road, only, key, ids, round],
-  );
+  const scene = useMemo(() => {
+    if (road) return road;
+    const pinned = SCENES_2D.find((x) => x.id === only && round === 0);
+    if (pinned) return pinned;
+    // a picture that fits the hour: dawn in the morning, daylight by day, the night sky at night
+    const fit = SCENES_2D.filter((x) => sceneSuits(x.id, waqtByHour(new Date())));
+    const list = fit.length ? fit : SCENES_2D;
+    return list[(hash(`${key ?? ids}:${new Date().toDateString()}`) + round * 7) % list.length];
+  }, [road, only, key, ids, round]);
   const arrival = road ? ARRIVE[road.id.slice(3) as Dest] : undefined;
   const segments = useMemo(() => items.map((x) => x.count), [items]);
   const total = segments.reduce((a, b) => a + b, 0);
@@ -197,12 +203,12 @@ export default function PlayScreen() {
 
       <SafeAreaView style={st.mute} pointerEvents="box-none">
         <Pressable onPress={() => setApp({ sound: !sound })} hitSlop={14} accessibilityLabel={t(sound ? 'soundOff' : 'soundOn')}>
-          <Text style={{ color: '#fff', fontSize: 20, opacity: 0.8 }}>{sound ? '🔊' : '🔇'}</Text>
+          <Text style={st.icon}>{sound ? '🔊' : '🔇'}</Text>
         </Pressable>
       </SafeAreaView>
       <SafeAreaView style={st.close} pointerEvents="box-none">
         <Pressable onPress={() => router.back()} hitSlop={14} accessibilityLabel={t('back')}>
-          <Text style={{ color: '#fff', fontSize: 26, opacity: 0.8 }}>×</Text>
+          <Text style={[st.icon, { fontSize: 24 }]}>×</Text>
         </Pressable>
       </SafeAreaView>
 
@@ -238,14 +244,29 @@ export default function PlayScreen() {
 
 const shadow = { textShadowColor: 'rgba(0,0,0,0.65)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 1 } };
 const st = StyleSheet.create({
-  top: { color: C.gold, opacity: 0.95, fontSize: 12, fontWeight: '700', letterSpacing: 1, textAlign: 'center', marginTop: 16, marginHorizontal: 50, ...shadow },
+  // a dark pill behind text drawn over the picture, so it reads on bright skies and dark nights alike
+  top: {
+    color: C.gold,
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+    textAlign: 'center',
+    marginTop: 14,
+    maxWidth: '74%',
+    backgroundColor: 'rgba(12,14,20,0.62)',
+    paddingHorizontal: 14,
+    paddingVertical: 5,
+    borderRadius: 14,
+    overflow: 'hidden',
+    alignSelf: 'center',
+  },
   card: {
     marginHorizontal: 18,
     marginTop: 10,
     paddingVertical: 10,
     paddingHorizontal: 16,
     borderRadius: 22,
-    backgroundColor: 'rgba(8,10,14,0.5)',
+    backgroundColor: 'rgba(8,10,14,0.58)',
     borderWidth: 1,
     borderColor: 'rgba(243,223,176,0.35)',
     alignItems: 'center',
@@ -272,9 +293,22 @@ const st = StyleSheet.create({
   badgeOf: { color: '#5a4320', fontSize: 15, fontWeight: '700' },
   bar: { alignSelf: 'center', width: '68%', height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.22)', marginTop: 10, overflow: 'hidden' },
   fill: { height: 7, borderRadius: 4, backgroundColor: '#f3dfb0' },
-  hint: { color: '#fff', textAlign: 'center', fontSize: 15, fontWeight: '600', marginBottom: 40, marginHorizontal: 30, ...shadow },
-  close: { position: 'absolute', top: 0, right: 0, padding: 18 },
-  mute: { position: 'absolute', top: 0, left: 0, padding: 18 },
+  hint: {
+    color: '#fff',
+    textAlign: 'center',
+    fontSize: 15,
+    fontWeight: '600',
+    marginBottom: 40,
+    backgroundColor: 'rgba(12,14,20,0.62)',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 14,
+    overflow: 'hidden',
+    alignSelf: 'center',
+  },
+  icon: { color: '#fff', fontSize: 18, width: 38, height: 38, lineHeight: 38, textAlign: 'center', borderRadius: 19, overflow: 'hidden', backgroundColor: 'rgba(12,14,20,0.55)' },
+  close: { position: 'absolute', top: 0, right: 0, padding: 14 },
+  mute: { position: 'absolute', top: 0, left: 0, padding: 14 },
   overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
   panel: { backgroundColor: C.card, margin: 16, borderRadius: 22, padding: 22, borderWidth: 1, borderColor: 'rgba(243,223,176,0.3)' },
   doneTitle: { color: C.gold, fontSize: 22, fontWeight: '700', textAlign: 'center' },

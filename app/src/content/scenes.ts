@@ -1,5 +1,6 @@
 import type { L10n } from '@/lib/i18n';
 import { DAY_EVENTS } from './dayEvents';
+import { SALAH_SCENES } from './salahScenes';
 
 export type ArtKind =
   | 'bed'
@@ -71,9 +72,9 @@ export const SCENES: Record<string, Scene> = {
     duas: ['wake_up'],
     title: { en: 'Waking up', bn: 'ঘুম থেকে জাগা', ar: 'الاستيقاظ' },
     text: {
-      en: 'The sky is still blue-grey. You open your eyes — another day, a gift you did not earn. Before anything else, thank the One who returned your soul.',
-      bn: 'আকাশ এখনো নীলচে-ধূসর। চোখ খুললেন — আরেকটি দিন, এক অযাচিত উপহার। সবকিছুর আগে, যিনি আপনার প্রাণ ফিরিয়ে দিলেন তাঁর শুকরিয়া আদায় করুন।',
-      ar: 'السماء ما زالت رمادية زرقاء. تفتح عينيك — يوم جديد، هدية لم تكسبها. قبل كل شيء، احمد الذي ردّ عليك روحك.',
+      en: 'You open your eyes — another day, a gift you did not earn. Before anything else, thank the One who returned your soul.',
+      bn: 'চোখ খুললেন — আরেকটি দিন, এক অযাচিত উপহার। সবকিছুর আগে, যিনি আপনার প্রাণ ফিরিয়ে দিলেন তাঁর শুকরিয়া আদায় করুন।',
+      ar: 'تفتح عينيك — يوم جديد، هدية لم تكسبها. قبل كل شيء، احمد الذي ردّ عليك روحك.',
     },
   }),
   toilet: s({
@@ -535,9 +536,9 @@ export const SCENES: Record<string, Scene> = {
     duas: ['evening'],
     title: { en: 'Evening remembrance', bn: 'সন্ধ্যার যিকির', ar: 'أذكار المساء' },
     text: {
-      en: 'The sky turns orange, then violet. Birds fly home. Walk slowly and hand your evening to the One who brings every night.',
-      bn: 'আকাশ কমলা থেকে বেগুনি হয়। পাখিরা ঘরে ফেরে। ধীরে হাঁটুন, আর সন্ধ্যাটা তাঁর কাছে সঁপে দিন যিনি প্রতিটি রাত আনেন।',
-      ar: 'تحمرّ السماء ثم تبنفسج. تعود الطيور إلى أعشاشها. امشِ على مهل وسلّم مساءك لمن يأتي بكل ليلة.',
+      en: 'The day’s work is behind you. Walk slowly and hand your evening to the One who brings every night.',
+      bn: 'দিনের কাজ শেষ। ধীরে হাঁটুন, আর সন্ধ্যাটা তাঁর কাছে সঁপে দিন যিনি প্রতিটি রাত আনেন।',
+      ar: 'انقضى عمل النهار. امشِ على مهل وسلّم مساءك لمن يأتي بكل ليلة.',
     },
   }),
   journey: s({
@@ -742,8 +743,11 @@ export const SCENES: Record<string, Scene> = {
   }),
 };
 
+// the prayer moments
+Object.assign(SCENES, SALAH_SCENES);
+
 // the thirty day events are scenes too
 for (const { slot: _slot, ...ev } of DAY_EVENTS) SCENES[ev.id] = ev;
 
 /** The shape of a day. Entries starting with '?' are choices (see choices.ts). */
-export const DAY_TEMPLATE = ['wake', 'toilet', 'wudu', 'dress', 'mirror', '?morning', '?midday', '?afternoon', 'home', '?evening', 'sleep'];
+export const DAY_TEMPLATE = ['wake', '?pray_fajr', 'toilet', 'wudu', 'dress', 'mirror', '?morning', '?midday', '?afternoon', 'home', '?evening', 'sleep'];

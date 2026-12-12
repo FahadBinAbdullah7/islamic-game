@@ -6,11 +6,11 @@ import { SceneArt } from '@/components/SceneArt';
 import { StoryFilm } from '@/components/StoryFilm';
 import { Button, C, DuaBlock, Txt } from '@/components/ui';
 import type { Choice } from '@/content/choices';
-import { buildDayStory, OCCASION_NAMES, routineToday, type Step } from '@/content/occasions';
-import { SCENES } from '@/content/scenes';
+import { buildDayStory, OCCASION_NAMES, type DayTimes, type Step } from '@/content/occasions';
+import { SCENES, type TimeOfDay } from '@/content/scenes';
 import { addDays, dateKey, fromKey, HIJRI_MONTHS, startOfDay } from '@/lib/hijri';
 import { named, useT } from '@/lib/i18n';
-import { slotsFor } from '@/lib/prayer';
+import { clock12, minutesOf, slotsFor } from '@/lib/prayer';
 import { useApp, usePrayerSettings } from '@/lib/store';
 
 const NO_PICKS: Record<string, string> = {};
@@ -36,26 +36,23 @@ export default function StoryScreen() {
   // what the player told us about the day before: it comes back in today's story
   const yesterday = useApp((x) => x.checkins?.[dateKey(addDays(fromKey(key), -1))]) ?? NO_MOMENTS;
   const routine = useApp((x) => x.routine);
-  const story = useMemo(() => buildDayStory(fromKey(key), hijriOffset, picks, yesterday, routine), [key, hijriOffset, picks, yesterday, routine]);
-  // on a routine day, the hours at work or school are part of the story
-  const rt = routineToday(fromKey(key), routine);
-  const hoursLine = rt ? `🕙 ${clock(rt.start)} – ${clock(rt.end)} · ${t('routineHours', { n: n(Math.round(((rt.end - rt.start) / 60) * 10) / 10) })}` : undefined;
-  // the routine's timeline, only when the day is spent there
+  // the day's prayer times, so the routine asks about each prayer when it really comes
   const prayer = usePrayerSettings();
-  const onRoutine = !!rt && picks.morning === rt.place;
-  const dayTimes = useMemo(() => {
-    if (!prayer) return { fajr: 5 * 60, dhuhr: 12 * 60 + 15, isha: 19 * 60 + 30 };
+  const dayTimes = useMemo((): DayTimes | undefined => {
+    if (!prayer) return undefined;
     const sl = slotsFor(fromKey(key), prayer);
-    const m = (w: string) => {
-      const d = sl.find((x) => x.waqt === w)!.start;
-      return d.getHours() * 60 + d.getMinutes();
-    };
-    return { fajr: m('fajr'), dhuhr: m('dhuhr'), isha: m('isha') };
+    return Object.fromEntries(sl.map((x) => [x.waqt, minutesOf(x.start)])) as DayTimes;
   }, [prayer, key]);
-  const timeLine = (id: string) => {
-    if (!onRoutine || !rt) return undefined;
-    const m = routineClock(id, rt, dayTimes.fajr, dayTimes.dhuhr, dayTimes.isha);
-    return m === undefined ? undefined : `🕗 ${n(clock(Math.max(0, m)))}`;
+  const story = useMemo(() => buildDayStory(fromKey(key), hijriOffset, picks, yesterday, routine, dayTimes), [key, hijriOffset, picks, yesterday, routine, dayTimes]);
+  // on a routine day every step shows its time: "🕗 8:30 AM"
+  // ...and the picture's light matches that time: dawn, morning, day, sunset or night
+  const lightAt = (kind: 'scene' | 'choice', id: string): TimeOfDay | undefined => {
+    const m = story.clock[`${kind}:${id}`];
+    return m === undefined ? undefined : lightOf(m, dayTimes);
+  };
+  const timeLine = (kind: 'scene' | 'choice', id: string) => {
+    const m = story.clock[`${kind}:${id}`];
+    return m === undefined ? undefined : `🕗 ${n(clock12(m, lang))}`;
   };
   const isDone = (x: Step) => (x.kind === 'scene' ? readList.includes(x.id) : !!x.picked);
   const [i, setI] = useState(() => {
@@ -93,9 +90,18 @@ export default function StoryScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: '#000', direction: rtl ? 'rtl' : 'ltr' }}>
       {sc ? (
-        <StoryFilm sceneKey={sceneKey} art={sc.art} time={sc.time} act={sc.act} at={sc.at} fx={sc.fx} lifted={actedKey === sceneKey} onDone={() => setActedKey(sceneKey)} />
+        <StoryFilm
+          sceneKey={sceneKey}
+          art={sc.art}
+          time={lightAt('scene', step.id) ?? sc.time}
+          act={sc.act}
+          at={sc.at}
+          fx={sc.fx}
+          lifted={actedKey === sceneKey}
+          onDone={() => setActedKey(sceneKey)}
+        />
       ) : (
-        step.kind === 'choice' && <StoryFilm sceneKey={sceneKey} art={step.choice.art} time={step.choice.time} act="walk" at={0.5} idle lifted />
+        step.kind === 'choice' && <StoryFilm sceneKey={sceneKey} art={step.choice.art} time={lightAt('choice', step.id) ?? step.choice.time} act="walk" at={0.5} idle lifted />
       )}
       {step.kind === 'scene' ? (
         <SceneStep
@@ -104,13 +110,11 @@ export default function StoryScreen() {
           occasionLine={
             step.mine
               ? t('fromYourDay')
-              : onRoutine && rt && step.id === rt.place
-                ? hoursLine
-                : timeLine(step.id)
-                  ? timeLine(step.id)
-                  : SCENES[step.id].occasion
-                    ? story.occasions.map((o) => l(OCCASION_NAMES[o])).join(' · ')
-                    : undefined
+              : timeLine('scene', step.id)
+                ? timeLine('scene', step.id)
+                : SCENES[step.id].occasion
+                  ? story.occasions.map((o) => l(OCCASION_NAMES[o])).join(' · ')
+                  : undefined
           }
           acted={actedKey === sceneKey}
           onPrev={prev}
@@ -134,6 +138,7 @@ export default function StoryScreen() {
           key={`c:${step.id}`}
           choice={step.choice}
           picked={step.picked}
+          time={timeLine('choice', step.id)}
           // a pick made by the routine (not by you) can still be changed
           onPick={(o) => (savedOrPreview(step.id) ? next() : onPick(step.id, o))}
         />
@@ -177,9 +182,25 @@ export default function StoryScreen() {
  * the picture grows (trips are a walk to the place). Small moments (waking, washroom…) keep
  * only their dua.
  */
+/** the light of a minute of the day, from that day's prayer times (sunrise ≈ Fajr + 80 min) */
+function lightOf(m: number, T: DayTimes | undefined): TimeOfDay {
+  const fajr = T?.fajr ?? 300;
+  const maghrib = T?.maghrib ?? 1080;
+  if (m < fajr || m >= maghrib + 45) return 'night';
+  if (m < fajr + 80) return 'dawn';
+  if (m < 11 * 60) return 'morning';
+  if (m < maghrib - 40) return 'day';
+  return 'sunset';
+}
+
 const SUB33 = 'subhanallah:33,alhamdulillah:33,allahuakbar:34';
 const PLAY_OF: Record<string, { dhikr: string; road?: string }> = {
   leave: { dhikr: 'tahlil:33', road: 'go_stop' },
+  dhikr_break: { dhikr: 'subhanallahi_wabihamdihi:100' },
+  salah_now_dhuhr: { dhikr: SUB33 },
+  salah_now_asr: { dhikr: SUB33 },
+  salah_now_maghrib: { dhikr: SUB33 },
+  salah_now_isha: { dhikr: SUB33 },
   ride: { dhikr: 'allahuakbar:33', road: 'go_trip' },
   journey: { dhikr: 'allahuakbar:33', road: 'go_trip' },
   arrive: { dhikr: 'subhanallah:33', road: 'go_trip' },
@@ -206,38 +227,6 @@ const PLAY_OF: Record<string, { dhikr: string; road?: string }> = {
 };
 
 /** on a routine day, when each moment happens (minutes after midnight) */
-function routineClock(id: string, rt: { start: number; end: number }, fajr: number, dhuhr: number, isha: number): number | undefined {
-  const brk = dhuhr > rt.start && dhuhr < rt.end ? dhuhr : rt.start + 180;
-  const evening = rt.end + 90;
-  const at: Record<string, number> = {
-    wake: fajr,
-    toilet: fajr + 5,
-    wudu: fajr + 10,
-    dress: rt.start - 60,
-    mirror: rt.start - 55,
-    leave: rt.start - 45,
-    ride: rt.start - 35,
-    work: rt.start,
-    school: rt.start,
-    eat: brk,
-    ate: brk + 20,
-    masjid: brk,
-    nap: brk + 15,
-    call_parents: brk + 10,
-    work_end: rt.end,
-    school_end: rt.end,
-    home: rt.end + 45,
-    relatives: evening,
-    evening_walk: evening,
-    protect_evening: evening,
-    family_time: evening,
-    sleep: Math.min(23 * 60 + 30, Math.max(isha + 60, rt.end + 180)),
-  };
-  return at[id];
-}
-
-const clock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-
 // ───────────── a scene: the film, then the dua rises ─────────────
 function SceneStep({
   sceneId,
@@ -288,9 +277,9 @@ function SceneStep({
       </Animated.View>
 
       {!acted && (
-        <Animated.Text style={[st.skip, { opacity: title, bottom: 46 + navBar }]} pointerEvents="none">
-          {t('tapToSkip')}
-        </Animated.Text>
+        <Animated.View style={{ position: 'absolute', left: 0, right: 0, alignItems: 'center', opacity: title, bottom: 46 + navBar }} pointerEvents="none">
+          <Text style={st.skip}>{t('tapToSkip')}</Text>
+        </Animated.View>
       )}
 
       {/* the dua sheet */}
@@ -343,7 +332,7 @@ function SceneStep({
 }
 
 // ───────────── a choice: the scene waits while you decide ─────────────
-function ChoiceStep({ choice, picked, onPick }: { choice: Choice; picked?: string; onPick: (optionId: string) => void }) {
+function ChoiceStep({ choice, picked, time, onPick }: { choice: Choice; picked?: string; time?: string; onPick: (optionId: string) => void }) {
   const { bottom: navBar } = useSafeAreaInsets();
   const { t, l } = useT();
   const [sel, setSel] = useState<string | null>(null);
@@ -372,8 +361,8 @@ function ChoiceStep({ choice, picked, onPick }: { choice: Choice; picked?: strin
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
       <View style={[st.choiceWrap, { bottom: 36 + navBar }]} pointerEvents="box-none">
-        <Animated.View style={{ opacity: prompt, transform: [{ translateY: prompt.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }}>
-          <Text style={st.yourChoice}>{t('yourChoice')}</Text>
+        <Animated.View style={[st.promptBox, { opacity: prompt, transform: [{ translateY: prompt.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }]}>
+          <Text style={st.yourChoice}>{time ? `${time} · ${t('yourChoice')}` : t('yourChoice')}</Text>
           <Text style={st.prompt}>{l(choice.prompt)}</Text>
         </Animated.View>
         <View style={{ gap: 12 }}>
@@ -420,11 +409,44 @@ const st = StyleSheet.create({
   top: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: 18, gap: 10 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 6 },
   back: { color: C.gold, fontSize: 26 },
-  date: { color: '#fff', fontSize: 15, fontWeight: '600', letterSpacing: 0.5, opacity: 0.9 },
+  date: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: '600',
+    letterSpacing: 0.5,
+    backgroundColor: 'rgba(10,12,18,0.6)',
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 14,
+    overflow: 'hidden',
+    alignSelf: 'center',
+  },
   bar: { height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.18)', overflow: 'hidden' },
   barFill: { height: 4, borderRadius: 2, backgroundColor: C.gold },
-  preview: { color: '#fff', opacity: 0.7, fontSize: 12, textAlign: 'center' },
-  chapter: { position: 'absolute', left: 24, right: 24, top: 118, alignItems: 'center', gap: 6 },
+  preview: {
+    color: '#fff',
+    fontSize: 12,
+    textAlign: 'center',
+    backgroundColor: 'rgba(10,12,18,0.6)',
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 14,
+    overflow: 'hidden',
+    alignSelf: 'center',
+  },
+  // text over the film sits on a soft dark panel, so it reads on any sky
+  chapter: {
+    position: 'absolute',
+    left: 24,
+    right: 24,
+    top: 118,
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(10,12,18,0.5)',
+    borderRadius: 20,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+  },
   occasion: { color: C.gold, fontWeight: '600', fontSize: 13 },
   chapterTitle: {
     color: '#fff',
@@ -435,7 +457,16 @@ const st = StyleSheet.create({
     textShadowRadius: 12,
     textShadowOffset: { width: 0, height: 2 },
   },
-  skip: { position: 'absolute', bottom: 46, left: 0, right: 0, textAlign: 'center', color: '#fff', opacity: 0.7, fontSize: 13 },
+  skip: {
+    color: '#fff',
+    fontSize: 13,
+    backgroundColor: 'rgba(10,12,18,0.6)',
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 14,
+    overflow: 'hidden',
+    alignSelf: 'center',
+  },
   sheet: {
     position: 'absolute',
     left: 0,
@@ -450,6 +481,7 @@ const st = StyleSheet.create({
   grip: { alignSelf: 'center', width: 42, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.25)', marginBottom: 2 },
   duaCard: { backgroundColor: 'rgba(31,43,48,0.9)', borderRadius: 18, padding: 16, borderWidth: 1, borderColor: 'rgba(232,194,122,0.25)' },
   choiceWrap: { position: 'absolute', left: 18, right: 18, bottom: 36, gap: 18 },
+  promptBox: { backgroundColor: 'rgba(10,12,18,0.55)', borderRadius: 20, paddingVertical: 12, paddingHorizontal: 14 },
   yourChoice: { color: C.gold, fontSize: 12, fontWeight: '700', letterSpacing: 2, textTransform: 'uppercase', textAlign: 'center', marginBottom: 6 },
   prompt: {
     color: '#fff',
