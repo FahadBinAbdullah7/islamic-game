@@ -7,6 +7,7 @@ import { MoonIntro } from '@/components/MoonIntro';
 import { MoonView } from '@/components/MoonView';
 import { Motif } from '@/components/SceneArt';
 import { Tour, type Measurable, type TourStep } from '@/components/Tour';
+import { JarNudge, jarNudgeDue } from '@/components/JarNudge';
 import { EventPopup, nextAlert, UpcomingCard } from '@/components/Upcoming';
 import { UpdateCard } from '@/components/UpdateCard';
 import { Button, C, Screen, Txt, s } from '@/components/ui';
@@ -20,7 +21,7 @@ import { useT, type StrKey } from '@/lib/i18n';
 import { moonAt } from '@/lib/moon';
 import { computeStreak, currentPrayerDay, fmtDuration, fmtTime, slotsFor, slotState, WAQT_NAMES, type SlotState, type WaqtId } from '@/lib/prayer';
 import { dayId, todaysDuas } from '@/content/today';
-import { useApp, usePrayerSettings } from '@/lib/store';
+import { useApp, usePrayerCall, usePrayerSettings } from '@/lib/store';
 
 function useNow(ms = 30_000) {
   const [now, setNow] = useState(new Date());
@@ -46,7 +47,12 @@ function NameStep() {
       Animated.timing(words, { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
       Animated.spring(field, { toValue: 1, friction: 8, tension: 50, useNativeDriver: true }),
     ]).start();
-    const g = Animated.loop(Animated.sequence([Animated.timing(glow, { toValue: 1, duration: 2400, useNativeDriver: true }), Animated.timing(glow, { toValue: 0, duration: 2400, useNativeDriver: true })]));
+    const g = Animated.loop(
+      Animated.sequence([
+        Animated.timing(glow, { toValue: 1, duration: 2400, useNativeDriver: true }),
+        Animated.timing(glow, { toValue: 0, duration: 2400, useNativeDriver: true }),
+      ]),
+    );
     g.start();
     return () => g.stop();
   }, [moon, words, field, glow]);
@@ -54,7 +60,16 @@ function NameStep() {
   return (
     <Screen back={false}>
       <View style={{ alignItems: 'center', marginTop: 40, height: 160, justifyContent: 'center' }}>
-        <Animated.View style={{ position: 'absolute', width: 170, height: 170, borderRadius: 85, backgroundColor: C.gold, opacity: Animated.multiply(moon, glow.interpolate({ inputRange: [0, 1], outputRange: [0.08, 0.2] })) }} />
+        <Animated.View
+          style={{
+            position: 'absolute',
+            width: 170,
+            height: 170,
+            borderRadius: 85,
+            backgroundColor: C.gold,
+            opacity: Animated.multiply(moon, glow.interpolate({ inputRange: [0, 1], outputRange: [0.08, 0.2] })),
+          }}
+        />
         <Animated.View style={rise(moon, 60)}>
           <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: C.gold }} />
           <View style={{ position: 'absolute', left: 26, top: -10, width: 96, height: 96, borderRadius: 48, backgroundColor: C.bg }} />
@@ -151,6 +166,8 @@ function Home() {
   const userName = useApp((x) => x.name);
   const recited = useApp((x) => x.recited);
   const jarCount = useApp((x) => x.jar?.duas.length ?? 0);
+  const jarDuas = useApp((x) => x.jar?.duas);
+  const jarNudgeAt = useApp((x) => x.jarNudgeAt);
   const todayRead = recited?.day === dayId() ? todaysDuas().filter((id) => recited.ids.includes(id)).length : 0;
   const garden = useApp((x) => x.garden);
   const location = useApp((x) => x.location);
@@ -185,7 +202,8 @@ function Home() {
     setApp({ tourDone: true });
   }, [setApp]);
   const now = useNow();
-  const [showMoon, setShowMoon] = useState(() => moonOnOpen && !moonShownThisLaunch);
+  // not when a prayer alarm opened the app: the prayer screen comes first
+  const [showMoon, setShowMoon] = useState(() => moonOnOpen && !moonShownThisLaunch && !usePrayerCall.getState().call);
   const closeMoon = () => {
     moonShownThisLaunch = true;
     setShowMoon(false);
@@ -208,6 +226,8 @@ function Home() {
   const event = SCENES[story.scenes.find((x) => x.startsWith('ev_')) ?? ''];
   const events = useMemo(() => upcomingEvents(fromKey(todayKey), hijriOffset), [todayKey, hijriOffset]);
   const alert = nextAlert(events, eventAlerts);
+  // the Dua Jar reminder waits until no occasion pop-up is showing
+  const nudgeCat = jarDuas ? jarNudgeDue(jarDuas, jarNudgeAt ?? '', todayKey) : null;
   const major = story.occasions.filter((o) => MAJOR.includes(o));
   const h = story.hijri;
   const moon = useMemo(() => moonAt(now, moonView, moonView === 'location' ? location : null), [now, moonView, location]);
@@ -378,12 +398,7 @@ function Home() {
             sub={t('journalSub', { n: n(Object.keys(journal).length) })}
             onPress={() => router.push('/journal')}
           />
-          <Tile
-            icon={<Text style={hs.emoji}>✓</Text>}
-            title={t('todayDuas')}
-            sub={t('todaySub', { a: n(todayRead), b: n(5) })}
-            onPress={() => router.push('/today')}
-          />
+          <Tile icon={<Text style={hs.emoji}>✓</Text>} title={t('todayDuas')} sub={t('todaySub', { a: n(todayRead), b: n(5) })} onPress={() => router.push('/today')} />
           <Tile icon={<Text style={hs.emoji}>🫙</Text>} title={t('jarTitle')} sub={t('jarSub', { n: n(jarCount) })} onPress={() => router.push('/jar')} />
           <Tile
             anchor={mark('garden')}
@@ -397,6 +412,7 @@ function Home() {
       {showMoon && <MoonIntro onClose={closeMoon} />}
       {!showMoon && !tourDone && <Tour steps={TOUR} anchor={anchor} scrollTo={scrollTo} onDone={endTour} />}
       {!showMoon && tourDone && alert && <EventPopup key={alert.key} event={alert.event} alertKey={alert.key} />}
+      {!showMoon && tourDone && !alert && nudgeCat && <JarNudge cat={nudgeCat} today={todayKey} />}
     </View>
   );
 }

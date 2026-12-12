@@ -53,30 +53,61 @@ function Sky({ a, b }: { a: string; b: string }) {
       <Defs>
         <LinearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={a} />
+          <Stop offset="0.6" stopColor={mix(a, b, 0.7)} />
           <Stop offset="1" stopColor={b} />
         </LinearGradient>
+        <RadialGradient id="haze" cx="0.5" cy="0.8" r="0.6">
+          <Stop offset="0" stopColor="#ffffff" stopOpacity={0.22} />
+          <Stop offset="1" stopColor="#ffffff" stopOpacity={0} />
+        </RadialGradient>
       </Defs>
       <Rect x={0} y={0} width={W} height={H} fill="url(#sky)" />
+      <Rect x={0} y={300} width={W} height={420} fill="url(#haze)" />
     </>
   );
 }
 
 function Sun({ x, y, r, color, glow }: { x: number; y: number; r: number; color: string; glow: number }) {
+  const ray = r * 4.6;
   return (
     <>
       <Defs>
         <RadialGradient id="sunglow" cx="0.5" cy="0.5" r="0.5">
-          <Stop offset="0" stopColor={color} stopOpacity={0.55 * glow} />
+          <Stop offset="0" stopColor={color} stopOpacity={0.6 * glow} />
+          <Stop offset="0.4" stopColor={color} stopOpacity={0.22 * glow} />
           <Stop offset="1" stopColor={color} stopOpacity={0} />
         </RadialGradient>
+        <RadialGradient id="sundisc" cx="0.42" cy="0.4" r="0.6">
+          <Stop offset="0" stopColor="#ffffff" />
+          <Stop offset="0.55" stopColor={mix(color, '#ffffff', 0.35)} />
+          <Stop offset="1" stopColor={color} />
+        </RadialGradient>
       </Defs>
-      <Circle cx={x} cy={y} r={r * 3.2} fill="url(#sunglow)" />
-      <Circle cx={x} cy={y} r={r} fill={color} />
+      <Circle cx={x} cy={y} r={r * 3.4} fill="url(#sunglow)" />
+      {glow > 0.3 && (
+        <G opacity={(glow - 0.3) * 0.6}>
+          {Array.from({ length: 14 }, (_, k) => {
+            const a = (k / 14) * Math.PI * 2 + 0.2;
+            const w = 0.07;
+            return (
+              <Polygon
+                key={k}
+                points={`${x},${y} ${x + Math.cos(a - w) * ray},${y + Math.sin(a - w) * ray} ${x + Math.cos(a + w) * ray},${y + Math.sin(a + w) * ray}`}
+                fill={color}
+                opacity={0.16}
+              />
+            );
+          })}
+        </G>
+      )}
+      <Circle cx={x} cy={y} r={r * 1.3} fill={color} opacity={0.3} />
+      <Circle cx={x} cy={y} r={r} fill="url(#sundisc)" />
     </>
   );
 }
 
 function Clouds({ t, y, color, opacity = 0.9, n = 3, speed = 6 }: { t: number; y: number; color: string; opacity?: number; n?: number; speed?: number }) {
+  const shade = mix(color, '#7d8597', 0.3);
   return (
     <G opacity={opacity}>
       {Array.from({ length: n }, (_, k) => {
@@ -85,9 +116,12 @@ function Clouds({ t, y, color, opacity = 0.9, n = 3, speed = 6 }: { t: number; y
         const s = 0.7 + rnd(k + 5) * 0.6;
         return (
           <G key={k}>
+            <Ellipse cx={x + 2 * s} cy={yy + 6 * s} rx={38 * s} ry={9 * s} fill={shade} />
             <Ellipse cx={x} cy={yy} rx={34 * s} ry={13 * s} fill={color} />
             <Ellipse cx={x - 18 * s} cy={yy + 3} rx={20 * s} ry={10 * s} fill={color} />
             <Ellipse cx={x + 14 * s} cy={yy - 7 * s} rx={20 * s} ry={13 * s} fill={color} />
+            <Ellipse cx={x - 4 * s} cy={yy - 9 * s} rx={14 * s} ry={10 * s} fill={color} />
+            <Ellipse cx={x + 9 * s} cy={yy - 13 * s} rx={10 * s} ry={5 * s} fill="#ffffff" opacity={0.45} />
           </G>
         );
       })}
@@ -99,7 +133,19 @@ function Hills({ y, color, amp = 30, seed = 0 }: { y: number; color: string; amp
   let d = `M0 ${H} L0 ${y}`;
   for (let x = 0; x <= W; x += 45) d += ` Q ${x + 22} ${y - amp * (0.4 + rnd(x + seed))} ${x + 45} ${y + amp * 0.1 * rnd(x + seed + 1)}`;
   d += ` L${W} ${H} Z`;
-  return <Path d={d} fill={color} />;
+  const id = `hill${seed}_${Math.round(y)}`;
+  return (
+    <>
+      <Defs>
+        <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={mix(color, '#ffffff', 0.16)} />
+          <Stop offset="0.3" stopColor={color} />
+          <Stop offset="1" stopColor={mix(color, '#000000', 0.28)} />
+        </LinearGradient>
+      </Defs>
+      <Path d={d} fill={`url(#${id})`} />
+    </>
+  );
 }
 
 function Birds({ t, show, y = 300 }: { t: number; show: number; y?: number }) {
@@ -119,11 +165,19 @@ function Birds({ t, show, y = 300 }: { t: number; show: number; y?: number }) {
 function Tree({ x, y, s, c1, c2, sway = 0 }: { x: number; y: number; s: number; c1: string; c2: string; sway?: number }) {
   if (s <= 0.01) return null;
   return (
-    <G transform={`translate(${x} ${y}) scale(${s}) rotate(${sway})`}>
-      <Rect x={-3} y={-30} width={6} height={30} fill="#6b4a2e" />
-      <Circle cx={0} cy={-42} r={20} fill={c1} />
-      <Circle cx={-12} cy={-34} r={13} fill={c2} />
-      <Circle cx={12} cy={-36} r={14} fill={c2} />
+    <G transform={`translate(${x} ${y}) scale(${s})`}>
+      <Ellipse cx={4} cy={1} rx={20} ry={4} fill="#000000" opacity={0.16} />
+      <G transform={`rotate(${sway})`}>
+        <Path d="M-4 0 L -2.5 -32 L 2.5 -32 L 4 0 Z" fill="#6b4a2e" />
+        <Path d="M1 0 L 1 -32 L 2.5 -32 L 4 0 Z" fill="#4a3220" />
+        <Circle cx={1} cy={-40} r={21} fill={mix(c1, '#000000', 0.28)} />
+        <Circle cx={0} cy={-43} r={19} fill={c1} />
+        <Circle cx={-12} cy={-34} r={13} fill={c2} />
+        <Circle cx={12} cy={-35} r={14} fill={mix(c2, '#000000', 0.14)} />
+        <Circle cx={-6} cy={-52} r={9} fill={mix(c2, '#ffffff', 0.22)} opacity={0.85} />
+        <Circle cx={-16} cy={-38} r={5} fill={mix(c2, '#ffffff', 0.32)} opacity={0.6} />
+        <Circle cx={8} cy={-48} r={4} fill={mix(c2, '#ffffff', 0.3)} opacity={0.5} />
+      </G>
     </G>
   );
 }
@@ -133,30 +187,270 @@ function Palm({ x, y, s, t }: { x: number; y: number; s: number; t: number }) {
   const sw = Math.sin(t * 1.3 + x) * 4;
   return (
     <G transform={`translate(${x} ${y}) scale(${s})`}>
-      <Path d="M0 0 Q 4 -30 2 -60" stroke="#8a6440" strokeWidth={5} fill="none" />
-      {[-60, -25, 15, 50, 85].map((a, k) => (
-        <Path
-          key={k}
-          d={`M2 -60 q ${Math.cos(((a + sw) * Math.PI) / 180) * 30} ${-12 + Math.abs(a) / 5} ${Math.cos(((a + sw) * Math.PI) / 180) * 38} ${12}`}
-          stroke="#3f8a3a"
-          strokeWidth={6}
-          fill="none"
-          strokeLinecap="round"
-        />
+      <Ellipse cx={6} cy={1} rx={22} ry={4} fill="#000000" opacity={0.15} />
+      <Path d="M0 0 Q 4 -30 2 -60" stroke="#8a6440" strokeWidth={6} fill="none" strokeLinecap="round" />
+      <Path d="M1.5 0 Q 5.5 -30 3.5 -60" stroke="#6a4a2c" strokeWidth={2} fill="none" />
+      {[8, 18, 28, 38, 48].map((h) => (
+        <Line key={h} x1={-2} y1={-h} x2={5} y2={-h - 1.5} stroke="#5a3e26" strokeWidth={1.2} />
       ))}
+      {[-60, -25, 15, 50, 85, 120].map((a, k) => {
+        const r = ((a + sw) * Math.PI) / 180;
+        const ex = 2 + Math.cos(r) * 40;
+        const ey = -60 + 14 + Math.abs(Math.sin(r)) * 4;
+        const cx = 2 + Math.cos(r) * 22;
+        const cy = -60 - 16 + Math.abs(a) / 8;
+        return (
+          <G key={k}>
+            <Path d={`M2 -60 Q ${cx} ${cy - 6} ${ex} ${ey} Q ${cx} ${cy + 5} 2 -60 Z`} fill={k % 2 ? '#3f8a3a' : '#4f9e44'} />
+            <Path d={`M2 -60 Q ${cx} ${cy} ${ex} ${ey}`} stroke="#2c6428" strokeWidth={1} fill="none" />
+          </G>
+        );
+      })}
+      <Circle cx={-1} cy={-57} r={3} fill="#7a5a2a" />
+      <Circle cx={5} cy={-56} r={3} fill="#6a4a22" />
     </G>
   );
 }
 
 function Flower({ x, y, s, color, stem = 18 }: { x: number; y: number; s: number; color: string; stem?: number }) {
   if (s <= 0.01) return null;
+  const light = mix(color, '#ffffff', 0.45);
   return (
     <G transform={`translate(${x} ${y}) scale(${s})`}>
-      <Line x1={0} y1={0} x2={0} y2={-stem} stroke="#4c8a35" strokeWidth={2} />
-      {[0, 1, 2, 3, 4].map((k) => (
-        <Circle key={k} cx={Math.cos((k / 5) * Math.PI * 2) * 4.5} cy={-stem + Math.sin((k / 5) * Math.PI * 2) * 4.5} r={3.6} fill={color} />
-      ))}
-      <Circle cx={0} cy={-stem} r={2.6} fill="#f6c445" />
+      <Path d={`M0 0 Q 3 ${-stem / 2} 0 ${-stem}`} stroke="#4c8a35" strokeWidth={2} fill="none" />
+      <Ellipse cx={4} cy={-stem * 0.42} rx={4.2} ry={1.8} fill="#5c9c3e" transform={`rotate(-30 4 ${-stem * 0.42})`} />
+      <G transform={`translate(0 ${-stem})`}>
+        {[0, 1, 2, 3, 4].map((k) => (
+          <Ellipse key={k} cx={0} cy={-4.6} rx={3} ry={5} fill={mix(color, '#000000', 0.08)} transform={`rotate(${k * 72})`} />
+        ))}
+        {[0, 1, 2, 3, 4].map((k) => (
+          <Ellipse key={`i${k}`} cx={0} cy={-3.4} rx={1.6} ry={3} fill={light} opacity={0.7} transform={`rotate(${k * 72 + 36})`} />
+        ))}
+        <Circle cx={0} cy={0} r={2.8} fill="#f6c445" />
+        <Circle cx={-0.8} cy={-0.8} r={1} fill="#fff6c0" />
+      </G>
+    </G>
+  );
+}
+
+// ───────────── water and fire, shared by the scenes ─────────────
+/** the look of water: a light-to-deep body, a drop with light inside, a falling sheet */
+function WaterDefs({ top = '#86d6ee', deep = '#2a7fa8' }: { top?: string; deep?: string }) {
+  return (
+    <Defs>
+      <LinearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+        <Stop offset="0" stopColor={top} />
+        <Stop offset="1" stopColor={deep} />
+      </LinearGradient>
+      <RadialGradient id="drop" cx="0.38" cy="0.62" r="0.7">
+        <Stop offset="0" stopColor="#f0fcff" />
+        <Stop offset="0.5" stopColor="#8fd8f0" />
+        <Stop offset="1" stopColor="#3a98c4" />
+      </RadialGradient>
+      <LinearGradient id="fall" x1="0" y1="0" x2="1" y2="0">
+        <Stop offset="0" stopColor="#9fdcf0" stopOpacity={0.75} />
+        <Stop offset="0.45" stopColor="#f2fcff" />
+        <Stop offset="1" stopColor="#7cc8e4" stopOpacity={0.85} />
+      </LinearGradient>
+    </Defs>
+  );
+}
+
+function Drop({ x, y, s = 1, stretch = 1 }: { x: number; y: number; s?: number; stretch?: number }) {
+  return (
+    <G transform={`translate(${x} ${y}) scale(${s} ${s * stretch})`}>
+      <Path d="M0 -15 C -1.5 -9 -7 -3 -7 2.5 A 7 7 0 0 0 7 2.5 C 7 -3 1.5 -9 0 -15 Z" fill="url(#drop)" />
+      <Ellipse cx={-2.6} cy={1.5} rx={1.5} ry={3.2} fill="#ffffff" opacity={0.85} />
+      <Circle cx={2.8} cy={5} r={0.9} fill="#ffffff" opacity={0.5} />
+    </G>
+  );
+}
+
+/** a drop falls with gravity in the first part of a count, then splashes: crown, droplets and rings */
+function DropFall({ x, from, to, frac, rx = 34 }: { x: number; from: number; to: number; frac: number; rx?: number }) {
+  if (frac <= 0.01 || frac >= 0.995) return null;
+  const fall = 0.6;
+  if (frac < fall) {
+    const u = frac / fall;
+    return <Drop x={x} y={from + (to - from) * u * u} s={1.1} stretch={1 + u * 0.35} />;
+  }
+  const u = (frac - fall) / (1 - fall);
+  const r1 = 4 + rx * u;
+  const r2 = 2 + rx * 0.55 * u;
+  return (
+    <G>
+      <Ellipse cx={x} cy={to} rx={r1} ry={r1 * 0.24} stroke="#e8fbff" strokeWidth={0.6 + 2 * (1 - u)} fill="none" opacity={1 - u} />
+      <Ellipse cx={x} cy={to} rx={r2} ry={r2 * 0.24} stroke="#ffffff" strokeWidth={1.2} fill="none" opacity={(1 - u) * 0.8} />
+      <Path d={`M${x - 5} ${to} Q ${x} ${to - 22 * Math.sin(u * Math.PI)} ${x + 5} ${to} Z`} fill="#cfefff" opacity={0.85 * (1 - u)} />
+      {[0, 1, 2, 3, 4, 5].map((k) => {
+        const a = (k / 5 - 0.5) * 2.2;
+        const v = 0.8 + rnd(k + 11) * 0.4;
+        return <Circle key={k} cx={x + Math.sin(a) * 30 * v * u} cy={to - Math.cos(a) * 36 * v * u + 52 * u * u} r={1.9 * (1 - u * 0.6)} fill="#e8fbff" opacity={1 - u * 0.7} />;
+      })}
+    </G>
+  );
+}
+
+/** slow rings across still water, and light glinting on it */
+function Ripples({ x, y, w, t, n = 3 }: { x: number; y: number; w: number; t: number; n?: number }) {
+  return (
+    <G>
+      {Array.from({ length: n }, (_, k) => {
+        const u = (t * 0.3 + k / n) % 1;
+        return <Ellipse key={k} cx={x} cy={y} rx={w * u} ry={w * u * 0.22} stroke="#e8fbff" strokeWidth={1.1} fill="none" opacity={0.45 * (1 - u)} />;
+      })}
+      {Array.from({ length: 6 }, (_, k) => {
+        const gx = x + (rnd(k + 50) - 0.5) * w * 1.5 + Math.sin(t * 0.8 + k) * 6;
+        const gy = y + (rnd(k + 51) - 0.3) * w * 0.25;
+        return (
+          <Line
+            key={`g${k}`}
+            x1={gx - 6}
+            y1={gy}
+            x2={gx + 6}
+            y2={gy}
+            stroke="#ffffff"
+            strokeWidth={1.4}
+            strokeLinecap="round"
+            opacity={0.25 + 0.35 * Math.max(0, Math.sin(t * 2.2 + k * 1.9))}
+          />
+        );
+      })}
+    </G>
+  );
+}
+
+/** a moving river or stream: body, then light dashes running along it */
+function Stream({ d, width, t, opacity = 1, speed = 40 }: { d: string; width: number; t: number; opacity?: number; speed?: number }) {
+  if (width <= 0.3 || opacity <= 0) return null;
+  return (
+    <G opacity={opacity}>
+      <Path d={d} stroke="#2f88b0" strokeWidth={width + 3} fill="none" strokeLinecap="round" />
+      <Path d={d} stroke="#5cbcdc" strokeWidth={width} fill="none" strokeLinecap="round" />
+      <Path d={d} stroke="#d8f6ff" strokeWidth={Math.max(1, width * 0.18)} fill="none" strokeLinecap="round" strokeDasharray="10 22" strokeDashoffset={-t * speed} opacity={0.8} />
+      <Path
+        d={d}
+        stroke="#ffffff"
+        strokeWidth={Math.max(0.8, width * 0.1)}
+        fill="none"
+        strokeLinecap="round"
+        strokeDasharray="4 30"
+        strokeDashoffset={-t * speed * 1.3 - 9}
+        opacity={0.6}
+      />
+    </G>
+  );
+}
+
+/** ground with light falling across it: lighter far away, darker near, with tufts and specks */
+function Ground({ y, color, h = H - y, tufts = 16, seed = 0 }: { y: number; color: string; h?: number; tufts?: number; seed?: number }) {
+  const id = `gr${seed}_${Math.round(y)}`;
+  const dark = mix(color, '#000000', 0.22);
+  return (
+    <>
+      <Defs>
+        <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={mix(color, '#ffffff', 0.12)} />
+          <Stop offset="1" stopColor={mix(color, '#000000', 0.3)} />
+        </LinearGradient>
+      </Defs>
+      <Rect x={0} y={y} width={W} height={h} fill={`url(#${id})`} />
+      {Array.from({ length: tufts }, (_, k) => {
+        const x = rnd(k + seed * 31 + 200) * W;
+        const yy = y + 8 + rnd(k + seed * 31 + 201) * (h - 12);
+        const s = 0.6 + ((yy - y) / h) * 0.9;
+        return (
+          <G key={k}>
+            <Ellipse cx={x + 6 * s} cy={yy + 2} rx={3 * s} ry={1.2 * s} fill={dark} opacity={0.35} />
+            <Path
+              d={`M${x} ${yy} l ${-2 * s} ${-6 * s} M${x} ${yy} l 0 ${-8 * s} M${x} ${yy} l ${2.5 * s} ${-6 * s}`}
+              stroke={dark}
+              strokeWidth={1.2}
+              strokeLinecap="round"
+              opacity={0.55}
+            />
+          </G>
+        );
+      })}
+    </>
+  );
+}
+
+/** open water: deeper towards you, with light glinting and drifting on it */
+function Sea({ y, color, t, h = H - y, sky = '#ffffff' }: { y: number; color: string; t: number; h?: number; sky?: string }) {
+  const id = `sea${Math.round(y)}`;
+  return (
+    <>
+      <Defs>
+        <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={mix(color, sky, 0.3)} />
+          <Stop offset="0.25" stopColor={color} />
+          <Stop offset="1" stopColor={mix(color, '#000000', 0.4)} />
+        </LinearGradient>
+      </Defs>
+      <Rect x={0} y={y} width={W} height={h} fill={`url(#${id})`} />
+      {Array.from({ length: 14 }, (_, k) => {
+        const z = rnd(k + 300);
+        const yy = y + 4 + z * z * (h - 8);
+        const len = 6 + z * 26;
+        const x = ((rnd(k + 301) * W + t * (4 + z * 10)) % (W + 40)) - 20;
+        return (
+          <Line
+            key={k}
+            x1={x}
+            y1={yy}
+            x2={x + len}
+            y2={yy}
+            stroke="#ffffff"
+            strokeWidth={0.8 + z * 1.4}
+            strokeLinecap="round"
+            opacity={(0.15 + 0.3 * Math.max(0, Math.sin(t * 1.5 + k * 2.1))) * (1 - z * 0.4)}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+function FireDefs() {
+  return (
+    <Defs>
+      <LinearGradient id="flameO" x1="0" y1="1" x2="0" y2="0">
+        <Stop offset="0" stopColor="#b8200a" />
+        <Stop offset="0.45" stopColor="#ff5a14" />
+        <Stop offset="1" stopColor="#ffa030" stopOpacity={0.5} />
+      </LinearGradient>
+      <LinearGradient id="flameM" x1="0" y1="1" x2="0" y2="0">
+        <Stop offset="0" stopColor="#ff8a1a" />
+        <Stop offset="1" stopColor="#ffe066" />
+      </LinearGradient>
+      <RadialGradient id="fireglow" cx="0.5" cy="0.5" r="0.5">
+        <Stop offset="0" stopColor="#ff8a2a" stopOpacity={0.55} />
+        <Stop offset="1" stopColor="#ff8a2a" stopOpacity={0} />
+      </RadialGradient>
+    </Defs>
+  );
+}
+
+/** a flame that never holds still: three layers that lick and lean, with a glow under it */
+function Flame({ x, y, s, t, k }: { x: number; y: number; s: number; t: number; k: number }) {
+  if (s <= 0.02) return null;
+  const f = (a: number) => Math.sin(t * (6 + (k % 3)) + k * 1.7 + a);
+  const tongue = (w: number, h: number, lean: number) =>
+    `M0 0 C ${-w} -6 ${-w * 0.45 + lean * 0.5} ${-h * 0.55} ${lean} ${-h} C ${w * 0.45 + lean * 0.5} ${-h * 0.55} ${w} -6 0 0 Z`;
+  const w = 15 + f(0) * 2;
+  const h = 50 + f(1) * 9;
+  const lean = f(2) * 6;
+  return (
+    <G transform={`translate(${x} ${y}) scale(${s})`}>
+      <Circle cx={0} cy={-18} r={42} fill="url(#fireglow)" opacity={0.8 + 0.2 * f(3)} />
+      <Path d={tongue(w, h, lean)} fill="url(#flameO)" />
+      <Path d={tongue(w * 0.62, h * 0.66, lean * 0.7)} fill="url(#flameM)" />
+      <Path d={tongue(w * 0.3, h * 0.34, lean * 0.4)} fill="#fff6d0" />
+      {[0, 1, 2].map((j) => {
+        const u = (t * 0.7 + j / 3 + k * 0.13) % 1;
+        return <Circle key={j} cx={Math.sin(t * 3 + j + k) * 8 * u} cy={-h * 0.7 - u * 60} r={1.4 * (1 - u)} fill="#ffcf5a" opacity={1 - u} />;
+      })}
     </G>
   );
 }
@@ -240,25 +534,26 @@ function Ashes({ p, t }: Ctx) {
       <Clouds t={t} y={310} color={mix('#4a3030', '#ffffff', p)} opacity={0.6} />
       <Hills y={540} color={mix('#4a2e2a', '#7fb2c8', p)} amp={60} />
       <Hills y={600} color={mix('#3a2420', '#6fb26a', p)} amp={30} seed={4} />
-      <Rect x={0} y={630} width={W} height={90} fill={ground} />
+      <Ground y={630} color={ground} seed={1} />
       {/* a river finds its way once the fire is gone */}
-      <Path d="M180 600 C 150 640 230 660 170 720" stroke="#6fc6e8" strokeWidth={4 + 22 * sm(0.5, 1, p)} fill="none" strokeLinecap="round" opacity={sm(0.45, 0.6, p)} />
+      <Stream d="M180 600 C 150 640 230 660 170 720" width={4 + 20 * sm(0.5, 1, p)} t={t} opacity={sm(0.45, 0.6, p)} />
       {Array.from({ length: 10 }, (_, k) => {
         const x = 24 + k * 35 + rnd(k) * 10;
         const y = 640 + rnd(k + 3) * 60;
         return <Tree key={`t${k}`} x={x} y={y} s={pop((p - 0.2 - rnd(k + 8) * 0.55) / 0.12) * (0.7 + rnd(k) * 0.5)} c1="#3f8f45" c2="#5fb35a" sway={Math.sin(t + k) * 2} />;
       })}
+      <FireDefs />
+      {Array.from({ length: 6 }, (_, k) => {
+        const u = (t * 0.12 + k / 6) % 1;
+        const smoke = 1 - sm(0, 0.6, p);
+        if (smoke <= 0.02) return null;
+        return <Circle key={`sm${k}`} cx={40 + k * 56 + Math.sin(t * 0.6 + k) * 12 + u * 30} cy={640 - u * 300} r={12 + u * 40} fill="#4a3a38" opacity={smoke * 0.35 * (1 - u)} />;
+      })}
       {Array.from({ length: 11 }, (_, k) => {
         const x = 18 + k * 33;
         const y = 650 + rnd(k + 20) * 50;
-        const s = (1 - sm(0, 0.75, p - rnd(k) * 0.15)) * (0.8 + 0.25 * Math.sin(t * 9 + k * 3));
-        if (s <= 0.02) return null;
-        return (
-          <G key={`f${k}`} transform={`translate(${x} ${y}) scale(${s})`}>
-            <Path d="M0 0 C -16 -10 -6 -30 0 -48 C 6 -30 16 -10 0 0 Z" fill="#ff6a1a" />
-            <Path d="M0 0 C -8 -6 -3 -18 0 -28 C 3 -18 8 -6 0 0 Z" fill="#ffd23a" />
-          </G>
-        );
+        const s = (1 - sm(0, 0.75, p - rnd(k) * 0.15)) * (0.85 + rnd(k + 2) * 0.3);
+        return <Flame key={`f${k}`} x={x} y={y} s={s} t={t} k={k} />;
       })}
       {Array.from({ length: 14 }, (_, k) => (
         <Flower key={`fl${k}`} x={rnd(k + 40) * W} y={660 + rnd(k + 41) * 55} s={pop((p - 0.55 - rnd(k + 42) * 0.4) / 0.08)} color={PETALS[k % 5]} />
@@ -269,8 +564,10 @@ function Ashes({ p, t }: Ctx) {
 }
 
 function Pool({ p, t, frac }: Ctx) {
-  const level = 640 - 54 * sm(0, 1, p);
-  const dropY = 300 + frac * (level - 300);
+  const grow = 0.3 + 0.7 * sm(0, 0.3, p);
+  const level = 640 - 30 * sm(0, 1, p);
+  const rx = 112 * grow;
+  const ry = 28 * grow;
   return (
     <>
       <Sky a={mix('#cfe3d8', '#9fd8f5', p)} b="#f2f6e2" />
@@ -278,20 +575,32 @@ function Pool({ p, t, frac }: Ctx) {
       <Clouds t={t} y={300} color="#ffffff" opacity={0.7} />
       <Hills y={560} color="#9cc48a" amp={50} />
       <Hills y={610} color="#7db66c" amp={25} seed={3} />
-      <Ellipse cx={180} cy={640} rx={130} ry={40} fill="#8a8478" />
-      <Ellipse cx={180} cy={636} rx={116} ry={32} fill="#5a5048" />
-      <Ellipse cx={180} cy={Math.max(level, 610)} rx={112 * (0.3 + 0.7 * sm(0, 0.3, p))} ry={28 * (0.3 + 0.7 * sm(0, 0.3, p))} fill="#56b8d8" opacity={p > 0.01 ? 0.95 : 0} />
-      <Ellipse cx={180 + Math.sin(t) * 20} cy={Math.max(level, 610) - 4} rx={40} ry={5} fill="#bfeaf6" opacity={p > 0.1 ? 0.6 : 0} />
-      <Path d="M50 640 Q 180 700 310 640 L 310 660 Q 180 720 50 660 Z" fill="#a39a8a" />
-      {frac > 0.02 && frac < 0.98 && (
-        <Path d={`M180 ${dropY - 10} C 174 ${dropY} 176 ${dropY + 6} 180 ${dropY + 6} C 184 ${dropY + 6} 186 ${dropY} 180 ${dropY - 10} Z`} fill="#6fc6e8" />
+      <WaterDefs />
+      <Defs>
+        <LinearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#c2baa8" />
+          <Stop offset="1" stopColor="#6e665a" />
+        </LinearGradient>
+      </Defs>
+      <Ellipse cx={180} cy={644} rx={134} ry={42} fill="#000000" opacity={0.12} />
+      <Ellipse cx={180} cy={640} rx={130} ry={40} fill="url(#stone)" />
+      <Ellipse cx={180} cy={636} rx={116} ry={32} fill="#3a322b" />
+      {p > 0.01 && (
+        <G>
+          <Ellipse cx={180} cy={level} rx={rx} ry={ry} fill="url(#water)" />
+          <Ellipse cx={180 - rx * 0.15} cy={level - ry * 0.4} rx={rx * 0.7} ry={ry * 0.3} fill="#ffffff" opacity={0.16} />
+          <Ripples x={180} y={level} w={rx * 0.85} t={t} />
+        </G>
       )}
+      <Path d="M50 640 Q 180 700 310 640 L 310 660 Q 180 720 50 660 Z" fill="url(#stone)" />
+      <Path d="M50 640 Q 180 700 310 640" stroke="#d8d0c0" strokeWidth={2} fill="none" opacity={0.7} />
+      <DropFall x={180} from={300} to={level} frac={frac} rx={rx * 0.35} />
       {Array.from({ length: 16 }, (_, k) => {
         const a = (k / 16) * Math.PI * 2;
         return <Flower key={k} x={180 + Math.cos(a) * 148} y={650 + Math.sin(a) * 52} s={pop((p - (k / 16) * 0.9) / 0.08)} color={PETALS[k % 5]} />;
       })}
       {/* overflow: a stream runs away at the end */}
-      <Path d="M300 650 C 330 670 320 700 350 720" stroke="#6fc6e8" strokeWidth={10} fill="none" opacity={sm(0.92, 1, p)} />
+      <Stream d="M300 650 C 330 670 320 700 350 720" width={9} t={t} opacity={sm(0.92, 1, p)} />
       <Birds t={t} show={sm(0.85, 1, p)} />
     </>
   );
@@ -305,22 +614,89 @@ function Jars({ segs, t, frac, p }: Ctx) {
   return (
     <>
       <Sky a="#14232c" b="#2a3c3a" />
-      <Rect x={0} y={640} width={W} height={80} fill="#1e2a28" />
-      <Rect x={50} y={430} width={260} height={10} rx={5} fill="#8a9a5a" />
+      <WaterDefs top="#7fd0ea" deep="#1f6a90" />
+      <Defs>
+        <LinearGradient id="pipe" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#c8d4a0" />
+          <Stop offset="1" stopColor="#6a7a42" />
+        </LinearGradient>
+        <RadialGradient id="lamp" cx="0.5" cy="0.5" r="0.5">
+          <Stop offset="0" stopColor="#f3dfb0" stopOpacity={0.6} />
+          <Stop offset="1" stopColor="#f3dfb0" stopOpacity={0} />
+        </RadialGradient>
+      </Defs>
+      <Circle cx={180} cy={420} r={230} fill="url(#lamp)" opacity={0.35} />
+      <Rect x={0} y={640} width={W} height={80} fill="#1a2422" />
+      <Rect x={0} y={636} width={W} height={4} fill="#2e3c38" />
+      <Rect x={50} y={430} width={260} height={10} rx={5} fill="url(#pipe)" />
       {[0, 1, 2].map((i) => {
         const x = 100 + i * 80;
         const f = fills[i];
         const top = 520;
         const h = 110;
+        const surf = top + h - f * (h - 3);
+        const on = i === active && frac > 0.02 && frac < 0.98;
+        const head = 462 + (surf - 462) * sm(0, 0.3, frac);
+        const tail = 462 + (surf - 462) * sm(0.8, 1, frac);
+        const wob = Math.sin(t * 14) * 1.2;
         return (
           <G key={i}>
-            <Rect x={x - 5} y={440} width={10} height={22} fill="#8a9a5a" />
-            {i === active && frac > 0.02 && frac < 0.98 && <Rect x={x - 3} y={462} width={6} height={top + h - 462 - f * h} fill="#6fc6e8" opacity={0.85} />}
-            <Rect x={x - 34} y={top} width={68} height={h} rx={10} fill="#0e1a1e" stroke="#9fb0a8" strokeWidth={3} />
-            <Rect x={x - 31} y={top + h - f * (h - 3) - 2} width={62} height={f * (h - 3)} rx={8} fill="#4aa8c8" />
-            {f > 0.02 && <Ellipse cx={x + Math.sin(t * 2 + i) * 10} cy={top + h - f * (h - 3) + 2} rx={18} ry={3} fill="#a8e2f4" opacity={0.6} />}
-            {f >= 1 && <Circle cx={x} cy={top - 18} r={6 + Math.sin(t * 3 + i) * 1.5} fill="#f3dfb0" />}
-            <Path d={`M${x - 36} ${top - 4} Q ${x} ${top - 34} ${x + 36} ${top - 4}`} stroke="#6a7a72" strokeWidth={3} fill="none" />
+            <Rect x={x - 5} y={440} width={10} height={22} fill="url(#pipe)" />
+            <Rect x={x - 7} y={458} width={14} height={5} rx={2} fill="#5a6a38" />
+            <Ellipse cx={x + 4} cy={top + h + 4} rx={40} ry={5} fill="#000000" opacity={0.3} />
+            <Rect x={x - 34} y={top} width={68} height={h} rx={10} fill="#0e1a1e" opacity={0.7} />
+            {f > 0.005 && (
+              <G>
+                <Rect x={x - 31} y={surf - 2} width={62} height={top + h - surf} rx={8} fill="url(#water)" />
+                <Ellipse cx={x} cy={surf} rx={30} ry={4} fill="#a8e2f4" opacity={0.55} />
+                <Ellipse cx={x + Math.sin(t * 2 + i) * 10} cy={surf} rx={12} ry={1.6} fill="#ffffff" opacity={0.5} />
+                {Array.from({ length: 4 }, (_, b) => {
+                  const fh = top + h - surf;
+                  if (fh < 12) return null;
+                  const u = (t * 0.5 + b / 4 + i * 0.2) % 1;
+                  return (
+                    <Circle
+                      key={b}
+                      cx={x - 18 + rnd(b + i * 7) * 36 + Math.sin(t * 3 + b) * 2}
+                      cy={top + h - 6 - u * (fh - 8)}
+                      r={1.2 + rnd(b) * 1.2}
+                      stroke="#d8f6ff"
+                      strokeWidth={0.8}
+                      fill="none"
+                      opacity={0.7 * (1 - u)}
+                    />
+                  );
+                })}
+              </G>
+            )}
+            {on && head > tail + 1 && (
+              <G>
+                <Path
+                  d={`M${x - 2.6} ${tail} Q ${x - 2 + wob} ${(tail + head) / 2} ${x - 1.4} ${head} L ${x + 1.4} ${head} Q ${x + 2 + wob} ${(tail + head) / 2} ${x + 2.6} ${tail} Z`}
+                  fill="url(#fall)"
+                />
+                {head >= surf - 1 && (
+                  <G>
+                    <Ellipse cx={x} cy={surf} rx={9 + Math.sin(t * 20) * 2} ry={2.4} fill="#e8fbff" opacity={0.8} />
+                    {[0, 1, 2, 3].map((d) => {
+                      const u = (t * 3 + d / 4) % 1;
+                      return <Circle key={d} cx={x + (d % 2 ? 1 : -1) * (3 + 10 * u)} cy={surf - 10 * Math.sin(u * Math.PI)} r={1.3} fill="#e8fbff" opacity={1 - u} />;
+                    })}
+                  </G>
+                )}
+              </G>
+            )}
+            {/* glass: rim, edges and a long highlight */}
+            <Rect x={x - 34} y={top} width={68} height={h} rx={10} fill="none" stroke="#cfe0da" strokeOpacity={0.75} strokeWidth={2.5} />
+            <Rect x={x - 27} y={top + 10} width={6} height={h - 26} rx={3} fill="#ffffff" opacity={0.2} />
+            <Rect x={x + 24} y={top + 18} width={2.5} height={h - 40} rx={1.2} fill="#ffffff" opacity={0.14} />
+            <Rect x={x - 37} y={top - 3} width={74} height={8} rx={4} fill="#4a5a54" stroke="#9fb0a8" strokeWidth={1} />
+            {f >= 1 && (
+              <G>
+                <Circle cx={x} cy={top - 22} r={16} fill="url(#lamp)" />
+                <Circle cx={x} cy={top - 22} r={5.5 + Math.sin(t * 3 + i) * 1.2} fill="#f3dfb0" />
+              </G>
+            )}
           </G>
         );
       })}
@@ -419,7 +795,7 @@ function Seed({ p, t }: Ctx) {
       <Clouds t={t} y={300} color="#ffffff" opacity={0.7} n={2} />
       <Hills y={620} color="#a8c890" amp={25} />
       <Ellipse cx={180} cy={668} rx={120} ry={26} fill="#7a5a3a" />
-      <Rect x={0} y={668} width={W} height={60} fill="#7a5a3a" />
+      <Ground y={668} h={60} color="#7a5a3a" tufts={0} seed={2} />
       {p < 0.04 && <Ellipse cx={180} cy={660} rx={7} ry={5} fill="#c49a5a" />}
       <G transform={`rotate(${sway} 180 660)`}>
         <Path d={`M180 662 L180 ${662 - h}`} stroke="#6b4a2e" strokeWidth={4 + 12 * sm(0.1, 0.8, p)} strokeLinecap="round" />
@@ -447,15 +823,42 @@ function Seed({ p, t }: Ctx) {
 
 function Spring({ p, t }: Ctx) {
   const water = sm(0.05, 0.6, p);
+  const bub = Math.abs(Math.sin(t * 4));
   return (
     <>
       <Sky a={mix('#f0b070', '#9fd6f0', p)} b={mix('#f8dca0', '#f2f6e0', p)} />
       <Sun x={280} y={330} r={26} color={mix('#ffe08a', '#fff6d0', p)} glow={1 - p * 0.4} />
-      <Path d="M0 560 Q 90 510 180 560 Q 270 610 360 540 L360 720 L0 720 Z" fill={mix('#e0b070', '#c8d890', p)} />
-      <Path d="M0 620 Q 120 580 240 630 Q 300 650 360 610 L360 720 L0 720 Z" fill={mix('#d09a58', '#8cc66a', sm(0.3, 1, p))} />
-      <Ellipse cx={180} cy={600} rx={20 + 50 * water} ry={6 + 14 * water} fill="#5ab8d8" opacity={water > 0.01 ? 1 : 0} />
-      <Path d="M180 606 C 140 640 230 660 160 720" stroke="#5ab8d8" strokeWidth={22 * sm(0.3, 0.9, p)} fill="none" strokeLinecap="round" opacity={sm(0.3, 0.4, p)} />
-      <Circle cx={180} cy={598 - 6 * Math.abs(Math.sin(t * 4))} r={3 * water} fill="#bfeaf6" />
+      <WaterDefs />
+      <Defs>
+        <LinearGradient id="dune1" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={mix('#f0c482', '#d8e6a0', p)} />
+          <Stop offset="1" stopColor={mix('#c89a5a', '#a8c478', p)} />
+        </LinearGradient>
+        <LinearGradient id="dune2" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={mix('#e0a868', '#9ad478', sm(0.3, 1, p))} />
+          <Stop offset="1" stopColor={mix('#b07a40', '#5f9e4a', sm(0.3, 1, p))} />
+        </LinearGradient>
+      </Defs>
+      <Path d="M0 560 Q 90 510 180 560 Q 270 610 360 540 L360 720 L0 720 Z" fill="url(#dune1)" />
+      <Path d="M0 560 Q 90 510 180 560 Q 270 610 360 540" stroke="#fff4d8" strokeWidth={1.5} fill="none" opacity={0.4} />
+      <Path d="M0 620 Q 120 580 240 630 Q 300 650 360 610 L360 720 L0 720 Z" fill="url(#dune2)" />
+      {water > 0.01 && (
+        <G>
+          <Ellipse cx={180} cy={603} rx={24 + 52 * water} ry={8 + 15 * water} fill="#7a6040" opacity={0.5} />
+          <Ellipse cx={180} cy={600} rx={20 + 50 * water} ry={6 + 14 * water} fill="url(#water)" />
+          <Ripples x={180} y={600} w={(20 + 50 * water) * 0.9} t={t * 1.6} />
+        </G>
+      )}
+      <Stream d="M180 606 C 140 640 230 660 160 720" width={20 * sm(0.3, 0.9, p)} t={t} opacity={sm(0.3, 0.4, p)} />
+      {water > 0.01 && (
+        <G>
+          <Ellipse cx={180} cy={598} rx={6 + 3 * bub} ry={2 + 2 * bub} fill="#e8fbff" opacity={0.8} />
+          {[0, 1, 2, 3].map((k) => {
+            const u = (t * 1.4 + k / 4) % 1;
+            return <Circle key={k} cx={180 + (k - 1.5) * 4 * u * 3} cy={598 - 16 * Math.sin(u * Math.PI)} r={1.8 * water} fill="#e8fbff" opacity={1 - u} />;
+          })}
+        </G>
+      )}
       {[
         [110, 600],
         [250, 610],
@@ -484,7 +887,7 @@ function Sunrise({ p, t }: Ctx) {
       ))}
       <Sun x={180} y={sunY} r={34} color={mix('#ff8a4a', '#fff2c0', p)} glow={0.3 + p * 0.7} />
       <Clouds t={t} y={330} color={mix('#3a2a4a', '#ffe8d8', p)} opacity={0.75} n={3} speed={4} />
-      <Rect x={0} y={600} width={W} height={120} fill={mix('#0a1020', '#3a8ab0', sm(0.1, 1, p))} />
+      <Sea y={600} color={mix('#0a1020', '#3a8ab0', sm(0.1, 1, p))} sky={mix('#1a1430', '#ffd6a0', sm(0, 0.8, p))} t={t} />
       {Array.from({ length: 7 }, (_, k) => (
         <Rect
           key={`r${k}`}
@@ -556,8 +959,15 @@ function Path3({ p, t, n, e }: Ctx) {
       <Sky a={mix('#a8c8d8', '#9fd6f2', p)} b="#f4f0dc" />
       <Sun x={180} y={410} r={24} color="#fff3c8" glow={0.4 + p * 0.6} />
       <Hills y={470} color="#9cc490" amp={30} />
-      <Rect x={0} y={470} width={W} height={250} fill="#7fb66a" />
-      <Path d="M170 470 L 190 470 L 300 720 L 60 720 Z" fill="#d8c08a" />
+      <Ground y={470} color="#7fb66a" tufts={22} seed={3} />
+      <Defs>
+        <LinearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#e8d6a8" />
+          <Stop offset="1" stopColor="#c4a670" />
+        </LinearGradient>
+      </Defs>
+      <Path d="M170 470 L 190 470 L 300 720 L 60 720 Z" fill="url(#road)" />
+      <Path d="M176 470 L 120 720 M184 470 L 240 720" stroke="#b09060" strokeWidth={2} opacity={0.35} />
       {Array.from({ length: max }, (_, k) => {
         const on = e >= (k + 1) * per - 0.001;
         const side = k % 2 ? 1 : -1;
@@ -575,40 +985,87 @@ function Path3({ p, t, n, e }: Ctx) {
 
 function Rain({ p, t }: Ctx) {
   const rain = sm(0.1, 0.25, p) * (1 - sm(0.8, 0.95, p));
+  const wet = sm(0.2, 0.7, p);
   return (
     <>
-      <Sky a={mix('#c8a070', '#8fcff0', sm(0.85, 1, p))} b={mix('#e8c890', '#e8f4e8', p)} />
-      <Clouds t={t} y={290} color={mix('#8a8a96', '#ffffff', sm(0.8, 1, p))} opacity={sm(0, 0.25, p)} n={5} speed={3} />
-      <Rect x={0} y={560} width={W} height={160} fill={mix('#b88a5a', '#6fae5a', sm(0.3, 0.9, p))} />
+      <Sky a={mix(mix('#c8a070', '#5e6878', rain), '#8fcff0', sm(0.85, 1, p))} b={mix(mix('#e8c890', '#a8b0b8', rain), '#e8f4e8', sm(0.8, 1, p))} />
+      <Sun x={290} y={340} r={22} color="#fff3c8" glow={sm(0.85, 1, p)} />
+      <Clouds t={t} y={290} color={mix('#8a8a96', '#ffffff', sm(0.8, 1, p))} opacity={sm(0, 0.25, p)} n={6} speed={3} />
+      <WaterDefs top="#a8d8ec" deep="#5a8aa8" />
+      <Defs>
+        <LinearGradient id="soil" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={mix('#c89a66', '#7ab866', sm(0.3, 0.9, p))} />
+          <Stop offset="1" stopColor={mix('#8a6238', '#3f7e3a', sm(0.3, 0.9, p))} />
+        </LinearGradient>
+      </Defs>
+      <Rect x={0} y={560} width={W} height={160} fill="url(#soil)" />
       {Array.from({ length: 12 }, (_, k) => (
         <Path
           key={`c${k}`}
           d={`M${rnd(k) * W} ${580 + rnd(k + 1) * 120} l ${15 - rnd(k + 2) * 30} ${8} l ${10} ${-6}`}
-          stroke="#7a5a34"
+          stroke="#6a4a28"
           strokeWidth={1.5}
           fill="none"
           opacity={1 - sm(0.2, 0.5, p)}
         />
       ))}
+      {/* puddles gather where the ground was cracked */}
+      {[
+        [90, 640, 34],
+        [250, 610, 26],
+        [190, 690, 40],
+      ].map(([x, y, r], k) => (
+        <G key={`p${k}`} opacity={wet * (1 - sm(0.85, 1, p) * 0.6)}>
+          <Ellipse cx={x} cy={y} rx={r * wet} ry={r * 0.24 * wet} fill="url(#water)" />
+          <Ellipse cx={x - r * 0.2} cy={y - 1.5} rx={r * 0.5 * wet} ry={1.4} fill="#ffffff" opacity={0.35} />
+        </G>
+      ))}
       {rain > 0.01 &&
-        Array.from({ length: 40 }, (_, k) => {
+        Array.from({ length: 46 }, (_, k) => {
           const x = rnd(k) * W;
-          const y = 320 + ((rnd(k + 1) * 400 + t * 520) % 400);
-          return <Line key={`r${k}`} x1={x} y1={y} x2={x - 3} y2={y + 12} stroke="#8ab8d8" strokeWidth={1.4} opacity={rain * 0.8} />;
+          const sp = 0.8 + rnd(k + 3) * 0.4;
+          const y = 300 + ((rnd(k + 1) * 420 + t * 560 * sp) % 420);
+          const near = k % 3 === 0;
+          return (
+            <G key={`r${k}`} opacity={rain * (near ? 0.95 : 0.55)}>
+              <Line x1={x} y1={y} x2={x - (near ? 4 : 2.5)} y2={y + (near ? 20 : 12)} stroke="#e4f2fb" strokeWidth={near ? 1.8 : 1.1} strokeLinecap="round" />
+              <Circle cx={x - (near ? 4 : 2.5)} cy={y + (near ? 20 : 12)} r={near ? 1.4 : 0.9} fill="#ffffff" />
+            </G>
+          );
+        })}
+      {rain > 0.01 &&
+        Array.from({ length: 16 }, (_, k) => {
+          const u = (t * 2.4 + rnd(k + 90)) % 1;
+          const x = rnd(k + 80) * W;
+          const y = 575 + rnd(k + 81) * 135;
+          const r = 1.5 + 9 * u;
+          return (
+            <G key={`s${k}`} opacity={rain * (1 - u)}>
+              <Ellipse cx={x} cy={y} rx={r} ry={r * 0.3} stroke="#e4f2fb" strokeWidth={1} fill="none" />
+              <Circle cx={x - 4 * u} cy={y - 7 * Math.sin(u * Math.PI)} r={1} fill="#e4f2fb" />
+              <Circle cx={x + 4 * u} cy={y - 6 * Math.sin(u * Math.PI)} r={1} fill="#e4f2fb" />
+            </G>
+          );
         })}
       {Array.from({ length: 70 }, (_, k) => {
         const g = sm(0.25 + rnd(k + 5) * 0.5, 0.4 + rnd(k + 5) * 0.5, p);
         if (g <= 0) return null;
         const x = rnd(k + 7) * W;
         const y = 570 + rnd(k + 8) * 150;
-        return <Path key={`g${k}`} d={`M${x} ${y} q 2 ${-8 * g} ${4 + Math.sin(t + k) * 2} ${-14 * g}`} stroke="#3f8a3a" strokeWidth={2} fill="none" />;
+        const lean = Math.sin(t * 1.5 + k) * 2;
+        return (
+          <G key={`g${k}`}>
+            <Path d={`M${x} ${y} q 2 ${-8 * g} ${4 + lean} ${-14 * g}`} stroke={k % 2 ? '#3f8a3a' : '#57a446'} strokeWidth={2} fill="none" strokeLinecap="round" />
+            <Path d={`M${x + 2} ${y} q -2 ${-6 * g} ${-3 + lean} ${-10 * g}`} stroke="#6fb85a" strokeWidth={1.6} fill="none" strokeLinecap="round" />
+          </G>
+        );
       })}
       {Array.from({ length: 10 }, (_, k) => (
         <Flower key={`f${k}`} x={rnd(k + 60) * W} y={590 + rnd(k + 61) * 120} s={pop((p - 0.75 - rnd(k) * 0.2) / 0.06)} color={PETALS[k % 5]} />
       ))}
-      <G opacity={sm(0.85, 1, p) * 0.7}>
+      <G opacity={sm(0.85, 1, p) * 0.55}>
         {['#ff6a6a', '#ffb04a', '#ffe66a', '#6ad06a', '#6ab0ff', '#9a7aff'].map((c, k) => (
-          <Path key={k} d={`M20 560 A 160 160 0 0 1 340 560`} stroke={c} strokeWidth={6} fill="none" transform={`translate(${k * 6} ${k * 6}) scale(${1 - k * 0.035})`} />
+          <Path key={k} d={`M20 560 A 160 160 0 0 1 340 560`} stroke={c} strokeWidth={5} fill="none" transform={`translate(${k * 5} ${k * 5}) scale(${1 - k * 0.029})`} />
         ))}
       </G>
     </>
@@ -657,7 +1114,7 @@ function Bridge({ p, t, frac }: Ctx) {
       <Sky a={mix('#6a8aa8', '#9fd6f2', p)} b="#eef2e0" />
       <Clouds t={t} y={300} color="#ffffff" opacity={0.7} />
       <Hills y={500} color="#8ab0a0" amp={40} />
-      <Rect x={0} y={640} width={W} height={80} fill="#3a8ab0" />
+      <Sea y={640} color="#3a8ab0" t={t} />
       {Array.from({ length: 6 }, (_, k) => (
         <Line key={k} x1={((k * 70 + t * 30) % 400) - 20} y1={660 + k * 9} x2={((k * 70 + t * 30) % 400) + 10} y2={660 + k * 9} stroke="#bfe6f4" strokeWidth={2} opacity={0.6} />
       ))}
@@ -739,7 +1196,7 @@ function Boat({ p, t }: Ctx) {
         <Ellipse cx={300} cy={600} rx={60} ry={16} fill="#d8c08a" />
         <Palm x={300} y={596} s={0.8} t={t} />
       </G>
-      <Rect x={0} y={600} width={W} height={120} fill={mix('#1a3040', '#3aa0c0', p)} />
+      <Sea y={600} color={mix('#1a3040', '#3aa0c0', p)} t={t} />
       {Array.from({ length: 5 }, (_, row) => {
         const y = 612 + row * 22;
         const amp = 4 + 10 * calm;
@@ -793,7 +1250,7 @@ function Garden3({ segs, t, p }: Ctx) {
       <Sky a={mix('#cfe0e8', '#9fd6f2', p)} b="#f6f2e0" />
       <Sun x={180} y={330} r={22} color="#fff3c8" glow={0.4 + p * 0.6} />
       <Hills y={610} color="#9cc490" amp={30} />
-      <Rect x={0} y={640} width={W} height={80} fill="#7fb66a" />
+      <Ground y={640} color="#7fb66a" seed={4} />
       {parts.map((g, i) => {
         const x = 110 + i * 70;
         const h = 170 * sm(0, 0.7, g);
@@ -891,7 +1348,7 @@ function Wheat({ p, t }: Ctx) {
       <Sun x={260} y={360} r={26} color="#fff0b0" glow={0.5 + p * 0.5} />
       <Clouds t={t} y={300} color="#ffffff" opacity={0.6} n={2} />
       <Hills y={520} color={mix('#9cc48a', '#d8b860', ripe)} amp={30} />
-      <Rect x={0} y={540} width={W} height={180} fill={mix('#7a5a3a', '#c89a48', ripe)} />
+      <Ground y={540} color={mix('#7a5a3a', '#c89a48', ripe)} tufts={0} seed={5} />
       {Array.from({ length: 60 }, (_, k) => {
         const row = Math.floor(k / 12);
         const x = 30 + (k % 12) * 26 + (row % 2) * 13;
@@ -903,7 +1360,17 @@ function Wheat({ p, t }: Ctx) {
         return (
           <G key={k}>
             <Path d={`M${x} ${y} q ${sway / 2} ${-h / 2} ${sway} ${-h}`} stroke={c} strokeWidth={2} fill="none" />
-            {h > 18 && <Ellipse cx={x + sway} cy={y - h} rx={3} ry={7} fill={c} transform={`rotate(${sway * 3} ${x + sway} ${y - h})`} />}
+            {h > 18 && (
+              <G transform={`rotate(${sway * 3} ${x + sway} ${y - h})`}>
+                {[0, 1, 2, 3].map((j) => (
+                  <G key={j}>
+                    <Ellipse cx={x + sway - 1.8} cy={y - h - j * 3.4} rx={1.9} ry={2.8} fill={c} />
+                    <Ellipse cx={x + sway + 1.8} cy={y - h - j * 3.4 - 1.6} rx={1.9} ry={2.8} fill={mix(c, '#000000', 0.12)} />
+                  </G>
+                ))}
+                <Path d={`M${x + sway} ${y - h - 12} l -3 -8 M${x + sway} ${y - h - 12} l 0 -9 M${x + sway} ${y - h - 12} l 3 -8`} stroke={c} strokeWidth={0.8} opacity={0.8} />
+              </G>
+            )}
           </G>
         );
       })}
@@ -918,7 +1385,7 @@ function Butterflies({ p, t }: Ctx) {
     <>
       <Sky a={mix('#cfe0d0', '#a8dcf4', p)} b="#f6f4e0" />
       <Hills y={600} color="#8cc27a" amp={30} />
-      <Rect x={0} y={630} width={W} height={90} fill="#6fae5a" />
+      <Ground y={630} color="#6fae5a" seed={6} />
       <G transform="translate(0 110)">
         <Path d="M40 330 Q 180 300 320 340" stroke="#6b4a2e" strokeWidth={8} fill="none" strokeLinecap="round" />
         {Array.from({ length: 12 }, (_, k) => (
@@ -968,25 +1435,70 @@ function Butterflies({ p, t }: Ctx) {
 
 function Waterfall({ p, t }: Ctx) {
   const flow = sm(0, 0.4, p);
+  const bottom = 335 + (600 - 335) * flow;
   return (
     <>
       <Sky a={mix('#8aa8b8', '#8fd0f0', p)} b="#eef4ea" />
-      <Path d="M0 360 L 120 330 L 140 600 L 0 620 Z" fill="#5a6a64" />
-      <Path d="M360 360 L 230 330 L 210 600 L 360 620 Z" fill="#5a6a64" />
+      <WaterDefs />
+      <Defs>
+        <LinearGradient id="rockL" x1="0" y1="0" x2="1" y2="0">
+          <Stop offset="0" stopColor="#3e4a46" />
+          <Stop offset="1" stopColor="#6e7e76" />
+        </LinearGradient>
+        <LinearGradient id="rockR" x1="1" y1="0" x2="0" y2="0">
+          <Stop offset="0" stopColor="#3a4642" />
+          <Stop offset="1" stopColor="#647470" />
+        </LinearGradient>
+        <RadialGradient id="mist" cx="0.5" cy="0.5" r="0.5">
+          <Stop offset="0" stopColor="#ffffff" stopOpacity={0.7} />
+          <Stop offset="1" stopColor="#ffffff" stopOpacity={0} />
+        </RadialGradient>
+      </Defs>
+      <Path d="M0 360 L 120 330 L 140 600 L 0 620 Z" fill="url(#rockL)" />
+      <Path d="M360 360 L 230 330 L 210 600 L 360 620 Z" fill="url(#rockR)" />
+      {[400, 450, 500, 550].map((y, k) => (
+        <G key={k}>
+          <Path d={`M0 ${y + 10} L ${124 + (y - 330) * 0.06} ${y - 4 + k * 2}`} stroke="#2e3a36" strokeWidth={1.2} opacity={0.5} />
+          <Path d={`M360 ${y + 12} L ${228 - (y - 330) * 0.07} ${y - 2}`} stroke="#2e3a36" strokeWidth={1.2} opacity={0.5} />
+        </G>
+      ))}
       <Path d="M0 360 L 120 330 L 125 345 L 0 375 Z" fill="#6fae5a" />
       <Path d="M360 360 L 230 330 L 226 345 L 360 375 Z" fill="#6fae5a" />
-      <Rect x={130} y={335} width={90 * 0.9} height={(600 - 335) * flow} fill="#7ccbe8" opacity={0.9} />
-      {flow > 0 &&
-        Array.from({ length: 8 }, (_, k) => {
-          const y = 340 + ((t * 160 + k * 37) % (260 * flow));
-          return <Line key={k} x1={138 + k * 9} y1={y} x2={138 + k * 9} y2={y + 22} stroke="#e6f8ff" strokeWidth={2} opacity={0.7} />;
-        })}
-      <Ellipse cx={175} cy={610} rx={40 + 120 * sm(0.3, 1, p)} ry={10 + 20 * sm(0.3, 1, p)} fill="#56b8d8" opacity={sm(0.2, 0.35, p)} />
-      <Circle cx={175} cy={600} r={20 * flow} fill="#ffffff" opacity={0.35 * flow} />
-      <Rect x={0} y={630} width={W} height={90} fill={mix('#6a7a64', '#6fae5a', p)} />
-      <G opacity={sm(0.75, 1, p) * 0.6}>
+      <Ellipse cx={175} cy={612} rx={40 + 120 * sm(0.3, 1, p)} ry={10 + 20 * sm(0.3, 1, p)} fill="url(#water)" opacity={sm(0.2, 0.35, p)} />
+      <Ripples x={175} y={614} w={(40 + 120 * sm(0.3, 1, p)) * 0.8} t={t * 1.5} />
+      {flow > 0 && (
+        <G>
+          <Path d={`M128 335 L 222 335 L ${224 + flow * 6} ${bottom} L ${126 - flow * 6} ${bottom} Z`} fill="url(#fall)" opacity={0.95} />
+          {Array.from({ length: 9 }, (_, k) => {
+            const x = 134 + k * 10 + rnd(k) * 4;
+            return (
+              <Line
+                key={k}
+                x1={x}
+                y1={337}
+                x2={x + (k - 4) * 0.8}
+                y2={bottom}
+                stroke={k % 2 ? '#ffffff' : '#bfe8f6'}
+                strokeWidth={1.4 + rnd(k + 2) * 1.6}
+                strokeDasharray={`${16 + rnd(k + 4) * 20} ${18 + rnd(k + 5) * 16}`}
+                strokeDashoffset={-t * (150 + rnd(k + 6) * 60)}
+                opacity={0.75}
+              />
+            );
+          })}
+          <Ellipse cx={175} cy={336} rx={48} ry={4} fill="#e8fbff" opacity={0.8} />
+          {Array.from({ length: 7 }, (_, k) => {
+            const u = (t * 0.45 + k / 7) % 1;
+            return (
+              <Circle key={`m${k}`} cx={175 + (rnd(k + 30) - 0.5) * 120 * (0.4 + u)} cy={bottom - 6 - u * 46} r={(18 + 26 * u) * flow} fill="url(#mist)" opacity={(1 - u) * 0.9} />
+            );
+          })}
+        </G>
+      )}
+      <Ground y={630} color={mix('#6a7a64', '#6fae5a', p)} seed={7} />
+      <G opacity={sm(0.75, 1, p) * 0.5}>
         {['#ff6a6a', '#ffb04a', '#ffe66a', '#6ad06a', '#6ab0ff', '#9a7aff'].map((c, k) => (
-          <Path key={k} d={`M${60 + k * 5} 620 A ${115 - k * 5} ${115 - k * 5} 0 0 1 ${290 - k * 5} 620`} stroke={c} strokeWidth={5} fill="none" />
+          <Path key={k} d={`M${60 + k * 5} 620 A ${115 - k * 5} ${115 - k * 5} 0 0 1 ${290 - k * 5} 620`} stroke={c} strokeWidth={4} fill="none" />
         ))}
       </G>
       {Array.from({ length: 8 }, (_, k) => (

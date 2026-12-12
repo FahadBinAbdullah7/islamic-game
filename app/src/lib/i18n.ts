@@ -258,6 +258,8 @@ const STR = {
   playDuaOf: { en: 'DUA {a} OF {b}', bn: 'দোয়া {a} / {b}', ar: 'الدعاء {a} من {b}' },
   playHint: { en: 'Say the dua, then tap — three times each', bn: 'দোয়াটি বলুন, তারপর ট্যাপ করুন — প্রতিটি তিনবার', ar: 'قل الدعاء ثم اضغط — ثلاث مرات لكل دعاء' },
   playDone: { en: 'Your duas are said', bn: 'দোয়াগুলো পড়া হলো', ar: 'قلتَ أدعيتك' },
+  playDhikrOf: { en: 'DHIKR {a} OF {b}', bn: 'যিকির {a} / {b}', ar: 'الذكر {a} من {b}' },
+  playDhikrDone: { en: '{n} times you remembered Allah. Alhamdulillah.', bn: '{n} বার আল্লাহকে স্মরণ করলেন। আলহামদুলিল্লাহ।', ar: 'ذكرتَ الله {n} مرة. الحمد لله.' },
   playDoneOne: { en: 'One dua, three times. May Allah answer it.', bn: 'একটি দোয়া, তিনবার। আল্লাহ কবুল করুন।', ar: 'دعاء واحد ثلاث مرات. تقبّله الله.' },
   playDoneText: {
     en: '{n} duas, three times each. May Allah answer every one.',
@@ -363,6 +365,14 @@ const STR = {
   },
   checkinDone: { en: 'Your day is saved for tomorrow’s story', bn: 'আগামীকালের গল্পের জন্য দিনটি সংরক্ষিত', ar: 'حُفظ يومك لقصة الغد' },
   fromYourDay: { en: 'From your day yesterday', bn: 'আপনার গতকালের দিন থেকে', ar: 'من يومك بالأمس' },
+  jarNudgeTitle: { en: 'A dua in your jar', bn: 'তোমার বয়ামে একটি দোয়া', ar: 'دعاء في جرتك' },
+  jarNudgeText: {
+    en: 'You sealed a dua for “{k}”. It is still waiting. Read this and ask again: Allah loves to be asked.',
+    bn: 'তুমি “{k}” নিয়ে একটি দোয়া রেখেছিলে। এখনো অপেক্ষায় আছে। এটি পড়ো, আবার চাও: আল্লাহ চাওয়া ভালোবাসেন।',
+    ar: 'حفظت دعاءً لـ «{k}»، وما زال ينتظر. اقرأ هذا وادعُ مرة أخرى: فالله يحب أن يُسأل.',
+  },
+  jarNudgeRead: { en: 'I read it', bn: 'পড়েছি', ar: 'قرأته' },
+  jarNudgeOpen: { en: 'Open the jar', bn: 'বয়াম খোলো', ar: 'افتح الجرة' },
   jarTitle: { en: 'Dua Jar', bn: 'দোয়ার বয়াম', ar: 'جرة الدعاء' },
   jarSub: { en: '{n} duas sealed', bn: '{n}টি দোয়া রাখা আছে', ar: '{n} دعاء محفوظ' },
   jarIntro: {
@@ -452,6 +462,44 @@ const STR = {
     en: 'Kept in the jar — Alhamdulillah. Come back tomorrow for a new line.',
     bn: 'বয়ামে রাখা হলো — আলহামদুলিল্লাহ। কাল আবার নতুন একটি লাইন লিখুন।',
     ar: 'حُفظ في الجرة — الحمد لله. عُد غدًا لسطر جديد.',
+  },
+  azanKicker: { en: 'Azan reminder', bn: 'আজানের রিমাইন্ডার', ar: 'تذكير بالأذان' },
+  azanSoonTitle: { en: '{w} Azan in {m} minutes', bn: '{m} মিনিট পর {w}-এর আজান', ar: 'أذان {w} بعد {m} دقائق' },
+  azanSoonLine: {
+    en: 'Get ready: make wudu and finish what you are doing. {w} time begins at {s}.',
+    bn: 'প্রস্তুত হও: অজু করে নাও, হাতের কাজ গুছিয়ে নাও। {w}-এর ওয়াক্ত শুরু হবে {s}-এ।',
+    ar: 'استعد: توضأ وأنهِ ما بيدك. يبدأ وقت {w} الساعة {s}.',
+  },
+  prayStartTitle: { en: '{w} time has begun', bn: '{w}-এর ওয়াক্ত শুরু হয়েছে', ar: 'دخل وقت {w}' },
+  prayStartLine: {
+    en: '{w} time starts now and lasts until {e}. Leave what you are doing for a few minutes and pray.',
+    bn: '{w}-এর ওয়াক্ত এখন থেকে শুরু, থাকবে {e} পর্যন্ত। কয়েক মিনিটের জন্য হাতের কাজ রেখে নামাজ পড়ে নাও।',
+    ar: 'يبدأ وقت {w} الآن ويستمر حتى {e}. اترك ما بيدك دقائق وصلِّ.',
+  },
+  waqtFromTo: { en: '{w} time · {s} – {e}', bn: '{w}-এর ওয়াক্ত · {s} – {e}', ar: 'وقت {w} · {s} – {e}' },
+  wuduNow: { en: 'I am making wudu', bn: 'অজু করতে যাচ্ছি', ar: 'سأتوضأ الآن' },
+  prayerPopup: { en: 'Prayer screen pops up by itself', bn: 'নামাজের স্ক্রিন নিজে থেকে খুলবে', ar: 'تظهر شاشة الصلاة تلقائيًا' },
+  prayerPopupOn: {
+    en: 'At prayer time the prayer screen opens on its own, even on the lock screen.',
+    bn: 'নামাজের সময় স্ক্রিনটি নিজে থেকে খুলবে, লক স্ক্রিনেও।',
+    ar: 'في وقت الصلاة تُفتح شاشة الصلاة وحدها، حتى على شاشة القفل.',
+  },
+  prayerPopupOff: {
+    en: 'Only the notification comes at prayer time. Tap it to open the prayer screen.',
+    bn: 'নামাজের সময় শুধু নোটিফিকেশন আসবে। চাপলে নামাজের স্ক্রিন খুলবে।',
+    ar: 'يصل الإشعار فقط في وقت الصلاة. اضغط عليه لفتح شاشة الصلاة.',
+  },
+  fullScreenTitle: { en: 'Open the prayer screen by itself', bn: 'নামাজের স্ক্রিন নিজে থেকে খুলুক', ar: 'افتح شاشة الصلاة تلقائيًا' },
+  fullScreenHint: {
+    en: 'Allow full-screen alerts, so the prayer screen comes up on time even when your phone is locked.',
+    bn: 'ফুল-স্ক্রিন অ্যালার্ট চালু করুন, যাতে ফোন লক থাকলেও সময়মতো নামাজের স্ক্রিন চলে আসে।',
+    ar: 'اسمح بالتنبيهات بملء الشاشة لتظهر شاشة الصلاة في وقتها حتى والهاتف مقفل.',
+  },
+  fullScreenAllow: { en: 'Allow', bn: 'চালু করুন', ar: 'سماح' },
+  remindLeadHint: {
+    en: 'At Azan: one screen when the time begins. Minutes before: an Azan screen first, then the prayer screen when the time begins.',
+    bn: 'আজানের সময়: ওয়াক্ত শুরু হলে একটি স্ক্রিন। মিনিট আগে: আগে আজানের স্ক্রিন, তারপর ওয়াক্ত শুরু হলে নামাজের স্ক্রিন।',
+    ar: 'عند الأذان: شاشة واحدة عند دخول الوقت. قبلها بدقائق: شاشة للأذان أولًا، ثم شاشة الصلاة عند دخول الوقت.',
   },
   remindKicker: { en: 'Prayer reminder', bn: 'নামাজের রিমাইন্ডার', ar: 'تذكير بالصلاة' },
   remindLine: {
@@ -576,6 +624,8 @@ export function useT() {
 export function named(text: string, name: string | undefined, lang: Lang) {
   const nm = (name ?? '').trim();
   if (!nm) return text;
-  const rest = lang === 'en' ? text.charAt(0).toLowerCase() + text.slice(1) : text;
+  // "It is time…" → "Fahad, it is time…", but names stay capitalised: "Fahad, Dhuhr Azan…"
+  const proper = /^(Fajr|Dhuhr|Asr|Maghrib|Isha|Tahajjud|Allah|Eid|Ramadan|Jumu|Laylat|Arafah|Ashura|Azan|Dua)/.test(text);
+  const rest = lang === 'en' && !proper ? text.charAt(0).toLowerCase() + text.slice(1) : text;
   return `${nm}${lang === 'ar' ? '، ' : ', '}${rest}`;
 }

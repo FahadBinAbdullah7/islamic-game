@@ -82,7 +82,20 @@ const hash = (s: string) => {
 export default function PlayScreen() {
   const { ids, title, key, today, scene: only } = useLocalSearchParams<{ ids: string; title?: string; key?: string; today?: string; scene?: string }>();
   const { t, l, n, lang } = useT();
-  const list = useMemo(() => (ids ?? '').split(',').filter(Boolean), [ids]);
+  // "id" is a dua said three times; "id:33" is a dhikr counted that many times
+  const items = useMemo(
+    () =>
+      (ids ?? '')
+        .split(',')
+        .filter(Boolean)
+        .map((x) => {
+          const [id, c] = x.split(':');
+          return { id, count: Math.max(1, Number(c) || TIMES) };
+        }),
+    [ids],
+  );
+  const list = useMemo(() => items.map((x) => x.id), [items]);
+  const dhikrMode = items.some((x) => x.count !== TIMES);
   const [round, setRound] = useState(0);
   // a story walk keeps its own scene (and its arrival); otherwise a scene for the day, new on replay
   const road = round === 0 ? ROADS.find((x) => x.id === only) : undefined;
@@ -91,8 +104,8 @@ export default function PlayScreen() {
     [road, only, key, ids, round],
   );
   const arrival = road ? ARRIVE[road.id.slice(3) as Dest] : undefined;
-  const segments = useMemo(() => list.map(() => TIMES), [list]);
-  const total = list.length * TIMES;
+  const segments = useMemo(() => items.map((x) => x.count), [items]);
+  const total = segments.reduce((a, b) => a + b, 0);
   const sound = useApp((x) => x.sound);
   const setApp = useApp((x) => x.set);
   const recite = useApp((x) => x.recite);
@@ -106,8 +119,11 @@ export default function PlayScreen() {
   const { bottom: navBar } = useSafeAreaInsets();
 
   // which dua is on the card: the one just said, or the next one once its three are done
-  const k = Math.min(list.length - 1, Math.floor(count / TIMES));
-  const said = count - k * TIMES;
+  let k = 0;
+  let start = 0;
+  while (k < segments.length - 1 && count >= start + segments[k]) start += segments[k++];
+  const said = count - start;
+  const segCount = segments[k] ?? TIMES;
   const d = list.length ? dua(list[k]) : null;
 
   useEffect(() => {
@@ -129,7 +145,7 @@ export default function PlayScreen() {
     lastTap.current = now;
     const next = count + 1;
     setCount(next);
-    const boundary = next % TIMES === 0 && next < total;
+    const boundary = segments.slice(0, k + 1).reduce((a, b) => a + b, 0) === next && next < total;
     audio.step();
     audio.progress(next / total);
     if (boundary) audio.chime();
@@ -159,7 +175,7 @@ export default function PlayScreen() {
         <SafeAreaView style={{ flex: 1 }} pointerEvents="none">
           <Text style={st.top}>{(title ? `${title} · ` : '') + l(scene.name)}</Text>
           <Animated.View style={[st.card, { opacity: swap, transform: [{ translateY: swap.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }]}>
-            <Text style={st.which}>{t('playDuaOf', { a: n(k + 1), b: n(list.length) })}</Text>
+            {list.length > 1 && <Text style={st.which}>{t(dhikrMode ? 'playDhikrOf' : 'playDuaOf', { a: n(k + 1), b: n(list.length) })}</Text>}
             <Text style={[st.arabic, d.ar.length > 90 && { fontSize: 22, lineHeight: 40 }]}>{d.ar}</Text>
             <Text style={[st.tr, d.ar.length > 90 && { fontSize: 13 }]}>{translit(d, lang)}</Text>
             {lang !== 'ar' && <Text style={[st.meaning, d.ar.length > 90 && { fontSize: 12 }]}>{lang === 'bn' ? d.bn : d.en}</Text>}
@@ -167,15 +183,15 @@ export default function PlayScreen() {
           </Animated.View>
           <View style={{ alignItems: 'center', marginTop: -14 }}>
             <Animated.View style={[st.badge, { transform: [{ scale: bump }] }]}>
-              <Text style={st.badgeNum}>{n(Math.min(said, TIMES))}</Text>
-              <Text style={st.badgeOf}>/ {n(TIMES)}</Text>
+              <Text style={st.badgeNum}>{n(Math.min(said, segCount))}</Text>
+              <Text style={st.badgeOf}>/ {n(segCount)}</Text>
             </Animated.View>
           </View>
           <View style={st.bar}>
             <View style={[st.fill, { width: `${(count / total) * 100}%` }]} />
           </View>
           <View style={{ flex: 1 }} />
-          {count === 0 && <Text style={st.hint}>{t('playHint')}</Text>}
+          {count === 0 && <Text style={st.hint}>{t(dhikrMode ? 'tapToStep' : 'playHint')}</Text>}
         </SafeAreaView>
       </Pressable>
 
@@ -199,12 +215,17 @@ export default function PlayScreen() {
               <Text style={{ fontSize: 40, textAlign: 'center' }}>{arrival ? '✨' : '🤲'}</Text>
               <Text style={st.doneTitle}>{arrival ? l(road!.name) : t('playDone')}</Text>
               {arrival && <Text style={[st.doneText, { color: '#f3dfb0' }]}>{l(arrival)}</Text>}
-              <Text style={st.doneText}>{t(today === '1' ? 'playDoneToday' : list.length === 1 ? 'playDoneOne' : 'playDoneText', { n: n(list.length) })}</Text>
+              {!dhikrMode && <Text style={st.doneText}>{t(today === '1' ? 'playDoneToday' : list.length === 1 ? 'playDoneOne' : 'playDoneText', { n: n(list.length) })}</Text>}
+              {dhikrMode && !arrival && <Text style={st.doneText}>{t('playDhikrDone', { n: n(total) })}</Text>}
               {list.map((id) => (
                 <SourceLinks key={id} source={dua(id).source} arabic={dua(id).ar} />
               ))}
-              <Text style={[st.doneText, { fontSize: 12, opacity: 0.7 }]}>{t('playWhy3')}</Text>
-              <SourceLinks source="Sahih Muslim 1794" />
+              {!dhikrMode && (
+                <>
+                  <Text style={[st.doneText, { fontSize: 12, opacity: 0.7 }]}>{t('playWhy3')}</Text>
+                  <SourceLinks source="Sahih Muslim 1794" />
+                </>
+              )}
               <Button label={t('playNewScene')} onPress={again} />
               <Button label={t('finish')} onPress={() => router.back()} />
             </ScrollView>

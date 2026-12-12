@@ -68,6 +68,10 @@ type State = {
   recited: { day: string; ids: string[] };
   /** reminder pop-ups already shown: "occasion:date:daysBefore" */
   eventAlerts: Record<string, true>;
+  /** the day the Dua Jar reminder last showed (it shows every few days while duas wait) */
+  jarNudgeAt: string;
+  /** at prayer time the prayer screen opens by itself (over the lock screen too); off = notification only */
+  prayerPopup: boolean;
 
   set: (
     p: Partial<
@@ -89,6 +93,8 @@ type State = {
         | 'moonView'
         | 'moonOnOpen'
         | 'tourDone'
+        | 'jarNudgeAt'
+        | 'prayerPopup'
       >
     >,
   ) => void;
@@ -148,6 +154,8 @@ export const useApp = create<State>()(
       journal: {},
       garden: [],
       eventAlerts: {},
+      jarNudgeAt: '',
+      prayerPopup: true,
       recited: { day: '', ids: [] },
       checkins: {},
       jar: { duas: [], thanks: [], opened: 0 },
@@ -270,7 +278,9 @@ export const usePrayerSettings = (): PrayerSettings | null => {
 
 /** a prayer reminder to show as an animated card inside the app (not saved) */
 export type CallWaqt = WaqtId | 'tahajjud';
-export const usePrayerCall = create<{ call: { waqt: CallWaqt; dua: string } | null; show: (c: { waqt: CallWaqt; dua: string } | null) => void }>()((set) => ({
+/** a prayer screen: 'soon' comes minutes before the Azan, 'start' when the time begins; start/end are the waqt's times (ms) */
+export type PrayerCallInfo = { waqt: CallWaqt; dua: string; phase?: 'soon' | 'start'; lead?: number; start?: number; end?: number };
+export const usePrayerCall = create<{ call: PrayerCallInfo | null; show: (c: PrayerCallInfo | null) => void }>()((set) => ({
   call: null,
   show: (call) => set({ call }),
 }));

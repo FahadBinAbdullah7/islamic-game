@@ -10,7 +10,8 @@ import { buildDayStory, OCCASION_NAMES, routineToday, type Step } from '@/conten
 import { SCENES } from '@/content/scenes';
 import { addDays, dateKey, fromKey, HIJRI_MONTHS, startOfDay } from '@/lib/hijri';
 import { named, useT } from '@/lib/i18n';
-import { useApp } from '@/lib/store';
+import { slotsFor } from '@/lib/prayer';
+import { useApp, usePrayerSettings } from '@/lib/store';
 
 const NO_PICKS: Record<string, string> = {};
 const NO_READS: string[] = [];
@@ -39,6 +40,23 @@ export default function StoryScreen() {
   // on a routine day, the hours at work or school are part of the story
   const rt = routineToday(fromKey(key), routine);
   const hoursLine = rt ? `🕙 ${clock(rt.start)} – ${clock(rt.end)} · ${t('routineHours', { n: n(Math.round(((rt.end - rt.start) / 60) * 10) / 10) })}` : undefined;
+  // the routine's timeline, only when the day is spent there
+  const prayer = usePrayerSettings();
+  const onRoutine = !!rt && picks.morning === rt.place;
+  const dayTimes = useMemo(() => {
+    if (!prayer) return { fajr: 5 * 60, dhuhr: 12 * 60 + 15, isha: 19 * 60 + 30 };
+    const sl = slotsFor(fromKey(key), prayer);
+    const m = (w: string) => {
+      const d = sl.find((x) => x.waqt === w)!.start;
+      return d.getHours() * 60 + d.getMinutes();
+    };
+    return { fajr: m('fajr'), dhuhr: m('dhuhr'), isha: m('isha') };
+  }, [prayer, key]);
+  const timeLine = (id: string) => {
+    if (!onRoutine || !rt) return undefined;
+    const m = routineClock(id, rt, dayTimes.fajr, dayTimes.dhuhr, dayTimes.isha);
+    return m === undefined ? undefined : `🕗 ${n(clock(Math.max(0, m)))}`;
+  };
   const isDone = (x: Step) => (x.kind === 'scene' ? readList.includes(x.id) : !!x.picked);
   const [i, setI] = useState(() => {
     if (!isToday) return 0;
@@ -86,11 +104,13 @@ export default function StoryScreen() {
           occasionLine={
             step.mine
               ? t('fromYourDay')
-              : rt && step.id === rt.place
+              : onRoutine && rt && step.id === rt.place
                 ? hoursLine
-                : SCENES[step.id].occasion
-                  ? story.occasions.map((o) => l(OCCASION_NAMES[o])).join(' · ')
-                  : undefined
+                : timeLine(step.id)
+                  ? timeLine(step.id)
+                  : SCENES[step.id].occasion
+                    ? story.occasions.map((o) => l(OCCASION_NAMES[o])).join(' · ')
+                    : undefined
           }
           acted={actedKey === sceneKey}
           onPrev={prev}
@@ -152,27 +172,69 @@ export default function StoryScreen() {
   );
 }
 
-/** story scenes that are a trip somewhere play as a walk to that place */
-const ROAD_OF: Record<string, string> = {
-  leave: 'go_stop',
-  ride: 'go_trip',
-  journey: 'go_trip',
-  arrive: 'go_trip',
-  work: 'go_work',
-  school: 'go_school',
-  masjid: 'go_masjid',
-  jumuah_morning: 'go_masjid',
-  eid_morning: 'go_masjid',
-  market: 'go_market',
-  eid_visit: 'go_market',
-  home: 'go_home',
-  shelter: 'go_home',
-  guests_home: 'go_home',
-  visit_sick: 'go_hospital',
-  relatives: 'go_relatives',
-  park: 'go_park',
-  evening_walk: 'go_park',
+/**
+ * Where the day asks for a decision, the scene you chose can be played: a dhikr counted while
+ * the picture grows (trips are a walk to the place). Small moments (waking, washroom…) keep
+ * only their dua.
+ */
+const SUB33 = 'subhanallah:33,alhamdulillah:33,allahuakbar:34';
+const PLAY_OF: Record<string, { dhikr: string; road?: string }> = {
+  leave: { dhikr: 'tahlil:33', road: 'go_stop' },
+  ride: { dhikr: 'allahuakbar:33', road: 'go_trip' },
+  journey: { dhikr: 'allahuakbar:33', road: 'go_trip' },
+  arrive: { dhikr: 'subhanallah:33', road: 'go_trip' },
+  work: { dhikr: 'subhanallahi_wabihamdihi:33', road: 'go_work' },
+  school: { dhikr: 'subhanallah:33', road: 'go_school' },
+  study_home: { dhikr: 'subhanallah:33' },
+  help_home: { dhikr: 'alhamdulillah:33' },
+  market: { dhikr: 'tahlil:33', road: 'go_market' },
+  eid_visit: { dhikr: 'allahuakbar:33', road: 'go_market' },
+  masjid: { dhikr: SUB33, road: 'go_masjid' },
+  eat: { dhikr: 'alhamdulillah:33' },
+  nap: { dhikr: 'subhanallah:33' },
+  call_parents: { dhikr: 'alhamdulillah:33' },
+  visit_sick: { dhikr: 'astaghfirullah:33', road: 'go_hospital' },
+  park: { dhikr: 'subhanallah:33', road: 'go_park' },
+  friends: { dhikr: 'subhanallahi_wabihamdihi:33' },
+  windstorm: { dhikr: 'astaghfirullah:33' },
+  relatives: { dhikr: 'salawat_short:33', road: 'go_relatives' },
+  evening_walk: { dhikr: SUB33, road: 'go_park' },
+  protect_evening: { dhikr: 'astaghfirullah:33' },
+  family_time: { dhikr: 'salawat_short:33' },
+  work_end: { dhikr: 'astaghfirullah:33', road: 'go_home' },
+  school_end: { dhikr: 'astaghfirullah:33', road: 'go_home' },
 };
+
+/** on a routine day, when each moment happens (minutes after midnight) */
+function routineClock(id: string, rt: { start: number; end: number }, fajr: number, dhuhr: number, isha: number): number | undefined {
+  const brk = dhuhr > rt.start && dhuhr < rt.end ? dhuhr : rt.start + 180;
+  const evening = rt.end + 90;
+  const at: Record<string, number> = {
+    wake: fajr,
+    toilet: fajr + 5,
+    wudu: fajr + 10,
+    dress: rt.start - 60,
+    mirror: rt.start - 55,
+    leave: rt.start - 45,
+    ride: rt.start - 35,
+    work: rt.start,
+    school: rt.start,
+    eat: brk,
+    ate: brk + 20,
+    masjid: brk,
+    nap: brk + 15,
+    call_parents: brk + 10,
+    work_end: rt.end,
+    school_end: rt.end,
+    home: rt.end + 45,
+    relatives: evening,
+    evening_walk: evening,
+    protect_evening: evening,
+    family_time: evening,
+    sleep: Math.min(23 * 60 + 30, Math.max(isha + 60, rt.end + 180)),
+  };
+  return at[id];
+}
 
 const clock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
@@ -260,14 +322,14 @@ function SceneStep({
                 </View>
               </View>
             )}
-            {!finished && (
+            {!finished && PLAY_OF[scene.id] && (
               <Button
                 kind="ghost"
                 label={`▶ ${t('scenePlay')}`}
                 onPress={() =>
                   router.push({
                     pathname: '/play',
-                    params: { ids: scene.duas.join(','), title: l(scene.title), key: `story:${scene.id}`, ...(ROAD_OF[scene.id] ? { scene: ROAD_OF[scene.id] } : {}) },
+                    params: { ids: PLAY_OF[scene.id].dhikr, title: l(scene.title), key: `story:${scene.id}`, ...(PLAY_OF[scene.id].road ? { scene: PLAY_OF[scene.id].road } : {}) },
                   })
                 }
               />

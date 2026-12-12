@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { Button, C, Card, DuaBlock, Rise, Screen, SourceLinks, Springy, Txt, s } from '@/components/ui';
+import { Button, C, Card, Rise, Screen, SourceLinks, Springy, Txt, s } from '@/components/ui';
 import { upcomingEvents } from '@/content/events';
-import { JAR_CATS, JAR_GROUPS, JAR_HADITH, JAR_HADITH_SOURCE, JAR_STATUS, weekDua, type JarCat, type JarStatus } from '@/content/jar';
+import { JAR_CATS, JAR_GROUPS, JAR_HADITH, JAR_HADITH_SOURCE, JAR_STATUS, type JarCat, type JarStatus } from '@/content/jar';
 import { dateKey, fromKey, HIJRI_MONTHS, startOfDay, toHijri } from '@/lib/hijri';
-import { named, useT } from '@/lib/i18n';
+import { useT } from '@/lib/i18n';
 import { useApp, type JarDua } from '@/lib/store';
 
 /**
@@ -120,35 +120,27 @@ function JarArt({ lights, seal, bump }: { lights: number; seal: Animated.Value; 
 }
 
 export default function JarScreen() {
-  const { t, l, n, lang } = useT();
-  const userName = useApp((x) => x.name);
+  const { t, l, n } = useT();
   const hijriOffset = useApp((x) => x.hijriOffset);
   const jar = useApp((x) => x.jar) ?? { duas: [], thanks: [], opened: 0 };
   const jarAdd = useApp((x) => x.jarAdd);
-  const jarThank = useApp((x) => x.jarThank);
   const jarOpened = useApp((x) => x.jarOpened);
   const today = dateKey(startOfDay(new Date()));
   const h = toHijri(fromKey(today), hijriOffset);
   const monthKey = `${h.year}-${h.month}`;
-  // the week number decides this week's duas (from the date, so it is stable all week)
-  const week = Math.floor(fromKey(today).getTime() / (7 * 86_400_000));
 
   const [text, setText] = useState('');
   const [cat, setCat] = useState<JarCat>('other');
-  const [thanks, setThanks] = useState('');
   const [reel, setReel] = useState<number | null>(null);
   const [justSealed, setJustSealed] = useState(false);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const dRef = useRef<React.ComponentRef<typeof TextInput>>(null);
-  const tRef = useRef<React.ComponentRef<typeof TextInput>>(null);
   const seal = useState(() => new Animated.Value(0))[0];
   const bump = useState(() => new Animated.Value(0))[0];
-  const todayThanks = jar.thanks.find((x) => x.at === today);
 
   // when the jar opens next: the coming 1 Muharram
   const opens = useMemo(() => upcomingEvents(fromKey(today), hijriOffset).find((e) => e.id === 'new_year'), [today, hijriOffset]);
   const thisYear = jar.duas.filter((d) => d.hy === h.year);
-  const waitingCats = [...new Set(jar.duas.filter((d) => d.status === 'waiting').map((d) => d.cat))].slice(0, 3);
   const counts = JAR_CATS.map((c) => ({ c, k: thisYear.filter((d) => d.cat === c.id).length })).filter((x) => x.k > 0);
   // once a month, from the month after sealing: has Allah answered? (by date and kind only)
   const due = jar.duas.filter((d) => {
@@ -203,31 +195,6 @@ export default function JarScreen() {
         </Rise>
       ))}
 
-      {/* one line of thanks a day */}
-      <Rise i={3}>
-        <Card style={{ gap: 10 }}>
-          <Txt style={js.head}>{named(t('jarThanksAsk'), userName, lang)}</Txt>
-          {todayThanks ? (
-            <Txt style={js.thanks}>{t('jarThanksKept')}</Txt>
-          ) : (
-            <>
-              <TextInput ref={tRef} onChangeText={setThanks} placeholder={t('jarThanksHint')} placeholderTextColor={C.muted} style={js.input} maxLength={120} />
-              <Button
-                label={t('jarThanksSave')}
-                disabled={!thanks.trim()}
-                onPress={() => {
-                  jarThank(today, thanks.trim());
-                  tRef.current?.clear();
-                  setThanks('');
-                  bump.setValue(0);
-                  Animated.timing(bump, { toValue: 1, duration: 420, useNativeDriver: true }).start();
-                }}
-              />
-            </>
-          )}
-        </Card>
-      </Rise>
-
       {/* seal a dua */}
       <Rise i={4}>
         <Card style={{ gap: 10 }}>
@@ -273,22 +240,6 @@ export default function JarScreen() {
               </View>
             ))}
           </View>
-        </Rise>
-      )}
-
-      {/* this week's duas for the kinds still waiting */}
-      {waitingCats.length > 0 && (
-        <Rise i={6}>
-          <Txt style={js.section}>{t('jarWeekDuas')}</Txt>
-          {waitingCats.map((c) => {
-            const label = JAR_CATS.find((x) => x.id === c)?.label;
-            return (
-              <Card key={c} style={{ gap: 6, marginTop: 10 }}>
-                <Text style={js.kind}>{label ? l(label) : ''}</Text>
-                <DuaBlock id={weekDua(c, week)} compact />
-              </Card>
-            );
-          })}
         </Rise>
       )}
 

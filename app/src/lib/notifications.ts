@@ -1,6 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance, AndroidNotificationVisibility } from 'expo-notifications';
 import { Platform } from 'react-native';
+import { cancelAlarms, hasPrayerAlarm, scheduleAlarms, type PrayerAlarm } from '@/lib/prayerAlarm';
 import { dua, translit } from '@/content/duas';
 import { EVENT_GUIDE, REMIND_AT, upcomingEvents } from '@/content/events';
 import { OCCASION_NAMES } from '@/content/occasions';
@@ -30,6 +31,8 @@ export type ReminderExtras = {
   jar?: { waiting: JarCat[]; since?: string; any: boolean };
   /** the user's name, put in front of every title */
   name?: string;
+  /** the prayer screen opens by itself at prayer time (default on) */
+  popup?: boolean;
 };
 
 /** the reminder for the last third of the night: the time, between Maghrib and the next Fajr */
@@ -42,10 +45,17 @@ export function tahajjudTime(day: Date, s: PrayerSettings): Date {
 
 export async function scheduleReminders(s: PrayerSettings, lang: Lang, enabled: boolean, hijriOffset = 0, lead = 0, off: readonly string[] = [], extras: ReminderExtras = {}) {
   try {
-    await Notifications.cancelAllScheduledNotificationsAsync();
-    if (!enabled) return;
-    const perm = await Notifications.requestPermissionsAsync();
+    if (!enabled) {
+      await Notifications.cancelAllScheduledNotificationsAsync();
+      cancelAlarms();
+      return;
+    }
+    // ask only when not yet allowed: a request can wait on a screen that is not there (app opened in the background)
+    const have = await Notifications.getPermissionsAsync();
+    const perm = have.granted ? have : await Notifications.requestPermissionsAsync();
     if (!perm.granted) return;
+    // nothing is cancelled until the new reminders are ready to replace them
+    await Notifications.cancelAllScheduledNotificationsAsync();
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('waqt', {
         name: 'Special days',
@@ -66,18 +76,39 @@ export async function scheduleReminders(s: PrayerSettings, lang: Lang, enabled: 
     }
     const now = new Date();
     const jobs: Promise<string>[] = [];
+    // on Android the prayer reminders are alarms that open the prayer screen by themselves
+    const alarms: PrayerAlarm[] = [];
+    const alarm = (at: Date, title: string, body: string, q: Record<string, string | number>) =>
+      alarms.push({
+        id: 7000 + alarms.length,
+        at: at.getTime(),
+        title,
+        body,
+        popup: extras.popup !== false,
+        url: `dhikrjourney://prayer?${Object.entries(q)
+          .map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`)
+          .join('&')}`,
+      });
     for (let i = 0; i < 3; i++) {
       const dayIndex = Math.floor(addDays(now, i).getTime() / 86_400_000);
       slotsFor(addDays(now, i), s).forEach((slot, k) => {
         if (off.includes(slot.waqt)) return;
         const at = new Date(slot.start.getTime() - lead * 60_000);
-        if (at <= now) return;
+        if (slot.end <= now) return;
         const w = WAQT_NAMES[slot.waqt][lang];
         const id = reminderDua(dayIndex, k);
         const d = dua(id);
         const meaning = lang === 'bn' ? d.bn : lang === 'en' ? d.en : '';
-        const title = named(lead > 0 ? translate(lang, 'remindSoon', { w, m: lead }) : translate(lang, 'remindTitle', { w }), extras.name, lang);
         const body = [d.ar, translit(d, lang), meaning && `“${meaning}”`, translate(lang, 'remindTap')].filter(Boolean).join('\n');
+        if (hasPrayerAlarm) {
+          const q = { waqt: slot.waqt, dua: id, start: slot.start.getTime(), end: slot.end.getTime(), lead };
+          // minutes before: the Azan screen first; then the prayer screen when the time begins
+          if (lead > 0 && at > now) alarm(at, named(translate(lang, 'azanSoonTitle', { w, m: lead }), extras.name, lang), body, { ...q, phase: 'soon' });
+          if (slot.start > now) alarm(slot.start, named(translate(lang, 'prayStartTitle', { w }), extras.name, lang), body, { ...q, phase: 'start' });
+          return;
+        }
+        if (at <= now) return;
+        const title = named(lead > 0 ? translate(lang, 'remindSoon', { w, m: lead }) : translate(lang, 'remindTitle', { w }), extras.name, lang);
         jobs.push(
           Notifications.scheduleNotificationAsync({
             content: { title, body, data: { waqt: slot.waqt, dua: id }, color: '#E3B04B', priority: Notifications.AndroidNotificationPriority.MAX },
@@ -91,7 +122,12 @@ export async function scheduleReminders(s: PrayerSettings, lang: Lang, enabled: 
       // the last third of the night, for Tahajjud (only if switched on)
       if (extras.tahajjud) {
         const at = tahajjudTime(day, s);
-        if (at > now)
+        if (at > now && hasPrayerAlarm)
+          alarm(at, named(translate(lang, 'tahajjudTitle'), extras.name, lang), [dua('tahajjud').ar.split('،')[0], translate(lang, 'tahajjudBody')].join('\n'), {
+            waqt: 'tahajjud',
+            dua: 'tahajjud',
+          });
+        else if (at > now)
           jobs.push(
             Notifications.scheduleNotificationAsync({
               content: {
@@ -144,6 +180,7 @@ export async function scheduleReminders(s: PrayerSettings, lang: Lang, enabled: 
           );
       }
     }
+    scheduleAlarms(alarms);
     await Promise.all(jobs);
     // a week, two days and the morning of each big day
     for (const ev of upcomingEvents(startOfDay(now), hijriOffset)) {

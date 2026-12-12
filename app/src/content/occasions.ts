@@ -118,7 +118,6 @@ export function buildDayStory(date: Date, hijriOffset: number, picks: Record<str
   // a workday or school day from the routine: the morning is set, the middle of the day is a
   // break there, and the day closes with leaving (before the afternoon if it ends early)
   const rt = eid ? null : routineToday(date, routine);
-  if (rt && !picks.morning) picks = { ...picks, morning: rt.place };
   if (rt && picks.morning === rt.place) {
     const brk = `?break_${rt.place}`;
     day = day.map((x) => (x === '?midday' ? brk : x));
@@ -130,9 +129,24 @@ export function buildDayStory(date: Date, hijriOffset: number, picks: Record<str
   }
 
   // the options a choice offers today: no lunch while fasting, Eid visits instead of the market
+  const hm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   const optionsFor = (ch: Choice): Choice => ({
     ...ch,
-    options: ch.options
+    options: [...ch.options]
+      // on a routine day the usual place comes first, with its hours (other plans stay possible)
+      .sort((a, b) => (rt && ch.id === 'morning' ? Number(b.id === rt.place) - Number(a.id === rt.place) : 0))
+      .map((o) =>
+        rt && ch.id === 'morning' && o.id === rt.place
+          ? {
+              ...o,
+              label:
+                rt.place === 'work'
+                  ? { en: 'My usual office day', bn: 'নিয়মিত অফিসের দিন', ar: 'يوم عملي المعتاد' }
+                  : { en: 'My usual school day', bn: 'নিয়মিত স্কুলের দিন', ar: 'يوم دراستي المعتاد' },
+              hint: { en: `${hm(rt.start)} – ${hm(rt.end)}`, bn: `${hm(rt.start)} – ${hm(rt.end)}`, ar: `${hm(rt.start)} – ${hm(rt.end)}` },
+            }
+          : o,
+      )
       .map((o) => ({
         ...o,
         art: eid && o.id === 'market' ? ('gift' as const) : o.art,

@@ -7,7 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Actor3D } from '@/game/Actor3D';
 import { dateKey } from '@/lib/hijri';
 import { named, useT } from '@/lib/i18n';
-import { currentPrayerDay, WAQT_NAMES } from '@/lib/prayer';
+import { currentPrayerDay, fmtTime, WAQT_NAMES } from '@/lib/prayer';
+import { releaseLockScreen } from '@/lib/prayerAlarm';
 import { useApp, usePrayerCall, usePrayerSettings, type CallWaqt } from '@/lib/store';
 
 /**
@@ -16,14 +17,98 @@ import { useApp, usePrayerCall, usePrayerSettings, type CallWaqt } from '@/lib/s
  * then the dua for this moment rises up, with a way to the prayer's game afterwards.
  */
 
-type Look = { birds: boolean; mist: boolean; sky: [string, string, string]; hills: [string, string]; body: 'sun' | 'moon'; sunX: number; sunY: number; sun: string; stars: boolean; light: 'day' | 'warm' | 'night'; glow: string };
+type Look = {
+  birds: boolean;
+  mist: boolean;
+  sky: [string, string, string];
+  hills: [string, string];
+  body: 'sun' | 'moon';
+  sunX: number;
+  sunY: number;
+  sun: string;
+  stars: boolean;
+  light: 'day' | 'warm' | 'night';
+  glow: string;
+};
 const LOOK: Record<CallWaqt, Look> = {
-  fajr: { birds: true, mist: true, sky: ['#141a3a', '#4a3a6a', '#f2a07a'], hills: ['#2a2a4a', '#1a1c34'], body: 'moon', sunX: 0.78, sunY: 0.16, sun: '#f6efd8', stars: true, light: 'warm', glow: '#ffd59a' },
-  dhuhr: { birds: true, mist: false, sky: ['#2f7fc4', '#7fbbe6', '#d6ecf6'], hills: ['#6f9f7a', '#4f7f58'], body: 'sun', sunX: 0.5, sunY: 0.1, sun: '#fff4c4', stars: false, light: 'day', glow: '#fff3c0' },
-  asr: { birds: true, mist: false, sky: ['#4f86b8', '#a9c9d8', '#f6d9a0'], hills: ['#8a8f5a', '#6a6a40'], body: 'sun', sunX: 0.74, sunY: 0.2, sun: '#ffe6a0', stars: false, light: 'day', glow: '#ffe3a0' },
-  maghrib: { birds: true, mist: false, sky: ['#2a1a44', '#b0506a', '#f7a85a'], hills: ['#5a2a44', '#3a1a30'], body: 'sun', sunX: 0.24, sunY: 0.39, sun: '#ffb46a', stars: false, light: 'warm', glow: '#ffc27a' },
-  isha: { birds: false, mist: false, sky: ['#03060f', '#0b1530', '#1d2a55'], hills: ['#121a36', '#0a1024'], body: 'moon', sunX: 0.2, sunY: 0.14, sun: '#f1ecd8', stars: true, light: 'night', glow: '#ffd98a' },
-  tahajjud: { birds: false, mist: true, sky: ['#010208', '#060c22', '#121c44'], hills: ['#0c1228', '#060a18'], body: 'moon', sunX: 0.74, sunY: 0.1, sun: '#e8e4d0', stars: true, light: 'night', glow: '#ffd98a' },
+  fajr: {
+    birds: true,
+    mist: true,
+    sky: ['#141a3a', '#4a3a6a', '#f2a07a'],
+    hills: ['#2a2a4a', '#1a1c34'],
+    body: 'moon',
+    sunX: 0.78,
+    sunY: 0.16,
+    sun: '#f6efd8',
+    stars: true,
+    light: 'warm',
+    glow: '#ffd59a',
+  },
+  dhuhr: {
+    birds: true,
+    mist: false,
+    sky: ['#2f7fc4', '#7fbbe6', '#d6ecf6'],
+    hills: ['#6f9f7a', '#4f7f58'],
+    body: 'sun',
+    sunX: 0.5,
+    sunY: 0.1,
+    sun: '#fff4c4',
+    stars: false,
+    light: 'day',
+    glow: '#fff3c0',
+  },
+  asr: {
+    birds: true,
+    mist: false,
+    sky: ['#4f86b8', '#a9c9d8', '#f6d9a0'],
+    hills: ['#8a8f5a', '#6a6a40'],
+    body: 'sun',
+    sunX: 0.74,
+    sunY: 0.2,
+    sun: '#ffe6a0',
+    stars: false,
+    light: 'day',
+    glow: '#ffe3a0',
+  },
+  maghrib: {
+    birds: true,
+    mist: false,
+    sky: ['#2a1a44', '#b0506a', '#f7a85a'],
+    hills: ['#5a2a44', '#3a1a30'],
+    body: 'sun',
+    sunX: 0.24,
+    sunY: 0.39,
+    sun: '#ffb46a',
+    stars: false,
+    light: 'warm',
+    glow: '#ffc27a',
+  },
+  isha: {
+    birds: false,
+    mist: false,
+    sky: ['#03060f', '#0b1530', '#1d2a55'],
+    hills: ['#121a36', '#0a1024'],
+    body: 'moon',
+    sunX: 0.2,
+    sunY: 0.14,
+    sun: '#f1ecd8',
+    stars: true,
+    light: 'night',
+    glow: '#ffd98a',
+  },
+  tahajjud: {
+    birds: false,
+    mist: true,
+    sky: ['#010208', '#060c22', '#121c44'],
+    hills: ['#0c1228', '#060a18'],
+    body: 'moon',
+    sunX: 0.74,
+    sunY: 0.1,
+    sun: '#e8e4d0',
+    stars: true,
+    light: 'night',
+    glow: '#ffd98a',
+  },
 };
 
 /** birds crossing the sky (flying home at Maghrib) */
@@ -34,7 +119,12 @@ function Birds({ W, H, drift }: { W: number; H: number; drift: Animated.Value })
         <Animated.Text
           key={k}
           style={{
-            position: 'absolute', top: H * (0.2 + (k % 3) * 0.03), left: 0, color: '#1a1a2a', fontSize: 14 + (k % 2) * 4, opacity: 0.55,
+            position: 'absolute',
+            top: H * (0.2 + (k % 3) * 0.03),
+            left: 0,
+            color: '#1a1a2a',
+            fontSize: 14 + (k % 2) * 4,
+            opacity: 0.55,
             transform: [{ translateX: Animated.modulo(Animated.add(Animated.multiply(drift, 6), k * 0.17), 1).interpolate({ inputRange: [0, 1], outputRange: [-40, W + 40] }) }],
           }}
         >
@@ -51,7 +141,14 @@ function Mist({ W, FLOOR, drift }: { W: number; FLOOR: number; drift: Animated.V
     <Animated.View
       pointerEvents="none"
       style={{
-        position: 'absolute', left: -W * 0.2, top: FLOOR - 50, width: W * 1.4, height: 90, borderRadius: 45, backgroundColor: '#ffffff', opacity: 0.12,
+        position: 'absolute',
+        left: -W * 0.2,
+        top: FLOOR - 50,
+        width: W * 1.4,
+        height: 90,
+        borderRadius: 45,
+        backgroundColor: '#ffffff',
+        opacity: 0.12,
         transform: [{ translateX: drift.interpolate({ inputRange: [0, 0.5, 1], outputRange: [-20, 20, -20] }) }],
       }}
     />
@@ -70,7 +167,13 @@ function Stars({ W, H, tw }: { W: number; H: number; tw: Animated.Value }) {
         <Animated.View
           key={k}
           style={{
-            position: 'absolute', left: rnd(k) * W, top: rnd(k + 50) * H * 0.45, width: 2 + (k % 3), height: 2 + (k % 3), borderRadius: 2, backgroundColor: '#fff',
+            position: 'absolute',
+            left: rnd(k) * W,
+            top: rnd(k + 50) * H * 0.45,
+            width: 2 + (k % 3),
+            height: 2 + (k % 3),
+            borderRadius: 2,
+            backgroundColor: '#fff',
             opacity: tw.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.25 + rnd(k + 9) * 0.5, 1, 0.25 + rnd(k + 9) * 0.5] }),
           }}
         />
@@ -86,7 +189,9 @@ function Clouds({ W, H, drift }: { W: number; H: number; drift: Animated.Value }
         <Animated.View
           key={k}
           style={{
-            position: 'absolute', top: H * (0.22 + k * 0.06), left: 0,
+            position: 'absolute',
+            top: H * (0.22 + k * 0.06),
+            left: 0,
             transform: [{ translateX: drift.interpolate({ inputRange: [0, 1], outputRange: [-160 + k * 90, W + 60 - k * 40] }) }],
             opacity: 0.55 - k * 0.12,
           }}
@@ -116,7 +221,14 @@ function Masjid({ W, FLOOR, look, wave }: { W: number; FLOOR: number; look: Look
             key={k}
             pointerEvents="none"
             style={{
-              position: 'absolute', left: tipX - 60, top: tipY - 60, width: 120, height: 120, borderRadius: 60, borderWidth: 2, borderColor: look.glow,
+              position: 'absolute',
+              left: tipX - 60,
+              top: tipY - 60,
+              width: 120,
+              height: 120,
+              borderRadius: 60,
+              borderWidth: 2,
+              borderColor: look.glow,
               opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.7, 0] }),
               transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.2, 2.6] }) }],
             }}
@@ -154,7 +266,7 @@ function Masjid({ W, FLOOR, look, wave }: { W: number; FLOOR: number; look: Look
 }
 
 export function PrayerCall() {
-  const { t, l, lang } = useT();
+  const { t, l, n, lang } = useT();
   const userName = useApp((x) => x.name);
   const call = usePrayerCall((x) => x.call);
   const close = usePrayerCall((x) => x.show);
@@ -212,10 +324,21 @@ export function PrayerCall() {
   const look = LOOK[call.waqt];
   const night = call.waqt === 'tahajjud';
   const w = call.waqt === 'tahajjud' ? t('tahajjudName') : l(WAQT_NAMES[call.waqt]);
+  const soon = call.phase === 'soon';
+  // the waqt's own times, as the alarm (or the app) worked them out
+  const range = call.start && call.end ? { start: new Date(call.start), end: new Date(call.end) } : null;
+  const s0 = range ? n(fmtTime(range.start)) : '';
+  const e0 = range ? n(fmtTime(range.end)) : '';
+  const lead = call.lead ?? useApp.getState().remindLead ?? 5;
+  const title = night ? t('tahajjudTitle') : soon ? t('azanSoonTitle', { w, m: n(lead) }) : range ? t('prayStartTitle', { w }) : t('remindTitle', { w });
+  const line = night ? t('tahajjudBody') : soon ? t('azanSoonLine', { w, s: s0 }) : range ? t('prayStartLine', { w, e: e0 }) : t('remindLine', { w });
   const dismiss = () => {
+    // back behind the lock screen, if an alarm brought the screen up over it
+    releaseLockScreen(false);
     Animated.timing(enter, { toValue: 0, duration: 300, useNativeDriver: true }).start(() => close(null));
   };
   const play = () => {
+    releaseLockScreen(true);
     close(null);
     if (settings && call.waqt !== 'tahajjud') router.push({ pathname: '/waqt/[id]', params: { id: call.waqt, day: dateKey(currentPrayerDay(new Date(), settings)) } });
   };
@@ -252,12 +375,28 @@ export function PrayerCall() {
         {look.stars && <Stars W={W} H={H} tw={loop} />}
         <Animated.View
           style={{
-            position: 'absolute', left: look.sunX * W - sunSize / 2, top: look.sunY * H, width: sunSize, height: sunSize, borderRadius: sunSize / 2, backgroundColor: look.sun,
+            position: 'absolute',
+            left: look.sunX * W - sunSize / 2,
+            top: look.sunY * H,
+            width: sunSize,
+            height: sunSize,
+            borderRadius: sunSize / 2,
+            backgroundColor: look.sun,
             transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [30, 0] }) }],
           }}
         />
         {look.body === 'moon' && (
-          <View style={{ position: 'absolute', left: look.sunX * W - sunSize / 2 + 14, top: look.sunY * H - 6, width: sunSize, height: sunSize, borderRadius: sunSize / 2, backgroundColor: look.sky[0] }} />
+          <View
+            style={{
+              position: 'absolute',
+              left: look.sunX * W - sunSize / 2 + 14,
+              top: look.sunY * H - 6,
+              width: sunSize,
+              height: sunSize,
+              borderRadius: sunSize / 2,
+              backgroundColor: look.sky[0],
+            }}
+          />
         )}
         {!look.stars && <Clouds W={W} H={H} drift={drift} />}
         {look.birds && <Birds W={W} H={H} drift={drift} />}
@@ -283,7 +422,11 @@ export function PrayerCall() {
         <Animated.View
           pointerEvents="none"
           style={{
-            position: 'absolute', top: FLOOR + 4 - BOX * 0.9, left: 0, width: BOX, height: BOX,
+            position: 'absolute',
+            top: FLOOR + 4 - BOX * 0.9,
+            left: 0,
+            width: BOX,
+            height: BOX,
             transform: [{ translateX: walk.interpolate({ inputRange: [0, 1], outputRange: [-BOX * 0.6, W * 0.3 - BOX / 2] }) }],
           }}
         >
@@ -292,9 +435,14 @@ export function PrayerCall() {
 
         {/* the call */}
         <Animated.View style={[pc.head, { top: ins.top + 56, opacity: enter }]}>
-          <Text style={pc.kicker}>{t('remindKicker')}</Text>
-          <Text style={pc.title}>{named(night ? t('tahajjudTitle') : t('remindTitle', { w }), userName, lang)}</Text>
-          <Text style={pc.sub}>{night ? t('tahajjudBody') : t('remindLine', { w })}</Text>
+          <Text style={pc.kicker}>{soon ? t('azanKicker') : t('remindKicker')}</Text>
+          <Text style={pc.title}>{named(title, userName, lang)}</Text>
+          {range && (
+            <View style={pc.times}>
+              <Text style={pc.timesTxt}>{`🕰 ${t('waqtFromTo', { w, s: s0, e: e0 })}`}</Text>
+            </View>
+          )}
+          <Text style={pc.sub}>{line}</Text>
         </Animated.View>
       </Pressable>
 
@@ -312,7 +460,7 @@ export function PrayerCall() {
           {night && <SourceLinks source="Sahih al-Bukhari 1145" />}
           <DuaBlock id={call.dua} compact links />
           {!night && <Text style={pc.play}>{t('remindPlay', { w })}</Text>}
-          <Button label={night ? t('standNow') : t('prayNow')} onPress={dismiss} />
+          <Button label={night ? t('standNow') : soon ? t('wuduNow') : t('prayNow')} onPress={dismiss} />
           {!night && <Button kind="ghost" label={t('playNow')} onPress={play} />}
         </ScrollView>
       </Animated.View>
@@ -325,13 +473,38 @@ export function PrayerCall() {
 }
 
 const pc = StyleSheet.create({
-  head: { position: 'absolute', left: 16, right: 16, alignItems: 'center', backgroundColor: '#050816b3', borderRadius: 20, paddingVertical: 14, paddingHorizontal: 16, borderWidth: 1, borderColor: '#ffffff1f' },
+  head: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    alignItems: 'center',
+    backgroundColor: '#050816b3',
+    borderRadius: 20,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderColor: '#ffffff1f',
+  },
   kicker: { color: '#ffffffcc', fontSize: 12, fontWeight: '700', letterSpacing: 2, textTransform: 'uppercase' },
   title: { color: '#ffffff', fontSize: 26, fontWeight: '800', textAlign: 'center', marginTop: 6, textShadowColor: '#0008', textShadowRadius: 8 },
   sub: { color: '#e9ecf5', fontSize: 15, textAlign: 'center', marginTop: 6, lineHeight: 21, textShadowColor: '#0008', textShadowRadius: 6 },
-  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#0d1328f2', borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 18, paddingBottom: 30, borderWidth: 1, borderColor: '#5b4a22' },
+  sheet: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: '#0d1328f2',
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    padding: 18,
+    paddingBottom: 30,
+    borderWidth: 1,
+    borderColor: '#5b4a22',
+  },
   grip: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: '#ffffff30' },
   duaHead: { color: C.gold, fontSize: 13, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase', textAlign: 'center' },
+  times: { marginTop: 10, backgroundColor: '#e3b04b26', borderColor: '#e3b04b66', borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6 },
+  timesTxt: { color: '#ffe3a0', fontSize: 15, fontWeight: '700', textAlign: 'center' },
   play: { color: C.text, fontSize: 14, textAlign: 'center', lineHeight: 20 },
   close: { position: 'absolute', top: 44, right: 16, width: 36, height: 36, borderRadius: 18, backgroundColor: '#00000040', alignItems: 'center', justifyContent: 'center' },
 });
