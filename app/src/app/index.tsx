@@ -16,13 +16,21 @@ import { SCENES } from '@/content/scenes';
 import { addDays, dateKey, fromKey, HIJRI_MONTHS, startOfDay } from '@/lib/hijri';
 import { useT } from '@/lib/i18n';
 import { moonAt } from '@/lib/moon';
-import { clock12, computeStreak, currentPrayerDay, fmtTime, slotsFor, slotState, WAQT_NAMES } from '@/lib/prayer';
+import { clock12, currentPrayerDay, fmtTime, slotsFor, slotState, WAQT_NAMES } from '@/lib/prayer';
 import { dayId } from '@/content/today';
 import { PLACE_NAMES, weekFrom } from '@/content/routine';
 import { useTodaysDuas } from '@/lib/todayDuas';
+import { dua, translit } from '@/content/duas';
 import { dayStreak, useApp, usePrayerCall, usePrayerSettings } from '@/lib/store';
 
 const NO_ACTIVE = { last: '', run: 0, total: 0 };
+const duaOk = (id: string) => {
+  try {
+    return !!dua(id);
+  } catch {
+    return false;
+  }
+};
 
 function useNow(ms = 30_000) {
   const [now, setNow] = useState(new Date());
@@ -164,6 +172,11 @@ function Home() {
   const recited = useApp((x) => x.recited);
   const todayList = useTodaysDuas();
   const todayRead = recited?.day === dayId() ? todayList.filter((id) => recited.ids.includes(id)).length : 0;
+  const counts = useApp((x) => x.counts);
+  const countBy = counts?.day === dayId() ? counts.by : null;
+  const countTotal = countBy ? Object.values(countBy).reduce((a, b) => a + b, 0) : 0;
+  const topId = countBy ? Object.entries(countBy).sort((a, b) => b[1] - a[1])[0] : undefined;
+  const countTop = topId && duaOk(topId[0]) ? ([translit(dua(topId[0]), lang), topId[1]] as const) : null;
   const jarDuas = useApp((x) => x.jar?.duas);
   const jarNudgeAt = useApp((x) => x.jarNudgeAt);
   const location = useApp((x) => x.location);
@@ -208,7 +221,6 @@ function Home() {
   const pDay = currentPrayerDay(now, settings);
   const pKey = dateKey(pDay);
   const slots = useMemo(() => slotsFor(fromKey(pKey), settings), [pKey, settings]);
-  const streak = useMemo(() => computeStreak(history, now, settings), [history, now, settings]);
   const active = useApp((x) => x.active) ?? NO_ACTIVE;
   const days = dayStreak(active, dayId(now));
 
@@ -269,11 +281,6 @@ function Home() {
               <Text style={hs.chipTxt}>📅 {t('daysTotal', { n: n(active.total) })}</Text>
             </View>
           )}
-          {streak > 0 && (
-            <View style={hs.chip}>
-              <Text style={hs.chipTxt}>🕌 {t('waqtStreak', { n: n(streak) })}</Text>
-            </View>
-          )}
           {major.map((o) => (
             <View key={o} style={[hs.chip, { borderColor: C.gold }]}>
               <Text style={[hs.chipTxt, { color: C.gold }]}>✦ {l(OCCASION_NAMES[o])}</Text>
@@ -318,6 +325,34 @@ function Home() {
             </View>
           </Cell>
           <Cell
+            art="count"
+            colors={['#4a1030', '#d0507a']}
+            icon={<Text style={hs.cellEmoji}>📿</Text>}
+            title={t('countTitle')}
+            sub={countTotal ? t('countSub', { n: n(countTotal) }) : t('countNone')}
+            onPress={() => router.push('/counts')}
+          >
+            {countTop && (
+              <Text style={hs.cellFoot} numberOfLines={1}>
+                {`${countTop[0]} · ${n(countTop[1])}`}
+              </Text>
+            )}
+          </Cell>
+          <Cell
+            art="duas"
+            colors={['#0d4434', '#34b07f']}
+            icon={<Text style={hs.cellEmoji}>🤲</Text>}
+            title={t('todayDuas')}
+            sub={t('todaySub', { a: n(todayRead), b: n(5) })}
+            onPress={() => router.push('/today')}
+          >
+            <View style={hs.dots}>
+              {[0, 1, 2, 3, 4].map((k) => (
+                <View key={k} style={[hs.dot, k < todayRead && hs.dotDone]} />
+              ))}
+            </View>
+          </Cell>
+          <Cell
             anchor={mark('coming')}
             art="coming"
             colors={['#36195c', '#9a5cc6']}
@@ -344,22 +379,9 @@ function Home() {
             {todayPlan && <Text style={hs.cellFoot}>{`${n(clock12(todayPlan.wake, lang))} – ${n(clock12(todayPlan.sleep, lang))}`}</Text>}
           </Cell>
           <Cell
-            art="duas"
-            colors={['#0d4434', '#34b07f']}
-            icon={<Text style={hs.cellEmoji}>🤲</Text>}
-            title={t('todayDuas')}
-            sub={t('todaySub', { a: n(todayRead), b: n(5) })}
-            onPress={() => router.push('/today')}
-          >
-            <View style={hs.dots}>
-              {[0, 1, 2, 3, 4].map((k) => (
-                <View key={k} style={[hs.dot, k < todayRead && hs.dotDone]} />
-              ))}
-            </View>
-          </Cell>
-          <Cell
             anchor={mark('more')}
             art="more"
+            wide
             colors={['#5a3208', '#e0a23a']}
             icon={<MoonView size={30} fraction={moon.fraction} litRotation={moon.litRotation} faceRotation={moon.faceRotation} id="seg" glow={false} />}
             title={t('segMore')}
@@ -395,7 +417,7 @@ function Home() {
   );
 }
 
-type Art = 'salah' | 'story' | 'coming' | 'routine' | 'duas' | 'more' | 'settings';
+type Art = 'salah' | 'story' | 'coming' | 'routine' | 'duas' | 'count' | 'more' | 'settings';
 
 /** a faint drawing in the corner of each card: what the card is about, at a glance */
 function CardArt({ art }: { art: Art }) {
@@ -451,6 +473,16 @@ function CardArt({ art }: { art: Art }) {
             return <Circle key={k} cx={72 + Math.cos(a) * 26} cy={62 + Math.sin(a) * 26} r={3.2} />;
           })}
           <Path d="M70 88 h4 v10 l-2 4 -2 -4 Z" />
+        </G>
+      );
+    case 'count':
+      return (
+        <G stroke={c} strokeWidth={3} strokeLinecap="round">
+          {[0, 1, 2, 3].map((k) => (
+            <Line key={k} x1={48 + k * 11} y1={44} x2={48 + k * 11} y2={84} />
+          ))}
+          <Line x1={42} y1={78} x2={92} y2={50} />
+          <Line x1={98} y1={44} x2={98} y2={84} />
         </G>
       );
     case 'more':

@@ -163,7 +163,7 @@ export default function StoryScreen() {
       {/* top bar: back, date, progress */}
       <SafeAreaView edges={['top']} style={st.top} pointerEvents="box-none">
         <View style={st.topRow}>
-          <Pressable onPress={() => router.back()} hitSlop={14} accessibilityRole="button" accessibilityLabel={t('back')}>
+          <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={14} accessibilityRole="button" accessibilityLabel={t('back')}>
             <Text style={st.back}>{rtl ? '→' : '←'}</Text>
           </Pressable>
           <Text style={st.date}>
@@ -209,6 +209,7 @@ const PLAY_OF: Record<string, { dhikr: string; road?: string }> = {
   leave: { dhikr: 'tahlil', road: 'go_stop' },
   dhikr_break: { dhikr: 'subhanallahi_wabihamdihi' },
   salah_now_dhuhr: { dhikr: 'tasbih' },
+  jumuah_prayer: { dhikr: 'tasbih', road: 'go_masjid' },
   salah_now_asr: { dhikr: 'tasbih' },
   salah_now_maghrib: { dhikr: 'tasbih' },
   salah_now_isha: { dhikr: 'tasbih' },
@@ -587,7 +588,7 @@ function DayEnd({ isToday, duas, onReplay }: { isToday: boolean; duas: number; o
         <Text style={st.endBody}>{isToday ? t('dayEndStoryBody', { n: n(duas) }) : t('previewEndBody')}</Text>
         {isToday && <Button label={t('checkinAsk')} onPress={() => router.push('/checkin')} />}
         <Button kind="ghost" label={t('replayDay')} onPress={onReplay} />
-        <Button kind="ghost" label={t('backHome')} onPress={() => router.back()} />
+        <Button kind="ghost" label={t('backHome')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       </Animated.View>
     </Animated.View>
   );

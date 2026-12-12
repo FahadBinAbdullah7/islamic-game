@@ -10,6 +10,7 @@ import { sceneSuits, waqtByHour } from '@/content/gameDays';
 import { Scene2DView } from '@/game/Scene2DView';
 import { useGameAudio } from '@/game/useGameAudio';
 import { useT, type L10n } from '@/lib/i18n';
+import { useTally } from '@/lib/tally';
 import { useApp } from '@/lib/store';
 
 /** say each dua three times: the Prophet ﷺ, when he made dua, made it three times (Muslim 1794) */
@@ -117,6 +118,7 @@ export default function PlayScreen() {
   const recite = useApp((x) => x.recite);
   const audio = useGameAudio(scene.audio, sound);
   const [count, setCount] = useState(0);
+  const countTap = useTally();
   const [done, setDone] = useState(false);
   const lastTap = useRef(0);
   const bump = useState(() => new Animated.Value(1))[0];
@@ -151,6 +153,7 @@ export default function PlayScreen() {
     lastTap.current = now;
     const next = count + 1;
     setCount(next);
+    countTap(list[k]);
     const boundary = segments.slice(0, k + 1).reduce((a, b) => a + b, 0) === next && next < total;
     audio.step();
     audio.progress(next / total);
@@ -207,7 +210,7 @@ export default function PlayScreen() {
         </Pressable>
       </SafeAreaView>
       <SafeAreaView style={st.close} pointerEvents="box-none">
-        <Pressable onPress={() => router.back()} hitSlop={14} accessibilityLabel={t('back')}>
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={14} accessibilityLabel={t('back')}>
           <Text style={[st.icon, { fontSize: 24 }]}>×</Text>
         </Pressable>
       </SafeAreaView>
@@ -233,7 +236,7 @@ export default function PlayScreen() {
                 </>
               )}
               <Button label={t('playNewScene')} onPress={again} />
-              <Button label={t('finish')} onPress={() => router.back()} />
+              <Button label={t('finish')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
             </ScrollView>
           </Animated.View>
         </View>

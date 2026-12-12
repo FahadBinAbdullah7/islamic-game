@@ -65,6 +65,28 @@ export type DayStory = {
   clock: Record<string, number>;
 };
 
+/**
+ * Where each day event can happen: outdoors (on the street, at a stall, on the ferry), at home,
+ * only on a journey, or anywhere. On a timed day it is placed when the player is really there.
+ */
+type EvWhere = 'out' | 'home' | 'travel' | 'any';
+const EV_WHERE: Record<string, EvWhere> = {
+  ev_salam: 'out',
+  ev_jazak: 'out',
+  ev_first_fruit: 'out',
+  ev_farewell: 'out',
+  ev_graves: 'out',
+  ev_anger: 'out',
+  ev_charity: 'out',
+  ev_boat: 'out',
+  ev_afflicted: 'out',
+  ev_rooster: 'home',
+  ev_new_clothes: 'home',
+  ev_wedding: 'home',
+  ev_mashallah: 'home',
+  ev_new_place: 'travel',
+};
+
 /** today's plan from the week: its usual place is offered first, with its hours */
 export function routineToday(date: Date, week: Week | null | undefined): DayPlan | null {
   return week?.[date.getDay()] ?? null;
@@ -180,42 +202,101 @@ export function buildDayStory(
     day.splice(i === -1 ? day.length : i, 0, ...ids);
   };
   const remove = (...ids: string[]) => (day = day.filter((x) => !ids.includes(x)));
+  /** put a scene at a minute of a timed day: before the first step that comes later */
+  const at_ = (id: string, m: number, first = false) => {
+    const t = (x: string) => clock[x.startsWith('?') ? `choice:${x.slice(1)}` : x.startsWith('#') ? '' : `scene:${x}`];
+    let i = day.findIndex((x) => (first ? (t(x) ?? -1) >= m : (t(x) ?? -1) > m));
+    if (i === -1) i = day.length;
+    day.splice(i, 0, id);
+    clock[`scene:${id}`] = m;
+  };
 
   if (fasting) {
-    if (has('ramadan')) after('wudu', 'suhoor');
-    else if (has('white_days')) after('wudu', 'white_fast');
-    after('home', 'iftar');
+    // suhoor is before Fajr and iftar at Maghrib, wherever the player is then
+    const timed = !!rt && onRoutine;
+    if (has('ramadan')) {
+      if (timed) at_('suhoor', times.fajr - 30);
+      else after('wudu', 'suhoor');
+    } else if (has('white_days')) after('wudu', 'white_fast');
+    // break the fast first, then pray Maghrib
+    if (timed) at_('iftar', times.maghrib, true);
+    else after('home', 'iftar');
   }
   if (has('ashura')) after('wudu', 'ashura');
   if (has('arafah')) after('?midday', 'arafah');
   else if (has('dhul_hijjah_ten')) after('?morning', 'dh_ten');
   if (has('jumuah')) {
     after('dress', 'jumuah_morning');
-    before('home', 'jumuah_hour');
+    // the last hour before Maghrib
+    if (rt && onRoutine) at_('jumuah_hour', times.maghrib - 45);
+    else before('home', 'jumuah_hour');
   }
   if (eid) {
     after('dress', 'eid_morning');
     remove('?morning'); // no work or school on Eid
   }
   // this day's own event: thirty days, thirty different things
-  const ev = DAY_EVENTS[(hijri.day - 1) % DAY_EVENTS.length];
-  const anchor = { morning: '?morning', midday: '?midday', afternoon: '?afternoon', night: '' }[ev.slot];
-  if (anchor && at(anchor) !== -1) after(anchor, ev.id);
-  else if (ev.slot === 'night') before('sleep', ev.id);
-  else before('home', ev.id);
+  let evIdx = (hijri.day - 1) % DAY_EVENTS.length;
+  if (EV_WHERE[DAY_EVENTS[evIdx].id] === 'travel' && picks.morning !== 'travel') evIdx = (evIdx + 1) % DAY_EVENTS.length;
+  const ev = DAY_EVENTS[evIdx];
+  if (rt && onRoutine) {
+    // a timed day: the event happens when the player is where it can happen
+    const kind = EV_WHERE[ev.id] ?? 'any';
+    const away = rt.place !== 'home';
+    const lunchOut = rt.lunch + 30; // after the meal, before the free moment of dhikr
+    const m =
+      ev.slot === 'night'
+        ? rt.sleep - 40
+        : kind === 'out'
+          ? away
+            ? ev.slot === 'midday'
+              ? lunchOut // out for lunch
+              : rt.end + 20 // outdoors on the way home
+            : ev.slot === 'morning'
+              ? rt.start + 30
+              : rt.end + 30 // a day at home: out on an errand
+          : kind === 'home'
+            ? away
+              ? ev.slot === 'morning'
+                ? rt.ready + 10 // before leaving
+                : rt.home + 30 // after coming home
+              : ev.slot === 'morning'
+                ? rt.ready + 10
+                : rt.lunch + 60
+            : ev.slot === 'morning'
+              ? rt.start + 60
+              : ev.slot === 'midday'
+                ? lunchOut
+                : Math.round((rt.lunch + rt.end) / 2) + 30;
+    at_(ev.id, m);
+  } else {
+    const anchor = { morning: '?morning', midday: '?midday', afternoon: '?afternoon', night: '' }[ev.slot];
+    if (anchor && at(anchor) !== -1) after(anchor, ev.id);
+    else if (ev.slot === 'night') before('sleep', ev.id);
+    else before('home', ev.id);
+  }
   if (has('odd_night')) before('sleep', 'qadr_night');
   // the player's own yesterday, told again with its duas (before coming home)
   const mine = new Set(momentScenes(moments).filter((id) => SCENES[id] && !day.includes(id)));
   before('home', ...mine);
   if (has('new_month') || has('new_year')) before('sleep', 'crescent');
   day = day.filter((x) => !x.startsWith('#'));
+  // on a timed day every scene shows a time: one without its own follows the step before it
+  if (rt && onRoutine) {
+    let last = 0;
+    for (const x of day) {
+      const k = x.startsWith('?') ? `choice:${x.slice(1)}` : `scene:${x}`;
+      if (clock[k] === undefined) clock[k] = last + 2;
+      last = clock[k];
+    }
+  }
 
   const choiceFor = (id: string): Choice => {
     if (id === 'pray_fajr') return FAJR_CHOICE;
     if (id.startsWith('pray_')) {
       const w = id.slice(5) as WaqtId;
       const m = clock[`choice:${id}`] ?? times[w];
-      return prayerChoice(w, rt ? whereAt(rt, m) : 'home', both(m));
+      return prayerChoice(w, rt ? whereAt(rt, m) : 'home', both(m), has('jumuah'));
     }
     return CHOICES[id];
   };

@@ -77,6 +77,8 @@ type State = {
   moonSeen: { day: string; parts: string[] };
   /** days the app was really used (a prayer, a story scene, a dua, a check-in): the run of days in a row ending on `last`, and all days */
   active: Active;
+  /** how many times each dua or dhikr was said today (taps and reads); starts again each day */
+  counts: { day: string; by: Record<string, number> };
   /** at prayer time the prayer screen opens by itself (over the lock screen too); off = notification only */
   prayerPopup: boolean;
 
@@ -108,6 +110,8 @@ type State = {
     >,
   ) => void;
   completeWaqt: (dayKey: string, w: WaqtId, c: Completion) => void;
+  /** add to today's counts: dua id → how many more times */
+  tally: (adds: Record<string, number>) => void;
   readScene: (dayKey: string, sceneId: string, duaIds: string[], occasion: string | undefined, totalScenes: number) => boolean;
   pickChoice: (dayKey: string, choiceId: string, optionId: string) => void;
   markAlert: (key: string) => void;
@@ -199,6 +203,7 @@ export const useApp = create<State>()(
       moonSeen: { day: '', parts: [] },
       prayerPopup: true,
       active: { last: '', run: 0, total: 0 },
+      counts: { day: '', by: {} },
       recited: { day: '', ids: [] },
       checkins: {},
       jar: { duas: [], thanks: [], opened: 0 },
@@ -237,12 +242,26 @@ export const useApp = create<State>()(
       jarRemove: (id) => set((s) => ({ jar: { ...s.jar, duas: s.jar.duas.filter((x) => x.id !== id) } })),
       jarThank: (at, text) => set((s) => ({ jar: { ...s.jar, thanks: [{ at, text }, ...s.jar.thanks.filter((x) => x.at !== at)].slice(0, MAX_THANKS) } })),
       jarOpened: (hijriYear) => set((s) => ({ jar: { ...s.jar, opened: hijriYear } })),
+      tally: (adds) =>
+        set((s) => {
+          const today = dayId();
+          const by = s.counts?.day === today ? { ...s.counts.by } : {};
+          for (const [id, n] of Object.entries(adds)) by[id] = (by[id] ?? 0) + n;
+          return { counts: { day: today, by }, active: bumpActive(s.active, today) };
+        }),
       checkIn: (dayKey, ids) => set((s) => ({ checkins: { ...s.checkins, [dayKey]: ids }, active: bumpActive(s.active) })),
       recite: (id, on = true) => {
         const s = get();
         const today = dayId();
         const ids = s.recited?.day === today ? s.recited.ids : [];
-        set({ recited: { day: today, ids: on ? [...new Set([...ids, id])] : ids.filter((x) => x !== id) }, ...(on ? { active: bumpActive(s.active, today) } : {}) });
+        const fresh = on && !ids.includes(id);
+        const by = s.counts?.day === today ? { ...s.counts.by } : {};
+        if (fresh) by[id] = (by[id] ?? 0) + 1;
+        set({
+          recited: { day: today, ids: on ? [...new Set([...ids, id])] : ids.filter((x) => x !== id) },
+          ...(on ? { active: bumpActive(s.active, today) } : {}),
+          ...(fresh ? { counts: { day: today, by } } : {}),
+        });
       },
       readScene: (dayKey, sceneId, duaIds, occasion, totalScenes) => {
         const s = get();
@@ -258,7 +277,10 @@ export const useApp = create<State>()(
         if (finished) garden.push({ kind: DAY_REWARDS[Object.keys(s.storyDone).length % DAY_REWARDS.length], at: dayKey });
         const today = dayId();
         const base = s.recited?.day === today ? s.recited.ids : [];
+        const by = s.counts?.day === today ? { ...s.counts.by } : {};
+        for (const id of duaIds) by[id] = (by[id] ?? 0) + 1;
         set({
+          counts: { day: today, by },
           recited: { day: today, ids: [...new Set([...base, ...duaIds])] },
           storyRead: { ...s.storyRead, [dayKey]: read },
           active: bumpActive(s.active, today),
@@ -276,6 +298,7 @@ export const useApp = create<State>()(
       partialize: ({
         set: _s,
         completeWaqt: _c,
+        tally: _t,
         readScene: _r,
         pickChoice: _p,
         markAlert: _m,

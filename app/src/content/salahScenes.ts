@@ -61,6 +61,21 @@ export const SALAH_SCENES: Record<string, Scene> = {
   },
 };
 
+SALAH_SCENES.jumuah_prayer = {
+  id: 'jumuah_prayer',
+  act: 'walk',
+  at: 0.36,
+  art: 'masjid_in',
+  time: 'day',
+  duas: ['enter_masjid', 'leave_masjid'],
+  title: { en: 'Jumuʿah at the masjid', bn: 'মসজিদে জুমা', ar: 'الجمعة في المسجد' },
+  text: {
+    en: 'Go early, sit close and listen to the khutbah without talking — even “be quiet” to the person beside you spoils it (Bukhari 934). Then pray with the imam. Right foot in, left foot out.',
+    bn: 'আগে আগে যান, কাছে বসুন, চুপ করে খুতবা শুনুন — পাশের জনকে “চুপ করো” বললেও জুমার সওয়াব নষ্ট হয় (বুখারী ৯৩৪)। তারপর ইমামের সাথে নামাজ পড়ুন। ডান পা দিয়ে ঢুকুন, বাম পা দিয়ে বের হোন।',
+    ar: 'بكّر واجلس قريبًا واستمع للخطبة صامتًا — حتى قولك لصاحبك «أنصت» يُفسدها (البخاري ٩٣٤). ثم صلّ مع الإمام. ادخل باليمنى واخرج باليسرى.',
+  },
+};
+
 for (const w of ['dhuhr', 'asr', 'maghrib', 'isha'] as WaqtId[]) {
   const nm = NAME[w];
   SALAH_SCENES[`salah_now_${w}`] = {
@@ -126,9 +141,37 @@ const WHERE: Record<Where, L10n> = {
 };
 
 /** "It is Dhuhr time — you are at the office. Will you pray now?" */
-export function prayerChoice(w: WaqtId, where: Where, clock: L10n): Choice {
+export function prayerChoice(w: WaqtId, where: Where, clock: L10n, friday = false): Choice {
   const nm = NAME[w];
   const pl = WHERE[where];
+  // on Friday, Dhuhr's time is Jumuʿah: the question is whether you go to the masjid
+  if (w === 'dhuhr' && friday)
+    return {
+      id: 'pray_dhuhr',
+      time: 'day',
+      art: 'masjid_in',
+      prompt: {
+        en: `${clock.en} — It is Jumuʿah. The Friday prayer is at the masjid. Will you go?`,
+        bn: `${clock.bn} — আজ জুমা। জুমার নামাজ মসজিদে। যাবেন?`,
+        ar: `${clock.ar} — إنها الجمعة. صلاة الجمعة في المسجد. هل تذهب؟`,
+      },
+      options: [
+        {
+          id: 'now',
+          art: 'masjid_in',
+          scenes: ['jumuah_prayer'],
+          label: { en: 'Go to the masjid for Jumuʿah', bn: 'জুমার জন্য মসজিদে যাই', ar: 'أذهب إلى المسجد للجمعة' },
+          hint: { en: 'Go early', bn: 'আগে আগে', ar: 'مبكرًا' },
+        },
+        {
+          id: 'later',
+          art: 'street',
+          scenes: ['salah_later_dhuhr'],
+          label: { en: 'I can’t go today', bn: 'আজ যেতে পারছি না', ar: 'لا أستطيع الذهاب اليوم' },
+          hint: { en: 'Pray Dhuhr instead', bn: 'যোহর পড়ে নেব', ar: 'أصلي الظهر بدلها' },
+        },
+      ],
+    };
   return {
     id: `pray_${w}`,
     time: TIME[w],

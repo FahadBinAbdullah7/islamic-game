@@ -13,6 +13,7 @@ import { useGameAudio } from '@/game/useGameAudio';
 import { fromKey } from '@/lib/hijri';
 import { useT } from '@/lib/i18n';
 import { slotsFor, slotState, WAQT_NAMES, type WaqtId } from '@/lib/prayer';
+import { useTally } from '@/lib/tally';
 import { useApp, usePrayerSettings } from '@/lib/store';
 
 /** Deep links can arrive before setup (no location yet): send those to home/onboarding. */
@@ -37,6 +38,7 @@ function WaqtGameScreen() {
   const setApp = useApp((x) => x.set);
   const audio = useGameAudio(game.theme, sound);
   const [count, setCount] = useState(0);
+  const countTap = useTally();
   const [result, setResult] = useState<'on_time' | 'late' | null>(null);
   const lastTap = useRef(0);
   const bump = useState(() => new Animated.Value(1))[0];
@@ -74,6 +76,7 @@ function WaqtGameScreen() {
     lastTap.current = nowMs;
     const next = count + 1;
     setCount(next);
+    countTap(segmentAt(game, next - 1).seg.dua);
     const boundary = count > 0 && segmentAt(game, next - 1).seg !== seg;
     audio.step();
     audio.progress(next / total);
@@ -163,7 +166,7 @@ function WaqtGameScreen() {
       </SafeAreaView>
 
       <SafeAreaView style={st.close} pointerEvents="box-none">
-        <Pressable onPress={() => router.back()} hitSlop={14} accessibilityLabel={t('back')}>
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={14} accessibilityLabel={t('back')}>
           <Text style={[st.icon, { fontSize: 24 }]}>×</Text>
         </Pressable>
       </SafeAreaView>
@@ -180,7 +183,7 @@ function WaqtGameScreen() {
             {game.segments.map((g) => (
               <SourceLinks key={g.dua} source={dua(g.dua).source} arabic={dua(g.dua).ar} />
             ))}
-            <Button label={t('finish')} onPress={() => router.back()} />
+            <Button label={t('finish')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
           </Animated.View>
         </View>
       )}
