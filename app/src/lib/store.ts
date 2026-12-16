@@ -350,7 +350,7 @@ export const usePrayerSettings = (): PrayerSettings | null => {
 /** a prayer reminder to show as an animated card inside the app (not saved) */
 export type CallWaqt = WaqtId | 'tahajjud';
 /** a prayer screen: 'soon' comes minutes before the Azan, 'start' when the time begins; start/end are the waqt's times (ms) */
-export type PrayerCallInfo = { waqt: CallWaqt; dua: string; phase?: 'soon' | 'start'; lead?: number; start?: number; end?: number };
+export type PrayerCallInfo = { waqt: CallWaqt; dua: string; phase?: 'soon' | 'start' | 'ending'; lead?: number; start?: number; end?: number };
 export const usePrayerCall = create<{ call: PrayerCallInfo | null; show: (c: PrayerCallInfo | null) => void }>()((set) => ({
   call: null,
   show: (call) => set({ call }),

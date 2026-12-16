@@ -9,6 +9,7 @@ import { dateKey } from '@/lib/hijri';
 import { named, useT } from '@/lib/i18n';
 import { currentPrayerDay, fmtTime, WAQT_NAMES } from '@/lib/prayer';
 import { releaseLockScreen } from '@/lib/prayerAlarm';
+import { REMINDER_LINES } from '@/content/reminders';
 import { useApp, usePrayerCall, usePrayerSettings, type CallWaqt } from '@/lib/store';
 
 /**
@@ -325,13 +326,32 @@ export function PrayerCall() {
   const night = call.waqt === 'tahajjud';
   const w = call.waqt === 'tahajjud' ? t('tahajjudName') : l(WAQT_NAMES[call.waqt]);
   const soon = call.phase === 'soon';
+  const ending = call.phase === 'ending';
   // the waqt's own times, as the alarm (or the app) worked them out
   const range = call.start && call.end ? { start: new Date(call.start), end: new Date(call.end) } : null;
   const s0 = range ? n(fmtTime(range.start, lang)) : '';
   const e0 = range ? n(fmtTime(range.end, lang)) : '';
-  const lead = call.lead ?? useApp.getState().remindLead ?? 5;
-  const title = night ? t('tahajjudTitle') : soon ? t('azanSoonTitle', { w, m: n(lead) }) : range ? t('prayStartTitle', { w }) : t('remindTitle', { w });
-  const line = night ? t('tahajjudBody') : soon ? t('azanSoonLine', { w, s: s0 }) : range ? t('prayStartLine', { w, e: e0 }) : t('remindLine', { w });
+  const lead = call.lead ?? 10;
+  const title = night
+    ? t('tahajjudTitle')
+    : soon
+      ? t('azanSoonTitle', { w, m: n(lead) })
+      : ending
+        ? t('waqtEndingTitle', { w, m: n(lead) })
+        : range
+          ? t('prayStartTitle', { w })
+          : t('remindTitle', { w });
+  const line = night
+    ? t('tahajjudBody')
+    : soon
+      ? t('azanSoonLine', { w, s: s0 })
+      : ending
+        ? t('waqtEndingLine', { w, e: e0 })
+        : range
+          ? t('prayStartLine', { w, e: e0 })
+          : t('remindLine', { w });
+  // a short verse or hadith (older reminders may still carry a dua id)
+  const line0 = REMINDER_LINES[call.dua] ?? (night ? REMINDER_LINES.r_night : undefined);
   const dismiss = () => {
     // back behind the lock screen, if an alarm brought the screen up over it
     releaseLockScreen(false);
@@ -435,7 +455,7 @@ export function PrayerCall() {
 
         {/* the call */}
         <Animated.View style={[pc.head, { top: ins.top + 56, opacity: enter }]}>
-          <Text style={pc.kicker}>{soon ? t('azanKicker') : t('remindKicker')}</Text>
+          <Text style={pc.kicker}>{soon ? t('azanKicker') : ending ? t('endingKicker') : t('remindKicker')}</Text>
           <Text style={pc.title}>{named(title, userName, lang)}</Text>
           {range && (
             <View style={pc.times}>
@@ -456,9 +476,19 @@ export function PrayerCall() {
       >
         <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 8 }} showsVerticalScrollIndicator={false}>
           <View style={pc.grip} />
-          <Text style={pc.duaHead}>{t('remindDuaHead')}</Text>
-          {night && <SourceLinks source="Sahih al-Bukhari 1145" />}
-          <DuaBlock id={call.dua} compact links />
+          {line0 ? (
+            <View style={pc.lineBox}>
+              <Text style={pc.lineAr}>{line0.ar}</Text>
+              {lang !== 'ar' && <Text style={pc.lineMean}>{line0.mean[lang]}</Text>}
+              <SourceLinks source={line0.source} arabic={line0.ar} />
+            </View>
+          ) : (
+            <>
+              <Text style={pc.duaHead}>{t('remindDuaHead')}</Text>
+              {night && <SourceLinks source="Sahih al-Bukhari 1145" />}
+              <DuaBlock id={call.dua} compact links />
+            </>
+          )}
           {!night && <Text style={pc.play}>{t('remindPlay', { w })}</Text>}
           <Button label={night ? t('standNow') : soon ? t('wuduNow') : t('prayNow')} onPress={dismiss} />
           {!night && <Button kind="ghost" label={t('playNow')} onPress={play} />}
@@ -473,6 +503,9 @@ export function PrayerCall() {
 }
 
 const pc = StyleSheet.create({
+  lineBox: { gap: 10, paddingVertical: 6, alignItems: 'center' },
+  lineAr: { color: '#fff', fontSize: 26, lineHeight: 46, textAlign: 'center', writingDirection: 'rtl' },
+  lineMean: { color: '#ffffffd8', fontSize: 15, lineHeight: 22, textAlign: 'center' },
   head: {
     position: 'absolute',
     left: 16,

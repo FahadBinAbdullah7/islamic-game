@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View, AppState } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { C } from '@/components/ui';
-import { reminderDua, scheduleReminders } from '@/lib/notifications';
+import { REMIND_BEFORE, reminderDua, scheduleReminders } from '@/lib/notifications';
+import { endingLine } from '@/content/reminders';
 import { addDays, dateKey, startOfDay } from '@/lib/hijri';
 import { slotsFor } from '@/lib/prayer';
 import * as Notifications from 'expo-notifications';
@@ -29,7 +30,14 @@ function Reminders() {
   const lang = useApp((s) => s.lang);
   const notify = useApp((s) => s.notify);
   const hijriOffset = useApp((s) => s.hijriOffset);
-  const lead = useApp((s) => s.remindLead ?? 0);
+  // prayers already done in the last days, so their "time is ending" reminder is not sent
+  const doneKey = useApp((s) =>
+    Object.entries(s.history ?? {})
+      .flatMap(([day, rec]) => Object.keys(rec ?? {}).map((w) => `${day}:${w}`))
+      .sort()
+      .slice(-15)
+      .join(','),
+  );
   const off = useApp((s) => s.remindOff ?? NO_OFF);
   const tahajjud = useApp((s) => s.remindTahajjud ?? false);
   const userName = useApp((s) => s.name);
@@ -41,25 +49,44 @@ function Reminders() {
     return JSON.stringify({ waiting: waiting.map((x) => x.cat), since: d.length ? d[d.length - 1].at : undefined, any: d.length > 0 || (s.jar?.thanks.length ?? 0) > 0 });
   });
   useEffect(() => {
-    if (settings) scheduleReminders(settings, lang, notify, hijriOffset, lead, off, { tahajjud, dayEnd: true, jar: JSON.parse(jarKey), name: userName, popup });
-  }, [settings, lang, notify, hijriOffset, lead, off, tahajjud, jarKey, userName, popup]);
+    if (settings)
+      scheduleReminders(settings, lang, notify, hijriOffset, REMIND_BEFORE, off, {
+        tahajjud,
+        dayEnd: true,
+        jar: JSON.parse(jarKey),
+        name: userName,
+        popup,
+        done: doneKey ? doneKey.split(',') : [],
+      });
+  }, [settings, lang, notify, hijriOffset, off, tahajjud, jarKey, userName, popup, doneKey]);
 
-  // when a waqt begins while the app is open (or the app is opened in its first 20 minutes),
-  // the animated reminder appears once for that prayer
+  // while the app is open, the reminder appears at the same two moments as the alarms:
+  // in the ten minutes before the Azan, and in the ten minutes before the time ends
   useEffect(() => {
     if (!settings || !notify) return;
     const check = () => {
       const now = new Date();
       const st = useApp.getState();
       const slots = slotsFor(now, settings);
-      const k = slots.findIndex((x) => now >= x.start && now.getTime() - x.start.getTime() < 20 * 60_000);
-      if (k < 0 || st.prayerPopup === false || (st.remindOff ?? []).includes(slots[k].waqt) || usePrayerCall.getState().call) return;
-      const key = `prayer:${dateKey(now)}:${slots[k].waqt}`;
+      const t = now.getTime();
+      const win = REMIND_BEFORE * 60_000;
+      const dayNo = Math.floor(t / 86_400_000);
+      const k = slots.findIndex((x) => t >= x.start.getTime() - win && t < x.start.getTime());
+      const e = slots.findIndex((x) => x.waqt !== 'isha' && t >= x.end.getTime() - win && t < x.end.getTime() && !st.history?.[dateKey(x.start)]?.[x.waqt]);
+      const hit = k >= 0 ? { i: k, phase: 'soon' as const } : e >= 0 ? { i: e, phase: 'ending' as const } : null;
+      if (!hit || st.prayerPopup === false || (st.remindOff ?? []).includes(slots[hit.i].waqt) || usePrayerCall.getState().call) return;
+      const slot = slots[hit.i];
+      const key = `prayer:${dateKey(now)}:${slot.waqt}:${hit.phase}`;
       if (st.eventAlerts[key]) return;
       st.markAlert(key);
-      usePrayerCall
-        .getState()
-        .show({ waqt: slots[k].waqt, dua: reminderDua(Math.floor(now.getTime() / 86_400_000), k), phase: 'start', start: slots[k].start.getTime(), end: slots[k].end.getTime() });
+      usePrayerCall.getState().show({
+        waqt: slot.waqt,
+        dua: hit.phase === 'soon' ? reminderDua(dayNo, hit.i) : endingLine(dayNo, hit.i),
+        phase: hit.phase,
+        lead: REMIND_BEFORE,
+        start: slot.start.getTime(),
+        end: slot.end.getTime(),
+      });
     };
     check();
     const timer = setInterval(check, 30_000);
@@ -78,7 +105,6 @@ function Reminders() {
       if (!data?.waqt || !data?.dua) return;
       if (data.waqt !== 'tahajjud') useApp.getState().markAlert(`prayer:${dateKey(new Date())}:${String(data.waqt)}`);
       // the waqt's times: the one of that name whose start is nearest now
-      const st = useApp.getState();
       const slot =
         data.waqt === 'tahajjud' || !settingsRef.current
           ? undefined
@@ -90,8 +116,8 @@ function Reminders() {
       usePrayerCall.getState().show({
         waqt: data.waqt as CallWaqt,
         dua: String(data.dua),
-        phase: soon ? 'soon' : 'start',
-        lead: st.remindLead,
+        phase: data.waqt === 'tahajjud' ? 'start' : soon ? 'soon' : 'ending',
+        lead: REMIND_BEFORE,
         start: slot?.start.getTime(),
         end: slot?.end.getTime(),
       });

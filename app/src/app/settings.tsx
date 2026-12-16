@@ -107,13 +107,8 @@ export default function SettingsScreen() {
       </View>
       {st.notify && (
         <>
-          <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('remindLead')}</Txt>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {[0, 5, 10, 15].map((m) => (
-              <Chip key={m} label={m === 0 ? t('atAdhan') : t('minBefore', { m: n(m) })} active={(st.remindLead ?? 0) === m} onPress={() => st.set({ remindLead: m })} />
-            ))}
-          </View>
-          <Txt style={[s.muted, { fontSize: 12 }]}>{t('remindLeadHint')}</Txt>
+          <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('remindTimes')}</Txt>
+          <Txt style={[s.muted, { fontSize: 12.5, lineHeight: 18 }]}>{t('remindTimesBody')}</Txt>
           <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('prayerPopup')}</Txt>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Chip label={t('on')} active={st.prayerPopup ?? true} onPress={() => st.set({ prayerPopup: true })} />

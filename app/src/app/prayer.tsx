@@ -11,11 +11,11 @@ export default function PrayerLink() {
   const q = useLocalSearchParams<{ waqt: string; dua: string; phase?: string; lead?: string; start?: string; end?: string }>();
   useEffect(() => {
     if (q.waqt && q.dua) {
-      if (q.waqt !== 'tahajjud' && q.phase !== 'soon') useApp.getState().markAlert(`prayer:${dateKey(new Date())}:${q.waqt}`);
+      if (q.waqt !== 'tahajjud' && q.phase) useApp.getState().markAlert(`prayer:${dateKey(new Date())}:${q.waqt}:${q.phase}`);
       usePrayerCall.getState().show({
         waqt: q.waqt as CallWaqt,
         dua: q.dua,
-        phase: q.phase === 'soon' ? 'soon' : 'start',
+        phase: q.phase === 'soon' ? 'soon' : q.phase === 'ending' ? 'ending' : 'start',
         lead: q.lead ? Number(q.lead) : undefined,
         start: q.start ? Number(q.start) : undefined,
         end: q.end ? Number(q.end) : undefined,

@@ -4,7 +4,7 @@ export type Lang = 'en' | 'bn' | 'ar';
 export type L10n = Record<Lang, string>;
 
 const STR = {
-  appName: { en: 'Dhikr Journey', bn: 'যিকির যাত্রা', ar: 'رحلة الذكر' },
+  appName: { en: 'Arafah', bn: 'আরাফাহ', ar: 'عرفة' },
   today: { en: 'Today', bn: 'আজ', ar: 'اليوم' },
   playNow: { en: 'Start dhikr', bn: 'যিকির শুরু করুন', ar: 'ابدأ الذكر' },
   playLate: { en: 'Start dhikr (late)', bn: 'যিকির শুরু করুন (দেরিতে)', ar: 'ابدأ الذكر (متأخرًا)' },
@@ -98,8 +98,8 @@ const STR = {
   update: { en: 'Update', bn: 'আপডেট', ar: 'تحديث' },
   downloading: { en: 'Downloading… {p}%', bn: 'ডাউনলোড হচ্ছে… {p}%', ar: 'جارٍ التنزيل… {p}٪' },
   installerOpened: {
-    en: 'Tap Update / Install in the Android window. Your garden and progress stay. (First time: allow “Install unknown apps” for Dhikr Journey, then tap Update again.)',
-    bn: 'অ্যান্ড্রয়েড উইন্ডোতে আপডেট / ইনস্টল ট্যাপ করুন। আপনার বাগান ও অগ্রগতি থাকবে। (প্রথমবার: Dhikr Journey-এর জন্য “Install unknown apps” চালু করে আবার আপডেট ট্যাপ করুন।)',
+    en: 'Tap Update / Install in the Android window. Your garden and progress stay. (First time: allow “Install unknown apps” for Arafah, then tap Update again.)',
+    bn: 'অ্যান্ড্রয়েড উইন্ডোতে আপডেট / ইনস্টল ট্যাপ করুন। আপনার বাগান ও অগ্রগতি থাকবে। (প্রথমবার: Arafah-এর জন্য “Install unknown apps” চালু করে আবার আপডেট ট্যাপ করুন।)',
     ar: 'اضغط تحديث / تثبيت في نافذة أندرويد. تبقى حديقتك وتقدمك. (أول مرة: اسمح بـ «تثبيت التطبيقات غير المعروفة» ثم اضغط تحديث مجددًا.)',
   },
   updateFailed: { en: 'Update failed —', bn: 'আপডেট ব্যর্থ —', ar: 'فشل التحديث —' },
@@ -502,6 +502,20 @@ const STR = {
     bn: '{w}-এর ওয়াক্ত এখন থেকে শুরু, থাকবে {e} পর্যন্ত। কয়েক মিনিটের জন্য হাতের কাজ রেখে নামাজ পড়ে নাও।',
     ar: 'يبدأ وقت {w} الآن ويستمر حتى {e}. اترك ما بيدك دقائق وصلِّ.',
   },
+  waqtEndingTitle: { en: '{w} time ends in {m} minutes', bn: '{m} মিনিট পর {w}-এর ওয়াক্ত শেষ', ar: 'ينتهي وقت {w} بعد {m} دقائق' },
+  waqtEndingLine: {
+    en: 'Have you prayed {w}? Its time ends at {e} — pray now, before it passes.',
+    bn: '{w} পড়েছেন? ওয়াক্ত শেষ হবে {e}-এ — সময় থাকতেই এখনই পড়ে নিন।',
+    ar: 'هل صليت {w}؟ ينتهي وقتها الساعة {e} — صلِّ الآن قبل أن يفوت.',
+  },
+  endingKicker: { en: 'Time is ending', bn: 'ওয়াক্ত শেষ হচ্ছে', ar: 'الوقت ينتهي' },
+  remindLineHead: { en: 'A reminder', bn: 'একটি স্মরণ', ar: 'تذكرة' },
+  remindTimes: { en: 'When reminders come', bn: 'রিমাইন্ডার কখন আসবে', ar: 'متى يأتي التذكير' },
+  remindTimesBody: {
+    en: 'Twice for each prayer: 10 minutes before the Azan, and 10 minutes before its time ends (not if you have already prayed it). Isha has only the first, so the night stays quiet.',
+    bn: 'প্রতি নামাজে দুবার: আজানের ১০ মিনিট আগে, আর ওয়াক্ত শেষ হওয়ার ১০ মিনিট আগে (আগেই পড়ে থাকলে আসবে না)। এশায় শুধু প্রথমটি, যাতে রাত শান্ত থাকে।',
+    ar: 'مرتين لكل صلاة: قبل الأذان بعشر دقائق، وقبل خروج الوقت بعشر دقائق (إلا إن كنت صليتها). وللعشاء الأول فقط ليبقى الليل هادئًا.',
+  },
   waqtFromTo: { en: '{w} time · {s} – {e}', bn: '{w}-এর ওয়াক্ত · {s} – {e}', ar: 'وقت {w} · {s} – {e}' },
   wuduNow: { en: 'I am making wudu', bn: 'অজু করতে যাচ্ছি', ar: 'سأتوضأ الآن' },
   prayerPopup: { en: 'Prayer screen pops up by itself', bn: 'নামাজের স্ক্রিন নিজে থেকে খুলবে', ar: 'تظهر شاشة الصلاة تلقائيًا' },
@@ -540,7 +554,7 @@ const STR = {
   atAdhan: { en: 'At adhan', bn: 'আজানের সময়', ar: 'عند الأذان' },
   minBefore: { en: '{m} min before', bn: '{m} মিনিট আগে', ar: 'قبل {m} دقائق' },
   share: { en: 'Share', bn: 'শেয়ার করুন', ar: 'مشاركة' },
-  sharedFrom: { en: 'Shared from Dhikr Journey', bn: 'যিকির যাত্রা অ্যাপ থেকে শেয়ার করা', ar: 'من تطبيق رحلة الذكر' },
+  sharedFrom: { en: 'Shared from Arafah: Dhikr, Dua & Tasbih', bn: 'Arafah অ্যাপ থেকে শেয়ার করা', ar: 'من تطبيق عرفة' },
   // guided tour
   remindWhich: { en: 'Remind me for', bn: 'যে নামাজগুলোর জন্য মনে করাবে', ar: 'ذكّرني بـ' },
   remindWhichHint: {
@@ -552,7 +566,7 @@ const STR = {
   tourSkip: { en: 'Skip tour', bn: 'ট্যুর বাদ দিন', ar: 'تخطَّ الجولة' },
   tourStart: { en: "Let's begin", bn: 'শুরু করি', ar: 'لنبدأ' },
   tourAgain: { en: 'Show the guided tour again', bn: 'গাইডেড ট্যুর আবার দেখুন', ar: 'اعرض الجولة الإرشادية مجددًا' },
-  t_welcome: { en: 'Welcome to Dhikr Journey', bn: 'যিকির যাত্রায় স্বাগতম', ar: 'مرحبًا في رحلة الذكر' },
+  t_welcome: { en: 'Welcome to Arafah', bn: 'Arafah-এ স্বাগতম', ar: 'مرحبًا بك في عرفة' },
   t_welcome_b: {
     en: 'A quick tour of everything in the app. Tap Next — or skip it any time.',
     bn: 'অ্যাপের সবকিছুর একটি ছোট ট্যুর। "পরবর্তী" ট্যাপ করুন — অথবা যেকোনো সময় বাদ দিন।',
