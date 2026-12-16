@@ -3,3 +3,8 @@
 *.keystore
 keystore.properties
 *.mp4
+
+# Play bundles are built by CI; local copies are not committed
+store/upload/
+*.aab
+app/modules/prayer-alarm/android/.gradle/

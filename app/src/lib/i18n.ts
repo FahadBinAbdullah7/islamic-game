@@ -679,6 +679,13 @@ const STR = {
     bn: 'আজ এখনও কিছু নেই। কোনো নামাজের যিকির খুলুন — প্রতিটি ট্যাপ এখানে গোনা হবে।',
     ar: 'لا شيء بعد اليوم. افتح ذكر صلاة — كل نقرة تُحسب هنا.',
   },
+  exactTitle: { en: 'Reminders on time', bn: 'সময়মতো রিমাইন্ডার', ar: 'تذكير في الوقت' },
+  exactHint: {
+    en: 'Allow “Alarms & reminders” so the Azan and prayer-ending reminders come on the minute. Without it, Android may send them a few minutes late.',
+    bn: '“Alarms & reminders” চালু করুন, যাতে আজান ও ওয়াক্ত শেষের রিমাইন্ডার ঠিক সময়ে আসে। না করলে অ্যান্ড্রয়েড কয়েক মিনিট দেরিতে পাঠাতে পারে।',
+    ar: 'اسمح بـ«المنبهات والتذكيرات» ليصل تذكير الأذان ونهاية الوقت في موعده. بدونه قد يتأخر بضع دقائق.',
+  },
+  exactAllow: { en: 'Allow on-time reminders', bn: 'সময়মতো রিমাইন্ডার চালু করুন', ar: 'اسمح بالتذكير في الوقت' },
   tutorial: { en: 'Tutorial', bn: 'টিউটোরিয়াল', ar: 'الدليل' },
   settingsSub: { en: 'Language, location, prayer times, reminders', bn: 'ভাষা, অবস্থান, নামাজের সময়, রিমাইন্ডার', ar: 'اللغة والموقع والمواقيت والتذكيرات' },
   t_done: { en: "You're ready", bn: 'আপনি প্রস্তুত', ar: 'أنت جاهز' },

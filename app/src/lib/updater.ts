@@ -8,6 +8,7 @@
 import * as Application from 'expo-application';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as IntentLauncher from 'expo-intent-launcher';
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 export const REPO = 'FahadBinAbdullah7/islamic-game';
@@ -17,7 +18,11 @@ export type Release = { version: string; url: string; size: number; notes: strin
 
 /** "1.10.0" > "1.9.2" */
 export function newer(a: string, b: string) {
-  const p = (v: string) => String(v || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+  const p = (v: string) =>
+    String(v || '0')
+      .replace(/^v/i, '')
+      .split('.')
+      .map((x) => parseInt(x, 10) || 0);
   const x = p(a);
   const y = p(b);
   for (let i = 0; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0);
@@ -25,12 +30,12 @@ export function newer(a: string, b: string) {
 }
 
 /** Only APKs from this repository's own releases (Android additionally checks the signing key). */
-const okUrl = (u: unknown): u is string =>
-  typeof u === 'string' && u.startsWith(`https://github.com/${REPO}/releases/download/`) && /\.apk$/i.test(u);
+const okUrl = (u: unknown): u is string => typeof u === 'string' && u.startsWith(`https://github.com/${REPO}/releases/download/`) && /\.apk$/i.test(u);
 
 /** Updates only make sense in the installed APK — not in Expo Go or dev builds. */
-export const updatesSupported = () =>
-  Platform.OS === 'android' && !__DEV__ && Application.applicationId !== 'host.exp.exponent';
+/** the Google Play build updates only through Play, never by itself */
+const fromPlay = () => Constants.expoConfig?.extra?.store === 'play';
+export const updatesSupported = () => !fromPlay() && Platform.OS === 'android' && !__DEV__ && Application.applicationId !== 'host.exp.exponent';
 
 export const installedVersion = () => Application.nativeApplicationVersion ?? '0.0.0';
 

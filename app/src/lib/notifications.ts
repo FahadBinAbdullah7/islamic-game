@@ -63,6 +63,7 @@ export async function scheduleReminders(
   off: readonly string[] = [],
   extras: ReminderExtras = {},
 ) {
+  if (Platform.OS === 'web') return; // no scheduled system notifications on the web
   try {
     if (!enabled) {
       await Notifications.cancelAllScheduledNotificationsAsync();

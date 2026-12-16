@@ -31,6 +31,18 @@ class PrayerAlarmModule : Module() {
       if (Build.VERSION.SDK_INT >= 34) (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).canUseFullScreenIntent() else true
     }
 
+    // exact timing for the reminders: allowed by the user on Android 12+ (otherwise they come a little late)
+    Function("canExact") {
+      if (Build.VERSION.SDK_INT >= 31) (ctx.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager).canScheduleExactAlarms() else true
+    }
+
+    Function("openExactSettings") {
+      if (Build.VERSION.SDK_INT >= 31) {
+        val i = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        ctx.startActivity(i)
+      }
+    }
+
     Function("openFullScreenSettings") {
       if (Build.VERSION.SDK_INT >= 34) {
         val i = Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

@@ -1,7 +1,7 @@
 # Builds the signed Android APK and attaches it to a GitHub release, together with
 # version.json — the file installed apps read to offer "⬇ Update".
 # Start it by publishing a release with a tag like v1.2.0.
-name: Build & release APK
+name: Build & release APK + Play bundle
 
 on:
   release:
@@ -65,6 +65,20 @@ jobs:
           ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/DhikrJourney-v$APP_VERSION.apk"
 
+      - name: Build the Google Play bundle (AAB)
+        # Same code and key, but STORE=play: no self-updater and no install-packages permission.
+        env:
+          STORE: play
+          DJ_KEYSTORE_PASSWORD: ${{ secrets.DJ_KEYSTORE_PASSWORD }}
+          DJ_KEY_ALIAS: ${{ secrets.DJ_KEY_ALIAS }}
+          DJ_KEY_PASSWORD: ${{ secrets.DJ_KEY_PASSWORD }}
+        run: |
+          npx expo prebuild --platform android --clean --no-install
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+          cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/Arafah-v$APP_VERSION-play.aab"
+
       - name: Publish APK + version.json to the release
         working-directory: .
         env:
@@ -83,4 +97,4 @@ jobs:
           cat version.json
           # fixed-name copy so README's releases/latest/download/DhikrJourney.apk always gets the newest
           cp "$APK" DhikrJourney.apk
-          gh release upload "$GITHUB_REF_NAME" "$APK" DhikrJourney.apk version.json --clobber
+          gh release upload "$GITHUB_REF_NAME" "$APK" DhikrJourney.apk version.json "Arafah-v$APP_VERSION-play.aab" --clobber

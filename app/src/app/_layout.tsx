@@ -1,7 +1,7 @@
 import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, View, AppState } from 'react-native';
+import { ActivityIndicator, View, AppState, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { C } from '@/components/ui';
 import { REMIND_BEFORE, reminderDua, scheduleReminders } from '@/lib/notifications';
@@ -122,6 +122,8 @@ function Reminders() {
         end: slot?.end.getTime(),
       });
     };
+    // the web version has no system notifications: reminders there are the in-app pop-up only
+    if (Platform.OS === 'web') return;
     const last = Notifications.getLastNotificationResponse();
     if (last) open(last.notification.request.content.data);
     const a = Notifications.addNotificationResponseReceivedListener((r) => open(r.notification.request.content.data));

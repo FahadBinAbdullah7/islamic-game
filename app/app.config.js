@@ -1,5 +1,17 @@
 // Version comes from the release tag in CI (APP_VERSION=1.2.3 → version 1.2.3, versionCode 10203).
+// STORE=play makes the Google Play build: no self-updater and no install-packages permission
+// (Play allows updates only through Play). Without it, the GitHub APK keeps its in-app updater.
+// WEB_BASE=/path sets where the web version is served from (GitHub Pages sub-folder).
 const pkg = require('./package.json');
+const play = process.env.STORE === 'play';
+// permissions the app never needs, removed from every build
+const BLOCKED = [
+  'android.permission.SYSTEM_ALERT_WINDOW',
+  'android.permission.READ_EXTERNAL_STORAGE',
+  'android.permission.WRITE_EXTERNAL_STORAGE',
+  'android.permission.ACCESS_FINE_LOCATION',
+  'android.permission.RECORD_AUDIO',
+];
 
 module.exports = ({ config }) => {
   const version = process.env.APP_VERSION || pkg.version;
@@ -10,8 +22,11 @@ module.exports = ({ config }) => {
     android: {
       ...config.android,
       versionCode: a * 10000 + b * 100 + c,
-      permissions: [...(config.android?.permissions ?? []), 'REQUEST_INSTALL_PACKAGES'],
+      permissions: [...(config.android?.permissions ?? []), ...(play ? [] : ['REQUEST_INSTALL_PACKAGES'])],
+      blockedPermissions: [...BLOCKED, ...(play ? ['android.permission.REQUEST_INSTALL_PACKAGES'] : [])],
     },
+    extra: { ...config.extra, store: play ? 'play' : 'github' },
+    ...(process.env.WEB_BASE ? { experiments: { ...config.experiments, baseUrl: process.env.WEB_BASE } } : {}),
     plugins: [
       ...(config.plugins ?? []).filter((p) => p !== 'expo-build-properties'),
       [
@@ -20,10 +35,7 @@ module.exports = ({ config }) => {
           android: {
             // R8 shrinks release builds; Expo creates native views (GLView for the 3D games)
             // by reflection, so their constructors must survive shrinking.
-            extraProguardRules: [
-              '-keep class expo.modules.gl.** { *; }',
-              '-keepclassmembers class * extends expo.modules.kotlin.views.ExpoView { <init>(...); }',
-            ].join('\n'),
+            extraProguardRules: ['-keep class expo.modules.gl.** { *; }', '-keepclassmembers class * extends expo.modules.kotlin.views.ExpoView { <init>(...); }'].join('\n'),
           },
         },
       ],
