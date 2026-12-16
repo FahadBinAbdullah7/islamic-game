@@ -2,7 +2,6 @@ import type { Dua } from './duas';
 
 /**
  * Duas for the thirty day events (one per day of the Hijri month), mostly from Hisn al-Muslim.
- * Like every dua in the app, these need review by a qualified scholar before public release.
  */
 const d = (x: Dua) => x;
 

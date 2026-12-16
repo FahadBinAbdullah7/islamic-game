@@ -5,7 +5,6 @@ import { MAJOR, occasionsOn, type OccasionId } from './occasions';
 /**
  * What to do for each big day of the year, and which duas to read. Shown on the home
  * screen as it approaches, in the reminder pop-ups and on that day in the calendar.
- * Needs scholarly review with the rest of the content.
  */
 export const EVENT_GUIDE: Partial<Record<OccasionId, { icon: string; todo: L10n; duas: string[] }>> = {
   shaban: {

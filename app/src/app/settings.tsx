@@ -155,7 +155,6 @@ export default function SettingsScreen() {
         <UpdateCard manual />
       </View>
 
-      <Txt style={[s.muted, { marginTop: 20, textAlign: 'center' }]}>{t('reviewNote')}</Txt>
     </Screen>
   );
 }

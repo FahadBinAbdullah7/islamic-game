@@ -104,7 +104,6 @@ const STR = {
   },
   updateFailed: { en: 'Update failed —', bn: 'আপডেট ব্যর্থ —', ar: 'فشل التحديث —' },
   appVersion: { en: 'Version {v}', bn: 'সংস্করণ {v}', ar: 'الإصدار {v}' },
-  reviewNote: { en: 'Content pending scholarly review before release.', bn: 'প্রকাশের আগে আলেমদের পর্যালোচনা বাকি।', ar: 'المحتوى بانتظار المراجعة الشرعية قبل النشر.' },
   // moon
   tonightsMoon: { en: "Tonight's moon", bn: 'আজ রাতের চাঁদ', ar: 'قمر الليلة' },
   moonOn: { en: 'The moon on {d}', bn: '{d} তারিখের চাঁদ', ar: 'القمر في {d}' },

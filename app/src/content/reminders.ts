@@ -2,7 +2,7 @@ import type { L10n } from '@/lib/i18n';
 
 /**
  * Short lines for the prayer reminders: one short verse or hadith, so the reminder on the lock
- * screen stays clean. Quran verses, and hadith from Sahih al-Bukhari only. Needs scholarly review.
+ * screen stays clean. Quran verses, and hadith from Sahih al-Bukhari only.
  */
 export type ReminderLine = { id: string; ar: string; mean: L10n; source: string };
 

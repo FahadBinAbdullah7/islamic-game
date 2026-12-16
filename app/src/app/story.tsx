@@ -383,7 +383,6 @@ function SceneStep({
                 }
               />
             )}
-            <Txt style={{ color: C.muted, textAlign: 'center', fontSize: 11 }}>{t('reviewNote')}</Txt>
           </ScrollView>
         </Animated.View>
       )}
