@@ -20,9 +20,9 @@ export const EVENT_GUIDE: Partial<Record<OccasionId, { icon: string; todo: L10n;
   shab_barat: {
     icon: '✨',
     todo: {
-      en: 'On the night of mid-Shaʿban Allah forgives His creation, except one who associates partners with Him or holds hatred (Ibn Majah 1390 — graded hasan by al-Albani, weak by some others). Make tawbah, forgive and make peace with people, and pray at night as on any night — no special prayer or ritual is reported for it.',
-      bn: 'মধ্য শাবানের রাতে আল্লাহ তাঁর সৃষ্টিকে ক্ষমা করেন, শুধু মুশরিক ও বিদ্বেষ পোষণকারী ছাড়া (ইবনে মাজাহ ১৩৯০ — আলবানী হাসান বলেছেন, কেউ কেউ দুর্বল বলেছেন)। তওবা করুন, মানুষকে ক্ষমা করুন ও সম্পর্ক ঠিক করুন, অন্য রাতের মতো নফল নামাজ পড়ুন — এ রাতের জন্য বিশেষ কোনো নামাজ বা আনুষ্ঠানিকতা বর্ণিত হয়নি।',
-      ar: 'في ليلة النصف من شعبان يغفر الله لخلقه إلا لمشرك أو مشاحن (ابن ماجه ١٣٩٠، حسّنه الألباني وضعّفه غيره). تُب وسامح الناس وأصلح ذات البين، وصلِّ من الليل كسائر الليالي — لم يثبت لها صلاة مخصوصة.',
+      en: 'On the night of mid-Shaʿban Allah forgives His creation, except one who associates partners with Him or holds hatred (Ibn Majah 1390 — graded authentic by al-Albani through its many chains, as-Silsilah as-Sahihah 1144; other scholars consider it weak). Make tawbah, forgive and make peace with people, and pray at night as on any night — no special prayer or ritual is reported for it.',
+      bn: 'মধ্য শাবানের রাতে আল্লাহ তাঁর সৃষ্টিকে ক্ষমা করেন, শুধু মুশরিক ও বিদ্বেষ পোষণকারী ছাড়া (ইবনে মাজাহ ১৩৯০ — আলবানী একাধিক সূত্রের ভিত্তিতে সহীহ বলেছেন, আস-সিলসিলাহ আস-সহীহাহ ১১৪৪; অন্য আলেমরা দুর্বল বলেছেন)। তওবা করুন, মানুষকে ক্ষমা করুন ও সম্পর্ক ঠিক করুন, অন্য রাতের মতো নফল নামাজ পড়ুন — এ রাতের জন্য বিশেষ কোনো নামাজ বা আনুষ্ঠানিকতা বর্ণিত হয়নি।',
+      ar: 'في ليلة النصف من شعبان يغفر الله لخلقه إلا لمشرك أو مشاحن (ابن ماجه ١٣٩٠، صحّحه الألباني بمجموع طرقه في السلسلة الصحيحة ١١٤٤، وضعّفه غيره). تُب وسامح الناس وأصلح ذات البين، وصلِّ من الليل كسائر الليالي — لم يثبت لها صلاة مخصوصة.',
     },
     duas: ['sayyid', 'ghill'],
   },

@@ -71,9 +71,9 @@ export const REMINDER_LINES: Record<string, ReminderLine> = {
     id: 'r_heedless',
     ar: 'فَوَيْلٌ لِّلْمُصَلِّينَ الَّذِينَ هُمْ عَن صَلَاتِهِمْ سَاهُونَ',
     mean: {
-      en: 'So woe to those who pray yet are heedless of their prayer, letting it slip.',
-      bn: 'দুর্ভোগ সেই নামাজিদের, যারা নিজেদের নামাজে উদাসীন — সময় পার করে দেয়।',
-      ar: 'الويل للذين يغفلون عن صلاتهم ويؤخرونها حتى يخرج وقتها.',
+      en: 'So woe to those who pray, who are heedless of their prayer.',
+      bn: 'অতএব দুর্ভোগ সেই নামাজিদের, যারা নিজেদের নামাজ সম্পর্কে উদাসীন।',
+      ar: 'الويل للمصلين الذين يسهون عن صلاتهم.',
     },
     source: 'Quran 107:4–5',
   }),

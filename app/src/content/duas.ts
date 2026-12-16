@@ -144,7 +144,11 @@ export const DUAS: Record<string, Dua> = {
     tr: 'Allahumma anta hassanta khalqi fa hassin khuluqi',
     en: 'O Allah, You have made my form beautiful, so make my character beautiful.',
     bn: 'হে আল্লাহ, তুমি আমার গঠন সুন্দর করেছ, অতএব আমার চরিত্রকেও সুন্দর করে দাও।',
-    when: { en: 'When looking in the mirror.', bn: 'আয়নায় তাকানোর সময়।', ar: 'عند النظر في المرآة.' },
+    when: {
+      en: 'A dua the Prophet ﷺ used to say for good character. Many say it at the mirror, but the reports tying it to the mirror are weak — it is a general dua.',
+      bn: 'সুন্দর চরিত্রের জন্য নবী ﷺ এই দোয়া পড়তেন। অনেকে আয়নার সামনে পড়েন, তবে আয়নার সাথে যুক্ত বর্ণনাগুলো দুর্বল — এটি একটি সাধারণ দোয়া।',
+      ar: 'دعاء كان النبي ﷺ يقوله لحسن الخلق. يقوله كثيرون عند المرآة، لكن الروايات التي تربطه بالمرآة ضعيفة — فهو دعاء عام.',
+    },
     source: 'Musnad Ahmad 3823 (authenticated by al-Albani, Irwa al-Ghalil 74)',
   },
   leave_home: {
@@ -172,7 +176,7 @@ export const DUAS: Record<string, Dua> = {
     en: 'There is no god but Allah alone, without partner. His is the dominion and His is the praise. He gives life and causes death, and He is Ever-Living and does not die. In His hand is all good, and He is over all things capable.',
     bn: 'আল্লাহ ছাড়া কোনো উপাস্য নেই, তিনি এক, তাঁর কোনো শরিক নেই। রাজত্ব তাঁরই, প্রশংসাও তাঁরই। তিনি জীবন দেন ও মৃত্যু দেন, তিনি চিরঞ্জীব, কখনো মৃত্যুবরণ করবেন না। তাঁর হাতেই সকল কল্যাণ, এবং তিনি সব কিছুর উপর ক্ষমতাবান।',
     when: { en: 'When entering the market.', bn: 'বাজারে প্রবেশের সময়।', ar: 'عند دخول السوق.' },
-    source: 'Jami at-Tirmidhi 3428, Sunan Ibn Majah 2235',
+    source: 'Jami at-Tirmidhi 3428, Sunan Ibn Majah 2235 (graded hasan by al-Albani; at-Tirmidhi called it gharib)',
   },
   before_eating: {
     id: 'before_eating',

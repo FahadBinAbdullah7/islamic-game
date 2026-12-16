@@ -2,8 +2,8 @@ import type { Dua } from './duas';
 import type { L10n } from '@/lib/i18n';
 
 /**
- * Duas for how you feel. Only from the Qur'an, Sahih al-Bukhari, Sahih Muslim and
- * Jami at-Tirmidhi; Muslim numbers follow Fuad Abdul-Baqi (as on sunnah.com).
+ * Duas for how you feel, from the Qur'an and authentic hadith (Bukhari, Muslim, Tirmidhi, and
+ * a few from Abu Dawud, Ibn Majah and al-Muwatta); Muslim numbers follow Fuad Abdul-Baqi (as on sunnah.com).
  * Needs scholarly review like the rest of the content.
  */
 export const FEELING_DUAS: Record<string, Dua & { trBn: string }> = {

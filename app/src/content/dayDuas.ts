@@ -32,7 +32,7 @@ export const DAY_DUAS: Record<string, Dua> = {
     en: 'Glory be to Him whom the thunder glorifies with His praise, and the angels too, in awe of Him.',
     bn: 'পবিত্র তিনি, বজ্র যাঁর প্রশংসাসহ তাসবিহ পাঠ করে, আর ফেরেশতারাও তাঁর ভয়ে।',
     when: { en: 'On hearing thunder.', bn: 'বজ্রের শব্দ শুনলে।', ar: 'عند سماع الرعد.' },
-    source: "Al-Muwatta 2/992 (from 'Abdullah ibn az-Zubayr)",
+    source: "Al-Muwatta 2/992; al-Adab al-Mufrad 723 (from 'Abdullah ibn az-Zubayr)",
   }),
   seeing_afflicted: d({
     id: 'seeing_afflicted',

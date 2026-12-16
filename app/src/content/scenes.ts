@@ -86,9 +86,9 @@ export const SCENES: Record<string, Scene> = {
     duas: ['enter_toilet', 'leave_toilet'],
     title: { en: 'The washroom', bn: 'শৌচাগার', ar: 'الخلاء' },
     text: {
-      en: 'Even the smallest moments have a Sunnah. Step in with your left foot and seek refuge; step out with your right and seek forgiveness.',
-      bn: 'ছোট ছোট মুহূর্তেরও সুন্নাহ আছে। বাম পা দিয়ে প্রবেশ করে আশ্রয় চান; ডান পা দিয়ে বের হয়ে ক্ষমা চান।',
-      ar: 'حتى أصغر اللحظات لها سنّة. ادخل برجلك اليسرى مستعيذًا، واخرج باليمنى مستغفرًا.',
+      en: 'Even the smallest moments have a Sunnah: seek refuge going in, and ask forgiveness coming out. (Scholars also advise stepping in with the left foot and out with the right.)',
+      bn: 'ছোট ছোট মুহূর্তেরও সুন্নাহ আছে: প্রবেশের সময় আশ্রয় চান, বের হয়ে ক্ষমা চান। (আলেমরা বাম পা দিয়ে প্রবেশ ও ডান পা দিয়ে বের হওয়ার পরামর্শও দেন।)',
+      ar: 'حتى أصغر اللحظات لها سنّة: استعذ عند الدخول، واستغفر عند الخروج. (ويستحب العلماء تقديم اليسرى دخولًا واليمنى خروجًا.)',
     },
   }),
   wudu: s({
@@ -170,9 +170,9 @@ export const SCENES: Record<string, Scene> = {
     duas: ['enter_market'],
     title: { en: 'Through the market', bn: 'বাজারের ভেতর দিয়ে', ar: 'في السوق' },
     text: {
-      en: 'Noise, bargaining, distraction — the market is where hearts forget. Remember Allah here, and a great reward is written for you.',
-      bn: 'কোলাহল, দরদাম, অমনোযোগ — বাজারে অন্তর ভুলে যায়। এখানে আল্লাহকে স্মরণ করুন, আপনার জন্য বিশাল সওয়াব লেখা হবে।',
-      ar: 'ضجيج ومساومة وغفلة — السوق موضع نسيان القلوب. اذكر الله هنا يُكتب لك أجر عظيم.',
+      en: 'Noise, bargaining, distraction — the market is where hearts forget. Remember Allah here; a great reward is reported for it (Tirmidhi 3428 — graded hasan by al-Albani, though at-Tirmidhi called it gharib).',
+      bn: 'কোলাহল, দরদাম, অমনোযোগ — বাজারে অন্তর ভুলে যায়। এখানে আল্লাহকে স্মরণ করুন; এর জন্য বিশাল সওয়াবের কথা বর্ণিত আছে (তিরমিযী ৩৪২৮ — আলবানী হাসান বলেছেন, তবে তিরমিযী একে গরীব বলেছেন)।',
+      ar: 'ضجيج ومساومة وغفلة — السوق موضع نسيان القلوب. اذكر الله هنا؛ ورد فيه أجر عظيم (الترمذي ٣٤٢٨، حسّنه الألباني وقال الترمذي: غريب).',
     },
   }),
   eat: s({
@@ -608,8 +608,8 @@ export const SCENES: Record<string, Scene> = {
     duas: ['bismillah_protect'],
     title: { en: 'Sealing the evening', bn: 'সন্ধ্যার সুরক্ষা', ar: 'حصن المساء' },
     text: {
-      en: 'Lamps come on one by one. Three short sentences, said slowly, and the night is guarded: nothing in the earth or the sky can harm with His name.',
-      bn: 'একে একে বাতি জ্বলে ওঠে। ধীরে তিনবার তিনটি ছোট বাক্য, আর রাতটা সুরক্ষিত: তাঁর নামের সাথে আসমান-জমিনের কিছুই ক্ষতি করতে পারে না।',
+      en: 'Lamps come on one by one. One short sentence, said slowly three times, and the night is guarded: nothing in the earth or the sky can harm with His name.',
+      bn: 'একে একে বাতি জ্বলে ওঠে। একটি ছোট বাক্য, ধীরে তিনবার, আর রাতটা সুরক্ষিত: তাঁর নামের সাথে আসমান-জমিনের কিছুই ক্ষতি করতে পারে না।',
       ar: 'تُضاء المصابيح واحدًا تلو الآخر. ثلاث مرات بتأنٍّ، فيُحرس الليل: لا يضر مع اسمه شيء في الأرض ولا في السماء.',
     },
   }),

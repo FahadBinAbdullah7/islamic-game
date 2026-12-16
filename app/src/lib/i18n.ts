@@ -237,9 +237,9 @@ const STR = {
   },
   feelDuas: { en: 'Duas for this feeling', bn: 'এই অনুভূতির দোয়া', ar: 'أدعية لهذا الشعور' },
   authentic: {
-    en: 'Only from the Quran, Bukhari, Muslim and Tirmidhi — tap a reference to read it at the source.',
-    bn: 'শুধু কুরআন, বুখারী, মুসলিম ও তিরমিযী থেকে — রেফারেন্সে ট্যাপ করে মূল উৎসে পড়ুন।',
-    ar: 'من القرآن والبخاري ومسلم والترمذي فقط — اضغط المرجع لتقرأه في مصدره.',
+    en: 'From the Quran and authentic hadith — tap a reference to read it at the source.',
+    bn: 'কুরআন ও সহীহ হাদিস থেকে — রেফারেন্সে ট্যাপ করে মূল উৎসে পড়ুন।',
+    ar: 'من القرآن والسنة الصحيحة — اضغط المرجع لتقرأه في مصدره.',
   },
   feelHint: {
     en: 'Search, or scroll the list and tap a feeling to see its duas.',
@@ -642,9 +642,9 @@ const STR = {
   },
   t_journal: { en: 'A dua for every feeling', bn: 'প্রতিটি অনুভূতির দোয়া', ar: 'دعاء لكل شعور' },
   t_journal_b: {
-    en: 'Sad, anxious, sick or grateful? Search or pick a feeling for duas from the Quran, Bukhari, Muslim and Tirmidhi. Tap the reference to read the source, or share the dua.',
-    bn: 'মন খারাপ, দুশ্চিন্তা, অসুস্থ বা কৃতজ্ঞ? অনুভূতি লিখুন বা বেছে নিন — কুরআন, বুখারী, মুসলিম ও তিরমিযীর দোয়া পাবেন। রেফারেন্সে ট্যাপ করে উৎস পড়ুন, বা দোয়াটি শেয়ার করুন।',
-    ar: 'حزين أو قلق أو مريض أو شاكر؟ ابحث أو اختر شعورًا لأدعية من القرآن والبخاري ومسلم والترمذي. اضغط المرجع لقراءة المصدر أو شارك الدعاء.',
+    en: 'Sad, anxious, sick or grateful? Search or pick a feeling for duas from the Quran and authentic hadith. Tap the reference to read the source, or share the dua.',
+    bn: 'মন খারাপ, দুশ্চিন্তা, অসুস্থ বা কৃতজ্ঞ? অনুভূতি লিখুন বা বেছে নিন — কুরআন ও সহীহ হাদিসের দোয়া পাবেন। রেফারেন্সে ট্যাপ করে উৎস পড়ুন, বা দোয়াটি শেয়ার করুন।',
+    ar: 'حزين أو قلق أو مريض أو شاكر؟ ابحث أو اختر شعورًا لأدعية من القرآن والسنة الصحيحة. اضغط المرجع لقراءة المصدر أو شارك الدعاء.',
   },
   t_calendar: { en: 'Calendar', bn: 'ক্যালেন্ডার', ar: 'التقويم' },
   t_calendar_b: {

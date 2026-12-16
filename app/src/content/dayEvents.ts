@@ -353,9 +353,9 @@ export const DAY_EVENTS: DayEvent[] = [
     duas: ['debt'],
     title: { en: 'Money worries', bn: 'টাকার দুশ্চিন্তা', ar: 'همّ المال' },
     text: {
-      en: 'The bills are stacked on the desk and the numbers do not add up. Ali taught this dua and said: even a mountain of debt would be paid.',
-      bn: 'ডেস্কে বিলের স্তূপ, হিসাব মিলছে না। আলী (রা.) এই দোয়া শিখিয়ে বলেছিলেন: পাহাড়সম ঋণও আদায় হয়ে যাবে।',
-      ar: 'الفواتير مكدّسة على المكتب والحساب لا يستقيم. علّم عليٌّ هذا الدعاء وقال: لو كان عليك مثل جبل دَينًا أدّاه الله عنك.',
+      en: 'The bills are stacked on the desk and the numbers do not add up. The Prophet ﷺ taught this dua to Ali and said: even with a mountain of debt, Allah would pay it off for you.',
+      bn: 'ডেস্কে বিলের স্তূপ, হিসাব মিলছে না। নবী ﷺ আলী (রা.)-কে এই দোয়া শিখিয়ে বলেছিলেন: পাহাড়সম ঋণ থাকলেও আল্লাহ তা আদায় করে দেবেন।',
+      ar: 'الفواتير مكدّسة على المكتب والحساب لا يستقيم. علّم النبي ﷺ عليًّا هذا الدعاء وقال: لو كان عليك مثل جبل دَينًا أدّاه الله عنك.',
     },
   }),
   e({
