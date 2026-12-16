@@ -1,4 +1,4 @@
-# Google Play listing — Arafah: Dhikr, Dua & Tasbih
+# Google Play listing — Arafah Path: Dhikr & Dua
 
 Everything needed to fill in Google Play Console. Files are in this folder.
 
@@ -12,7 +12,7 @@ Everything needed to fill in Google Play Console. Files are in this folder.
 
 ## Store listing
 
-**App name (30 max):** `Arafah: Dhikr, Dua & Tasbih`
+**App name (30 max):** `Arafah Path: Dhikr & Dua`  ·  under the app icon: `Arafah Path`
 
 **Short description (80 max):**
 `Dhikr & zikr counter, daily duas, tasbih and Azan reminders for every namaz`
@@ -20,7 +20,7 @@ Everything needed to fill in Google Play Console. Files are in this folder.
 **Full description (4000 max):** (covers dhikr/zikr/zikir, dua/doa, tasbih/tasbeeh, salah/salat/namaz, Azan/Adhan and Bangla keywords, in natural sentences)
 
 ```
-Arafah is a calm Islamic companion for every prayer. Remember Allah with dhikr (zikr / zikir / dzikir) after each salah, read authentic duas for your whole day, count your tasbih, and get a gentle Azan reminder before every namaz — in English, Bangla (বাংলা) and Arabic (العربية). Free, private and without ads.
+Arafah Path is a calm Islamic companion for every prayer. Remember Allah with dhikr (zikr / zikir / dzikir) after each salah, read authentic duas for your whole day, count your tasbih, and get a gentle Azan reminder before every namaz — in English, Bangla (বাংলা) and Arabic (العربية). Free, private and without ads.
 
 🕌 DHIKR & ZIKR AFTER EVERY PRAYER
 After Fajr, Dhuhr, Asr, Maghrib and Isha, open the dhikr for that prayer. Tap once for each SubhanAllah, Alhamdulillah, Allahu Akbar, La ilaha illallah, Astaghfirullah or salawat, and watch a beautiful scene come alive — a river flowing from the melting snow, lanterns lighting up over the masjid at night, a garden in bloom, stars filling the sky. A digital tasbih (tasbeeh counter) that turns daily zikr into a peaceful habit, with dozens of scenes that change through the month.
@@ -44,7 +44,7 @@ Office, school or home — plan each day of the week with your own wake-up, work
 Sad, anxious, worried, angry, grateful, sick, in debt, travelling, looking for a job or rizq, getting married, hoping for children? 50 feelings and situations, each with duas (doa) from the Quran and authentic hadith — including the dua of Yunus, Quranic duas like Rabbana atina, and the master of forgiveness (Sayyidul Istighfar). Search in English, Bangla or Arabic and share any dua.
 
 🫙 PRIVATE DUA JAR
-Seal your personal duas. Arafah reminds you to keep asking, shows a fitting dua from the Sunnah — and never shows what you wrote. At each new Hijri month, mark which duas Allah has answered.
+Seal your personal duas. Arafah Path reminds you to keep asking, shows a fitting dua from the Sunnah — and never shows what you wrote. At each new Hijri month, mark which duas Allah has answered.
 
 🌙 HIJRI CALENDAR & MOON PHASE
 Tonight's moon from your city, today's Hijri date beside the English date, and the special days ahead — Ramadan, Laylatul Qadr, Eid ul-Fitr, the Day of Arafah, Eid ul-Adha, Ashura, Shaʿban and the White Days — with what to do and which duas to read, and a reminder before each.
@@ -58,7 +58,7 @@ English, বাংলা (দোয়া, যিকির, নামাজ, ত
 🔒 PRIVATE BY DESIGN
 No account. No ads. No tracking. Your name, prayers and duas stay on your phone. Location is used only on your device to calculate prayer times.
 
-Download Arafah and make every prayer a moment of remembrance. May Allah accept it from you.
+Download Arafah Path and make every prayer a moment of remembrance. May Allah accept it from you.
 ```
 
 **Category:** Lifestyle (or Books & Reference) · **Tags:** Religion, Prayer
