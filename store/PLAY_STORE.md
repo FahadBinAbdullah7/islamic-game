@@ -6,7 +6,7 @@ Everything needed to fill in Google Play Console. Files are in this folder.
 
 - **App bundle:** every GitHub release now has `Arafah-vX.Y.Z-play.aab`. Upload that file (not the APK).
   It is signed with the same key as the APK. In Play Console choose **Play App Signing** and use this key as the *upload key*.
-- **Package name:** `com.dhikrjourney.app` (permanent once published)
+- **Package name (Google Play):** `com.arafah.dhikrdua` (permanent once published). The GitHub APK keeps `com.dhikrjourney.app`; to Play they are separate apps.
 - **Version:** from the release tag (v1.0.18 → versionName 1.0.18, versionCode 10018). Every upload needs a higher tag.
 - **Target SDK:** 36 (meets Play's current requirement)
 
@@ -59,8 +59,8 @@ Download Arafah and make every prayer a moment of remembrance.
 
 **Category:** Lifestyle (or Books & Reference) · **Tags:** Religion, Prayer
 **Contact email:** your developer email (required by Play; not shown in the app)
-**Website:** https://fahadbinabdullah7.github.io/islamic-game-web/
-**Privacy policy:** https://fahadbinabdullah7.github.io/islamic-game-web/privacy.html
+**Website:** https://arafah-dhikr-dua-tasbih.vercel.app/
+**Privacy policy:** https://arafah-dhikr-dua-tasbih.vercel.app/privacy.html
 
 ## Graphics (in this folder)
 

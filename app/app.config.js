@@ -22,6 +22,9 @@ module.exports = ({ config }) => {
     android: {
       ...config.android,
       versionCode: a * 10000 + b * 100 + c,
+      // Google Play: its own package name (com.dhikrjourney.app was already taken on Play).
+      // The GitHub APK keeps com.dhikrjourney.app so its users go on getting updates.
+      ...(play ? { package: 'com.arafah.dhikrdua' } : {}),
       permissions: [...(config.android?.permissions ?? []), ...(play ? [] : ['REQUEST_INSTALL_PACKAGES'])],
       blockedPermissions: [...BLOCKED, ...(play ? ['android.permission.REQUEST_INSTALL_PACKAGES'] : [])],
     },
