@@ -70,7 +70,9 @@ Download Arafah and make every prayer a moment of remembrance. May Allah accept 
 
 - `icon-512.png` — app icon 512×512
 - `feature-graphic-1024x500.png` — feature graphic
-- `screenshots/` — 7 phone screenshots, 1080×2160 (Play needs 2–8)
+- `phone-9x16/` — 7 phone screenshots, 1080×1920 (9:16, with headlines) — upload these to **Phone screenshots**
+- `tablet-16x9/` — 4 tablet screenshots, 1920×1080 (16:9) — upload to **7-inch** and **10-inch tablet screenshots**
+- `screenshots/` — the raw app screens (1080×2160), not for upload (Play needs exactly 16:9 or 9:16)
 
 ## Data safety form
 
