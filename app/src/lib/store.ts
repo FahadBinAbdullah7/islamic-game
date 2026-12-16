@@ -190,7 +190,8 @@ export const useApp = create<State>()(
       sound: true,
       moonView: 'location',
       moonOnOpen: true,
-      tourDone: false,
+      // the guided tour opens only from the Tutorial button (or Settings), never by itself
+      tourDone: true,
       history: {},
       storyRead: {},
       storyDone: {},
