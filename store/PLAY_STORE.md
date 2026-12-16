@@ -15,41 +15,44 @@ Everything needed to fill in Google Play Console. Files are in this folder.
 **App name (30 max):** `Arafah: Dhikr, Dua & Tasbih`
 
 **Short description (80 max):**
-`Dhikr after every prayer, authentic duas, tasbih counter and Azan reminders.`
+`Dhikr & zikr counter, daily duas, tasbih and Azan reminders for every namaz`
 
-**Full description (4000 max):**
+**Full description (4000 max):** (covers dhikr/zikr/zikir, dua/doa, tasbih/tasbeeh, salah/salat/namaz, Azan/Adhan and Bangla keywords, in natural sentences)
 
 ```
-Arafah is a calm daily companion for every prayer. Remember Allah after each salah, live your day with authentic duas, and get a gentle reminder before the Azan — in English, Bangla (বাংলা) and Arabic (العربية).
+Arafah is a calm Islamic companion for every prayer. Remember Allah with dhikr (zikr / zikir) after each salah, read authentic duas for your day, count your tasbih, and get a gentle Azan reminder before every namaz — in English, Bangla (বাংলা) and Arabic (العربية).
 
-🕌 DHIKR AFTER EVERY PRAYER
-After each salah, open its dhikr. Tap once for each SubhanAllah, Alhamdulillah or Allahu Akbar and watch a beautiful scene come alive — a river flowing from the snow, lanterns lighting up at night, a garden in bloom.
+🕌 DHIKR & ZIKR AFTER EVERY PRAYER
+After Fajr, Dhuhr, Asr, Maghrib and Isha, open the dhikr for that prayer. Tap once for each SubhanAllah, Alhamdulillah, Allahu Akbar or La ilaha illallah and watch a beautiful scene come alive — a river flowing from the snow, lanterns lighting up at night, a garden in bloom. A digital tasbih (tasbeeh counter) that makes daily zikr a joy.
 
-⏰ GENTLE PRAYER REMINDERS
-• 10 minutes before the Azan — time to make wudu
-• 10 minutes before the prayer time ends — so no prayer slips away
-Each reminder shows one short verse or hadith, with its source.
-
-📖 STORY OF THE DAY
-Walk through your day with the Sunnah: waking up, wudu, getting dressed, leaving home, work or school, meals, travel and sleep — each moment with its authentic dua.
-
-🕗 YOUR OWN ROUTINE
-Plan each day of the week — office, school or home — with your own times. The story follows your hours and asks about each prayer at its real time: at the office, on the way, or at home. Jumuʿah on Fridays, suhoor and iftar in Ramadan.
-
-🤲 DUAS FOR EVERY FEELING
-Sad, anxious, grateful, sick, travelling, looking for a job? 50 feelings and situations, each with duas from the Quran and authentic hadith. Tap the reference to read the source.
+⏰ AZAN & PRAYER TIME REMINDERS
+• 10 minutes before the Azan (Adhan) — time to make wudu
+• 10 minutes before the prayer time ends — so no salat slips away
+Accurate prayer times for your city, with each reminder showing one short Quran verse or hadith.
 
 📿 DHIKR COUNT & DAILY STREAK
-See every dhikr you said today, keep your streak going, and grow a garden of good deeds.
+See every dhikr you said today, one by one. Keep your streak going and grow a garden of good deeds.
+
+📖 STORY OF THE DAY — DUAS FOR EVERY MOMENT
+Live your day with the Sunnah: duas for waking up, wudu, getting dressed, leaving home, travelling, eating, entering the masjid and sleeping. Morning and evening adhkar, all with Arabic, pronunciation and meaning.
+
+🤲 DUAS FOR EVERY FEELING
+Sad, anxious, grateful, sick, travelling, looking for a job or rizq? 50 feelings and situations, each with duas (doa) from the Quran and authentic hadith. Search in English, Bangla or Arabic.
+
+🕗 YOUR OWN DAILY ROUTINE
+Office, school or home — plan each day of the week with your own times. Arafah reminds you of each prayer where you are: at the office, on the way, or at home. Jumuʿah on Fridays, suhoor and iftar in Ramadan.
 
 🫙 PRIVATE DUA JAR
 Seal your personal duas. Arafah reminds you to keep asking — and never shows what you wrote.
 
-🌙 MOON & HIJRI CALENDAR
-Tonight's moon from your city, the Hijri date, and the special days ahead — Ramadan, Eid, Arafah, Ashura — with what to do and which duas to read.
+🌙 HIJRI CALENDAR & MOON PHASE
+Tonight's moon from your city, today's Hijri date, and the special days ahead — Ramadan, Laylatul Qadr, Eid ul-Fitr, the Day of Arafah, Eid ul-Adha, Ashura — with what to do and which duas to read.
 
 ✅ AUTHENTIC SOURCES
-Every dua, verse and hadith shows its source (Quran, Sahih al-Bukhari, Sahih Muslim, Jami at-Tirmidhi and more) and was checked against the original Arabic text.
+Every dua, Quran verse and hadith shows its source (Sahih al-Bukhari, Sahih Muslim, Jami at-Tirmidhi, Sunan Abi Dawud and more), checked against the original Arabic text.
+
+🌐 FOR MUSLIMS EVERYWHERE
+English, বাংলা (দোয়া, যিকির, নামাজ, তাসবিহ) and العربية. Made for Muslims in Bangladesh, India, Pakistan, Indonesia, Malaysia, the Middle East and around the world.
 
 🔒 PRIVATE BY DESIGN
 No account. No ads. No tracking. Your data stays on your phone. Location is used only on your device to calculate prayer times.
