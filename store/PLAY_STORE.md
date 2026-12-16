@@ -20,44 +20,45 @@ Everything needed to fill in Google Play Console. Files are in this folder.
 **Full description (4000 max):** (covers dhikr/zikr/zikir, dua/doa, tasbih/tasbeeh, salah/salat/namaz, Azan/Adhan and Bangla keywords, in natural sentences)
 
 ```
-Arafah is a calm Islamic companion for every prayer. Remember Allah with dhikr (zikr / zikir) after each salah, read authentic duas for your day, count your tasbih, and get a gentle Azan reminder before every namaz — in English, Bangla (বাংলা) and Arabic (العربية).
+Arafah is a calm Islamic companion for every prayer. Remember Allah with dhikr (zikr / zikir / dzikir) after each salah, read authentic duas for your whole day, count your tasbih, and get a gentle Azan reminder before every namaz — in English, Bangla (বাংলা) and Arabic (العربية). Free, private and without ads.
 
 🕌 DHIKR & ZIKR AFTER EVERY PRAYER
-After Fajr, Dhuhr, Asr, Maghrib and Isha, open the dhikr for that prayer. Tap once for each SubhanAllah, Alhamdulillah, Allahu Akbar or La ilaha illallah and watch a beautiful scene come alive — a river flowing from the snow, lanterns lighting up at night, a garden in bloom. A digital tasbih (tasbeeh counter) that makes daily zikr a joy.
+After Fajr, Dhuhr, Asr, Maghrib and Isha, open the dhikr for that prayer. Tap once for each SubhanAllah, Alhamdulillah, Allahu Akbar, La ilaha illallah, Astaghfirullah or salawat, and watch a beautiful scene come alive — a river flowing from the melting snow, lanterns lighting up over the masjid at night, a garden in bloom, stars filling the sky. A digital tasbih (tasbeeh counter) that turns daily zikr into a peaceful habit, with dozens of scenes that change through the month.
 
 ⏰ AZAN & PRAYER TIME REMINDERS
 • 10 minutes before the Azan (Adhan) — time to make wudu
-• 10 minutes before the prayer time ends — so no salat slips away
-Accurate prayer times for your city, with each reminder showing one short Quran verse or hadith.
+• 10 minutes before the prayer time ends — so no salat slips away (not sent if you have already prayed)
+• Optional Tahajjud reminder in the last third of the night
+Accurate prayer times (waqt) for your city with all major calculation methods and Hanafi or Shafi Asr. Each reminder shows one short Quran verse or hadith, and the prayer screen can open over the lock screen like an alarm.
 
 📿 DHIKR COUNT & DAILY STREAK
-See every dhikr you said today, one by one. Keep your streak going and grow a garden of good deeds.
+See every dhikr you said today, one by one, and how many times. Keep your daily streak going and grow a garden of good deeds — a tree for every prayer on time.
 
 📖 STORY OF THE DAY — DUAS FOR EVERY MOMENT
-Live your day with the Sunnah: duas for waking up, wudu, getting dressed, leaving home, travelling, eating, entering the masjid and sleeping. Morning and evening adhkar, all with Arabic, pronunciation and meaning.
-
-🤲 DUAS FOR EVERY FEELING
-Sad, anxious, grateful, sick, travelling, looking for a job or rizq? 50 feelings and situations, each with duas (doa) from the Quran and authentic hadith. Search in English, Bangla or Arabic.
+Live your day with the Sunnah. A short story walks through your day with the dua for each moment: waking up, the washroom, wudu, getting dressed, leaving home, travelling, work or school, eating, entering and leaving the masjid, visiting the sick, rain and storms, and going to sleep. Morning and evening adhkar, each with Arabic text, easy pronunciation and meaning.
 
 🕗 YOUR OWN DAILY ROUTINE
-Office, school or home — plan each day of the week with your own times. Arafah reminds you of each prayer where you are: at the office, on the way, or at home. Jumuʿah on Fridays, suhoor and iftar in Ramadan.
+Office, school or home — plan each day of the week with your own wake-up, work and sleep times. The story follows your hours and asks about each prayer where you are: at the office, on the way, or at home. Jumuʿah prayer on Fridays, suhoor before Fajr and iftar at Maghrib in Ramadan.
+
+🤲 DUAS FOR EVERY FEELING
+Sad, anxious, worried, angry, grateful, sick, in debt, travelling, looking for a job or rizq, getting married, hoping for children? 50 feelings and situations, each with duas (doa) from the Quran and authentic hadith — including the dua of Yunus, Quranic duas like Rabbana atina, and the master of forgiveness (Sayyidul Istighfar). Search in English, Bangla or Arabic and share any dua.
 
 🫙 PRIVATE DUA JAR
-Seal your personal duas. Arafah reminds you to keep asking — and never shows what you wrote.
+Seal your personal duas. Arafah reminds you to keep asking, shows a fitting dua from the Sunnah — and never shows what you wrote. At each new Hijri month, mark which duas Allah has answered.
 
 🌙 HIJRI CALENDAR & MOON PHASE
-Tonight's moon from your city, today's Hijri date, and the special days ahead — Ramadan, Laylatul Qadr, Eid ul-Fitr, the Day of Arafah, Eid ul-Adha, Ashura — with what to do and which duas to read.
+Tonight's moon from your city, today's Hijri date beside the English date, and the special days ahead — Ramadan, Laylatul Qadr, Eid ul-Fitr, the Day of Arafah, Eid ul-Adha, Ashura, Shaʿban and the White Days — with what to do and which duas to read, and a reminder before each.
 
 ✅ AUTHENTIC SOURCES
-Every dua, Quran verse and hadith shows its source (Sahih al-Bukhari, Sahih Muslim, Jami at-Tirmidhi, Sunan Abi Dawud and more), checked against the original Arabic text.
+Every dua, Quran verse and hadith shows its source (Sahih al-Bukhari, Sahih Muslim, Jami at-Tirmidhi, Sunan Abi Dawud, Sunan Ibn Majah and more), checked word by word against the original Arabic text. Tap a reference to read it at the source.
 
 🌐 FOR MUSLIMS EVERYWHERE
-English, বাংলা (দোয়া, যিকির, নামাজ, তাসবিহ) and العربية. Made for Muslims in Bangladesh, India, Pakistan, Indonesia, Malaysia, the Middle East and around the world.
+English, বাংলা (দোয়া, যিকির, নামাজ, তাসবিহ, আজান) and العربية. Made for Muslims in Bangladesh, India, Pakistan, Indonesia, Malaysia, the Middle East, Europe, America and around the world. Works offline once set up.
 
 🔒 PRIVATE BY DESIGN
-No account. No ads. No tracking. Your data stays on your phone. Location is used only on your device to calculate prayer times.
+No account. No ads. No tracking. Your name, prayers and duas stay on your phone. Location is used only on your device to calculate prayer times.
 
-Download Arafah and make every prayer a moment of remembrance.
+Download Arafah and make every prayer a moment of remembrance. May Allah accept it from you.
 ```
 
 **Category:** Lifestyle (or Books & Reference) · **Tags:** Religion, Prayer
