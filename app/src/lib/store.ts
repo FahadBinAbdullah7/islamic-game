@@ -6,7 +6,7 @@ import type { JarCat, JarStatus } from '@/content/jar';
 import { weekFrom, type Week } from '@/content/routine';
 import { dayId } from '@/content/today';
 import type { Lang } from './i18n';
-import type { AzanTimes, Completion, History, MethodId, PrayerSettings, WaqtId } from './prayer';
+import type { Completion, History, MethodId, PrayerSettings, WaqtId } from './prayer';
 
 export type MoonView = 'location' | 'north' | 'south';
 export type GardenKind = 'tree' | 'flower' | 'lantern' | 'bench' | 'stream' | 'palm' | 'star' | 'crescent';
@@ -46,8 +46,6 @@ type State = {
   remindAzan: boolean;
   /** the reminder 10 minutes before a prayer's time ends */
   remindEnding: boolean;
-  /** the mosque's Azan times, where the user has set them */
-  azan: AzanTimes;
   /** prayers whose reminder is switched off */
   remindOff: WaqtId[];
   /** a reminder in the last third of the night */
@@ -105,7 +103,6 @@ type State = {
         | 'remindOff'
         | 'remindAzan'
         | 'remindEnding'
-        | 'azan'
         | 'remindTahajjud'
         | 'sound'
         | 'moonView'
@@ -197,7 +194,6 @@ export const useApp = create<State>()(
       remindOff: [],
       remindAzan: true,
       remindEnding: true,
-      azan: {},
       remindTahajjud: false,
       sound: true,
       moonView: 'location',
@@ -363,7 +359,7 @@ export const usePrayerSettings = (): PrayerSettings | null => {
 /** a prayer reminder to show as an animated card inside the app (not saved) */
 export type CallWaqt = WaqtId | 'tahajjud';
 /** a prayer screen: 'soon' comes minutes before the Azan, 'start' when the time begins; start/end are the waqt's times (ms) */
-export type PrayerCallInfo = { waqt: CallWaqt; dua: string; phase?: 'soon' | 'start' | 'ending'; lead?: number; start?: number; end?: number; azan?: number; est?: boolean };
+export type PrayerCallInfo = { waqt: CallWaqt; dua: string; phase?: 'soon' | 'start' | 'ending'; lead?: number; start?: number; end?: number; azan?: number };
 export const usePrayerCall = create<{ call: PrayerCallInfo | null; show: (c: PrayerCallInfo | null) => void }>()((set) => ({
   call: null,
   show: (call) => set({ call }),
@@ -378,7 +374,7 @@ export function openPrayerCall(c: PrayerCallInfo) {
   const show = usePrayerCall.getState().show;
   if (c.phase === 'soon') {
     const m = left(c.azan);
-    return show(m !== undefined && m <= 0 ? { ...c, phase: 'start' } : { ...c, lead: m });
+    return show(m !== undefined && m <= 0 ? { ...c, phase: 'start' } : c);
   }
   if (c.phase === 'ending') {
     const m = left(c.end);

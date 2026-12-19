@@ -332,20 +332,11 @@ export function PrayerCall() {
   const s0 = range ? n(fmtTime(range.start, lang)) : '';
   const e0 = range ? n(fmtTime(range.end, lang)) : '';
   const lead = call.lead ?? 10;
-  const a0 = call.azan ? n(fmtTime(new Date(call.azan), lang)) : s0;
-  const title = night
-    ? t('tahajjudTitle')
-    : soon
-      ? call.est
-        ? t('azanAboutTitle', { w, a: a0 })
-        : t('azanSoonTitle', { w, m: n(lead) })
-      : ending
-        ? t('waqtEndingTitle', { w, m: n(lead) })
-        : t('remindTitle', { w });
+  const title = night ? t('tahajjudTitle') : soon ? t('azanVerySoon', { w }) : ending ? t('waqtEndingTitle', { w, m: n(lead) }) : t('remindTitle', { w });
   const line = night
     ? t('tahajjudBody')
     : soon
-      ? t(call.est ? 'azanAboutLine' : 'azanSoonLine', { w, a: a0 })
+      ? t('azanSoonLine', { w })
       : ending
         ? t('waqtEndingLine', { w, e: e0 })
         : range

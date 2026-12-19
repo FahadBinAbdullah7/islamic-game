@@ -7,7 +7,7 @@ import { C } from '@/components/ui';
 import { REMIND_BEFORE, reminderDua, scheduleReminders } from '@/lib/notifications';
 import { endingLine } from '@/content/reminders';
 import { dateKey } from '@/lib/hijri';
-import { azanOf, slotsFor, type AzanTimes } from '@/lib/prayer';
+import { azanAbout, slotsFor } from '@/lib/prayer';
 import * as Notifications from 'expo-notifications';
 import { PrayerCall } from '@/components/PrayerCall';
 import type { CallWaqt } from '@/lib/store';
@@ -20,8 +20,6 @@ function useHydrated() {
   useEffect(() => useApp.persist.onFinishHydration(() => setOk(true)), []);
   return ok;
 }
-
-const NO_AZAN: AzanTimes = {};
 
 function Reminders() {
   const settings = usePrayerSettings();
@@ -40,7 +38,6 @@ function Reminders() {
   const tahajjud = useApp((s) => s.remindTahajjud ?? false);
   const userName = useApp((s) => s.name);
   const popup = useApp((s) => s.prayerPopup ?? true);
-  const azan = useApp((s) => s.azan ?? NO_AZAN);
   const azanOn = useApp((s) => s.remindAzan ?? true);
   const endingOn = useApp((s) => s.remindEnding ?? true);
   // only what the jar's reminders need, as a stable string so they reschedule when it changes
@@ -57,12 +54,11 @@ function Reminders() {
         jar: JSON.parse(jarKey),
         name: userName,
         popup,
-        azan,
         azanOn,
         endingOn,
         done: doneKey ? doneKey.split(',') : [],
       });
-  }, [settings, lang, notify, hijriOffset, off, tahajjud, jarKey, userName, popup, doneKey, azan, azanOn, endingOn]);
+  }, [settings, lang, notify, hijriOffset, off, tahajjud, jarKey, userName, popup, doneKey, azanOn, endingOn]);
 
   // while the app is open, the reminder appears at the same two moments as the alarms:
   // in the ten minutes before the Azan, and in the ten minutes before the time ends
@@ -75,10 +71,10 @@ function Reminders() {
       const t = now.getTime();
       const win = REMIND_BEFORE * 60_000;
       const dayNo = Math.floor(t / 86_400_000);
-      const azans = slots.map((x) => azanOf(x, settings, st.azan));
+      const azans = slots.map((x) => azanAbout(x, settings));
       const prayed = (x: (typeof slots)[number]) => !!st.history?.[dateKey(x.start)]?.[x.waqt];
       const wanted = (x: (typeof slots)[number]) => !(st.remindOff ?? []).includes(x.waqt) && !prayed(x);
-      const k = st.remindAzan === false ? -1 : slots.findIndex((x, i) => wanted(x) && t >= azans[i].at.getTime() - win && t < azans[i].at.getTime());
+      const k = st.remindAzan === false ? -1 : slots.findIndex((x, i) => wanted(x) && t >= azans[i].getTime() - win && t < azans[i].getTime());
       const e = st.remindEnding === false ? -1 : slots.findIndex((x) => x.waqt !== 'isha' && wanted(x) && t >= x.end.getTime() - win && t < x.end.getTime());
       const hit = k >= 0 ? { i: k, phase: 'soon' as const } : e >= 0 ? { i: e, phase: 'ending' as const } : null;
       if (!hit || st.prayerPopup === false || usePrayerCall.getState().call) return;
@@ -92,8 +88,7 @@ function Reminders() {
         phase: hit.phase,
         start: slot.start.getTime(),
         end: slot.end.getTime(),
-        azan: azans[hit.i].at.getTime(),
-        est: azans[hit.i].est,
+        azan: azans[hit.i].getTime(),
       });
     };
     check();
@@ -114,7 +109,7 @@ function Reminders() {
       const phase = data.phase === 'soon' || data.phase === 'ending' ? data.phase : 'start';
       if (data.waqt !== 'tahajjud') useApp.getState().markAlert(`prayer:${dateKey(new Date())}:${String(data.waqt)}:${phase}`);
       const ms = (v: unknown) => (v === undefined ? undefined : Number(v));
-      openPrayerCall({ waqt: data.waqt as CallWaqt, dua: String(data.dua), phase, start: ms(data.start), end: ms(data.end), azan: ms(data.azan), est: data.est === 1 });
+      openPrayerCall({ waqt: data.waqt as CallWaqt, dua: String(data.dua), phase, start: ms(data.start), end: ms(data.end), azan: ms(data.azan) });
     };
     // the web version has no system notifications: reminders there are the in-app pop-up only
     if (Platform.OS === 'web') return;

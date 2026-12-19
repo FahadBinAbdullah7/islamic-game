@@ -8,7 +8,7 @@ import { openPrayerCall, useApp, type CallWaqt } from '@/lib/store';
  * screen over whatever was showing, then steps back out of the way underneath it.
  */
 export default function PrayerLink() {
-  const q = useLocalSearchParams<{ waqt: string; dua: string; phase?: string; start?: string; end?: string; azan?: string; est?: string }>();
+  const q = useLocalSearchParams<{ waqt: string; dua: string; phase?: string; start?: string; end?: string; azan?: string }>();
   useEffect(() => {
     if (q.waqt && q.dua) {
       if (q.waqt !== 'tahajjud' && q.phase) useApp.getState().markAlert(`prayer:${dateKey(new Date())}:${q.waqt}:${q.phase}`);
@@ -20,11 +20,10 @@ export default function PrayerLink() {
         end: q.end ? Number(q.end) : undefined,
         // alarms set by an older version carry no Azan time: they counted to the start of the waqt
         azan: q.azan ? Number(q.azan) : q.start ? Number(q.start) : undefined,
-        est: !q.azan || q.est === '1',
       });
     }
     if (router.canGoBack()) router.back();
     else router.replace('/');
-  }, [q.waqt, q.dua, q.phase, q.start, q.end, q.azan, q.est]);
+  }, [q.waqt, q.dua, q.phase, q.start, q.end, q.azan]);
   return null;
 }
