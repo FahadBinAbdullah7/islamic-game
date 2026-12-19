@@ -57,26 +57,35 @@ export function tahajjudTime(day: Date, s: PrayerSettings): Date {
   return new Date(fajr - (fajr - maghrib) / 3);
 }
 
-export async function scheduleReminders(
-  s: PrayerSettings,
-  lang: Lang,
-  enabled: boolean,
-  hijriOffset = 0,
-  _lead = REMIND_BEFORE,
-  off: readonly string[] = [],
-  extras: ReminderExtras = {},
-) {
+type ScheduleArgs = [s: PrayerSettings, lang: Lang, enabled: boolean, hijriOffset?: number, lead?: number, off?: readonly string[], extras?: ReminderExtras];
+
+let latest = 0;
+let queue: Promise<void> = Promise.resolve();
+
+/**
+ * Set the reminders again from the current settings. Runs go one after another and only the
+ * newest counts: two overlapping runs could put reminders back after they were switched off.
+ */
+export async function scheduleReminders(...args: ScheduleArgs) {
   if (Platform.OS === 'web') return; // no scheduled system notifications on the web
+  const run = ++latest;
+  if (args[2]) {
+    // ask only when not yet allowed: a request can wait on a screen that is not there (app opened in the background)
+    const have = await Notifications.getPermissionsAsync().catch(() => null);
+    const perm = have?.granted ? have : await Notifications.requestPermissionsAsync().catch(() => null);
+    if (!perm?.granted) return;
+  }
+  queue = queue.then(() => (run === latest ? setReminders(...args) : undefined));
+  return queue;
+}
+
+async function setReminders(...[s, lang, enabled, hijriOffset = 0, , off = [], extras = {}]: ScheduleArgs) {
   try {
     if (!enabled) {
-      await Notifications.cancelAllScheduledNotificationsAsync();
       cancelAlarms();
+      await Notifications.cancelAllScheduledNotificationsAsync();
       return;
     }
-    // ask only when not yet allowed: a request can wait on a screen that is not there (app opened in the background)
-    const have = await Notifications.getPermissionsAsync();
-    const perm = have.granted ? have : await Notifications.requestPermissionsAsync();
-    if (!perm.granted) return;
     // nothing is cancelled until the new reminders are ready to replace them
     await Notifications.cancelAllScheduledNotificationsAsync();
     if (Platform.OS === 'android') {
