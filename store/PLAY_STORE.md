@@ -26,7 +26,7 @@ Arafah Path is a calm Islamic companion for every prayer. Remember Allah with dh
 After Fajr, Dhuhr, Asr, Maghrib and Isha, open the dhikr for that prayer. Tap once for each SubhanAllah, Alhamdulillah, Allahu Akbar, La ilaha illallah, Astaghfirullah or salawat, and watch a beautiful scene come alive — a river flowing from the melting snow, lanterns lighting up over the masjid at night, a garden in bloom, stars filling the sky. A digital tasbih (tasbeeh counter) that turns daily zikr into a peaceful habit, with dozens of scenes that change through the month.
 
 ⏰ AZAN & PRAYER TIME REMINDERS
-• 10 minutes before the Azan (Adhan) — time to make wudu
+• Shortly before the usual Azan (Adhan) time in your area — time to make wudu
 • 10 minutes before the prayer time ends — so no salat slips away (not sent if you have already prayed)
 • Optional Tahajjud reminder in the last third of the night
 Accurate prayer times (waqt) for your city with all major calculation methods and Hanafi or Shafi Asr. Each reminder shows one short Quran verse or hadith, and the prayer screen can open over the lock screen like an alarm.
@@ -90,7 +90,7 @@ Download Arafah Path and make every prayer a moment of remembrance. May Allah ac
 
 ## Sensitive permission declarations
 
-- **Full-screen intent (USE_FULL_SCREEN_INTENT):** declare the core use as **Alarm**: "The app's core function is prayer-time alarms. At the time the user chose (10 minutes before the Azan and before the prayer time ends), a full-screen prayer alarm opens, including on the lock screen, like an alarm clock. Users can turn this off in Settings."
+- **Full-screen intent (USE_FULL_SCREEN_INTENT):** declare the core use as **Alarm**: "The app's core function is prayer-time alarms. At the time the user chose (shortly before the usual Azan time and before the prayer time ends), a full-screen prayer alarm opens, including on the lock screen, like an alarm clock. Users can turn this off in Settings."
   If Google rejects it, the app still works: reminders arrive as normal notifications.
 - **Exact alarms (SCHEDULE_EXACT_ALARM):** user-granted permission; no declaration needed. The app asks the user in Settings ("Reminders on time").
 - **Location:** approximate (coarse) only, while the app is in use. No background location.

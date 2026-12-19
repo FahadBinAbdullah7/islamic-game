@@ -92,7 +92,7 @@ No. **Financial features:** "My app doesn't provide financial features". **Healt
 When you upload the first bundle, Play may ask about:
 
 - **Full-screen intent** (the prayer screen over the lock screen): choose **"Alarm"** as the core use and paste:
-  > "Arafah's core function is prayer-time alarms. At the times the user chooses (10 minutes before the Azan and before the prayer time ends) a full-screen prayer alarm opens, including on the lock screen, like an alarm clock. Users can turn it off in Settings."
+  > "Arafah's core function is prayer-time alarms. At the times the user chooses (shortly before the usual Azan time and before the prayer time ends) a full-screen prayer alarm opens, including on the lock screen, like an alarm clock. Users can turn it off in Settings."
   If Google refuses, the app still works; reminders arrive as normal notifications.
 - **Exact alarms:** nothing to declare (the app uses the user-granted permission).
 - **Location:** approximate, foreground only; no background location declaration needed.
