@@ -4,9 +4,10 @@ import { AppState, Pressable, Text, TextInput, View } from 'react-native';
 import { canExact, canFullScreen, openExactSettings, openFullScreenSettings } from '@/lib/prayerAlarm';
 import { LangPicker, LocationPicker } from '@/components/LocationPicker';
 import { UpdateCard } from '@/components/UpdateCard';
+import { ReminderSettings, Toggle } from '@/components/ReminderSettings';
 import { Button, C, Card, Screen, Txt, s } from '@/components/ui';
 import { useT } from '@/lib/i18n';
-import { METHODS, WAQT_NAMES, WAQTS, type MethodId } from '@/lib/prayer';
+import { METHODS, type MethodId } from '@/lib/prayer';
 import { useApp } from '@/lib/store';
 import { PLACE_NAMES, weekFrom, type RoutinePlace } from '@/content/routine';
 
@@ -47,7 +48,7 @@ function RoutineCard() {
 }
 
 export default function SettingsScreen() {
-  const { t, n, l } = useT();
+  const { t, n } = useT();
   const st = useApp();
   return (
     <Screen title={t('settings')}>
@@ -62,6 +63,16 @@ export default function SettingsScreen() {
         returnKeyType="done"
         style={{ color: C.text, fontSize: 16, borderWidth: 1, borderColor: C.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: C.card }}
       />
+      <ReminderSettings>
+        <Toggle
+          label={t('prayerPopup')}
+          hint={(st.prayerPopup ?? true) ? t('prayerPopupOn') : t('prayerPopupOff')}
+          value={st.prayerPopup ?? true}
+          onChange={(v) => st.set({ prayerPopup: v })}
+        />
+        <ExactAsk />
+        {(st.prayerPopup ?? true) && <FullScreenAsk />}
+      </ReminderSettings>
       <RoutineCard />
       <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('language')}</Txt>
       <LangPicker />
@@ -100,46 +111,6 @@ export default function SettingsScreen() {
         <Chip label={t('moonSouth')} active={st.moonView === 'south'} onPress={() => st.set({ moonView: 'south' })} />
       </View>
 
-      <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('notifications')}</Txt>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Chip label={t('on')} active={st.notify} onPress={() => st.set({ notify: true })} />
-        <Chip label={t('off')} active={!st.notify} onPress={() => st.set({ notify: false })} />
-      </View>
-      {st.notify && (
-        <>
-          <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('remindTimes')}</Txt>
-          <Txt style={[s.muted, { fontSize: 12.5, lineHeight: 18 }]}>{t('remindTimesBody')}</Txt>
-          <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('prayerPopup')}</Txt>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Chip label={t('on')} active={st.prayerPopup ?? true} onPress={() => st.set({ prayerPopup: true })} />
-            <Chip label={t('off')} active={!(st.prayerPopup ?? true)} onPress={() => st.set({ prayerPopup: false })} />
-          </View>
-          <Txt style={[s.muted, { fontSize: 12, marginTop: -4 }]}>{(st.prayerPopup ?? true) ? t('prayerPopupOn') : t('prayerPopupOff')}</Txt>
-          <ExactAsk />
-          {(st.prayerPopup ?? true) && <FullScreenAsk />}
-          <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('remindTahajjud')}</Txt>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Chip label={t('on')} active={!!st.remindTahajjud} onPress={() => st.set({ remindTahajjud: true })} />
-            <Chip label={t('off')} active={!st.remindTahajjud} onPress={() => st.set({ remindTahajjud: false })} />
-          </View>
-          <Txt style={{ fontWeight: '600', marginTop: 8 }}>{t('remindWhich')}</Txt>
-          <Txt style={[s.muted, { fontSize: 12, marginTop: -4 }]}>{t('remindWhichHint')}</Txt>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {WAQTS.map((w) => {
-              const off = (st.remindOff ?? []).includes(w);
-              return (
-                <Chip
-                  key={w}
-                  label={`${off ? '○' : '●'} ${l(WAQT_NAMES[w])}`}
-                  active={!off}
-                  onPress={() => st.set({ remindOff: off ? (st.remindOff ?? []).filter((x) => x !== w) : [...(st.remindOff ?? []), w] })}
-                />
-              );
-            })}
-          </View>
-        </>
-      )}
-
       <View style={{ marginTop: 12 }}>
         <Button
           kind="ghost"
@@ -154,7 +125,6 @@ export default function SettingsScreen() {
       <View style={{ marginTop: 12 }}>
         <UpdateCard manual />
       </View>
-
     </Screen>
   );
 }

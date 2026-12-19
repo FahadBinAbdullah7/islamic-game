@@ -59,6 +59,34 @@ export function slotsFor(day: Date, s: PrayerSettings): Slot[] {
   ];
 }
 
+/**
+ * When the mosque calls the Azan. It cannot be calculated: each mosque sets its own, often well
+ * after the waqt begins. So the user sets it: a clock time (minutes after midnight), or for
+ * Maghrib, which follows the sunset, minutes after the waqt begins.
+ */
+export type AzanTimes = Partial<Record<WaqtId, number>>;
+
+/** usual gap after the waqt begins where mosques wait (South Asia); elsewhere the Azan marks the waqt */
+const USUAL_GAP: Record<WaqtId, number> = { fajr: 20, dhuhr: 60, asr: 15, maghrib: 0, isha: 15 };
+
+/** the Azan of a slot; `est` is true while it is only the usual time, not one the user set */
+export function azanOf(slot: Slot, s: PrayerSettings, set: AzanTimes = {}): { at: Date; est: boolean } {
+  const mine = set[slot.waqt];
+  if (mine !== undefined) {
+    const at = slot.waqt === 'maghrib' ? new Date(slot.start.getTime() + mine * 60_000) : new Date(startOfDay(slot.start).getTime());
+    if (slot.waqt !== 'maghrib') at.setHours(Math.floor(mine / 60), mine % 60, 0, 0);
+    // a time left over from another season can fall outside the waqt: then it is not used
+    if (at >= slot.start && at < slot.end) return { at, est: false };
+  }
+  if (s.method !== 'Karachi') return { at: slot.start, est: true };
+  if (slot.waqt === 'dhuhr') {
+    const one = new Date(startOfDay(slot.start).getTime());
+    one.setHours(13, 0, 0, 0);
+    if (one >= slot.start && one < slot.end) return { at: one, est: true };
+  }
+  return { at: new Date(slot.start.getTime() + USUAL_GAP[slot.waqt] * 60_000), est: true };
+}
+
 /** The prayer-day "now" belongs to: before today's Fajr we are still in yesterday's Isha. */
 export function currentPrayerDay(now: Date, s: PrayerSettings): Date {
   const today = startOfDay(now);

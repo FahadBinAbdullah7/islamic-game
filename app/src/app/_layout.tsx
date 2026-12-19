@@ -1,19 +1,19 @@
 import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, View, AppState, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { C } from '@/components/ui';
 import { REMIND_BEFORE, reminderDua, scheduleReminders } from '@/lib/notifications';
 import { endingLine } from '@/content/reminders';
-import { addDays, dateKey, startOfDay } from '@/lib/hijri';
-import { slotsFor } from '@/lib/prayer';
+import { dateKey } from '@/lib/hijri';
+import { azanOf, slotsFor, type AzanTimes } from '@/lib/prayer';
 import * as Notifications from 'expo-notifications';
 import { PrayerCall } from '@/components/PrayerCall';
 import type { CallWaqt } from '@/lib/store';
 import { preloadRunner } from '@/game/model';
 import { cleanupDownloads } from '@/lib/updater';
-import { useApp, usePrayerCall, usePrayerSettings } from '@/lib/store';
+import { openPrayerCall, useApp, usePrayerCall, usePrayerSettings } from '@/lib/store';
 
 function useHydrated() {
   const [ok, setOk] = useState(useApp.persist.hasHydrated());
@@ -21,12 +21,10 @@ function useHydrated() {
   return ok;
 }
 
+const NO_AZAN: AzanTimes = {};
+
 function Reminders() {
   const settings = usePrayerSettings();
-  const settingsRef = useRef(settings);
-  useEffect(() => {
-    settingsRef.current = settings;
-  }, [settings]);
   const lang = useApp((s) => s.lang);
   const notify = useApp((s) => s.notify);
   const hijriOffset = useApp((s) => s.hijriOffset);
@@ -42,6 +40,9 @@ function Reminders() {
   const tahajjud = useApp((s) => s.remindTahajjud ?? false);
   const userName = useApp((s) => s.name);
   const popup = useApp((s) => s.prayerPopup ?? true);
+  const azan = useApp((s) => s.azan ?? NO_AZAN);
+  const azanOn = useApp((s) => s.remindAzan ?? true);
+  const endingOn = useApp((s) => s.remindEnding ?? true);
   // only what the jar's reminders need, as a stable string so they reschedule when it changes
   const jarKey = useApp((s) => {
     const d = s.jar?.duas ?? [];
@@ -56,9 +57,12 @@ function Reminders() {
         jar: JSON.parse(jarKey),
         name: userName,
         popup,
+        azan,
+        azanOn,
+        endingOn,
         done: doneKey ? doneKey.split(',') : [],
       });
-  }, [settings, lang, notify, hijriOffset, off, tahajjud, jarKey, userName, popup, doneKey]);
+  }, [settings, lang, notify, hijriOffset, off, tahajjud, jarKey, userName, popup, doneKey, azan, azanOn, endingOn]);
 
   // while the app is open, the reminder appears at the same two moments as the alarms:
   // in the ten minutes before the Azan, and in the ten minutes before the time ends
@@ -71,21 +75,25 @@ function Reminders() {
       const t = now.getTime();
       const win = REMIND_BEFORE * 60_000;
       const dayNo = Math.floor(t / 86_400_000);
-      const k = slots.findIndex((x) => t >= x.start.getTime() - win && t < x.start.getTime());
-      const e = slots.findIndex((x) => x.waqt !== 'isha' && t >= x.end.getTime() - win && t < x.end.getTime() && !st.history?.[dateKey(x.start)]?.[x.waqt]);
+      const azans = slots.map((x) => azanOf(x, settings, st.azan));
+      const prayed = (x: (typeof slots)[number]) => !!st.history?.[dateKey(x.start)]?.[x.waqt];
+      const wanted = (x: (typeof slots)[number]) => !(st.remindOff ?? []).includes(x.waqt) && !prayed(x);
+      const k = st.remindAzan === false ? -1 : slots.findIndex((x, i) => wanted(x) && t >= azans[i].at.getTime() - win && t < azans[i].at.getTime());
+      const e = st.remindEnding === false ? -1 : slots.findIndex((x) => x.waqt !== 'isha' && wanted(x) && t >= x.end.getTime() - win && t < x.end.getTime());
       const hit = k >= 0 ? { i: k, phase: 'soon' as const } : e >= 0 ? { i: e, phase: 'ending' as const } : null;
-      if (!hit || st.prayerPopup === false || (st.remindOff ?? []).includes(slots[hit.i].waqt) || usePrayerCall.getState().call) return;
+      if (!hit || st.prayerPopup === false || usePrayerCall.getState().call) return;
       const slot = slots[hit.i];
       const key = `prayer:${dateKey(now)}:${slot.waqt}:${hit.phase}`;
       if (st.eventAlerts[key]) return;
       st.markAlert(key);
-      usePrayerCall.getState().show({
+      openPrayerCall({
         waqt: slot.waqt,
         dua: hit.phase === 'soon' ? reminderDua(dayNo, hit.i) : endingLine(dayNo, hit.i),
         phase: hit.phase,
-        lead: REMIND_BEFORE,
         start: slot.start.getTime(),
         end: slot.end.getTime(),
+        azan: azans[hit.i].at.getTime(),
+        est: azans[hit.i].est,
       });
     };
     check();
@@ -103,24 +111,10 @@ function Reminders() {
       if (data?.open === 'checkin') router.push('/checkin');
       if (data?.open === 'jar') router.push('/jar');
       if (!data?.waqt || !data?.dua) return;
-      if (data.waqt !== 'tahajjud') useApp.getState().markAlert(`prayer:${dateKey(new Date())}:${String(data.waqt)}`);
-      // the waqt's times: the one of that name whose start is nearest now
-      const slot =
-        data.waqt === 'tahajjud' || !settingsRef.current
-          ? undefined
-          : [-1, 0, 1]
-              .flatMap((d) => slotsFor(addDays(startOfDay(new Date()), d), settingsRef.current!))
-              .filter((x) => x.waqt === data.waqt)
-              .sort((a, b) => Math.abs(a.start.getTime() - Date.now()) - Math.abs(b.start.getTime() - Date.now()))[0];
-      const soon = !!slot && slot.start.getTime() > Date.now() + 60_000;
-      usePrayerCall.getState().show({
-        waqt: data.waqt as CallWaqt,
-        dua: String(data.dua),
-        phase: data.waqt === 'tahajjud' ? 'start' : soon ? 'soon' : 'ending',
-        lead: REMIND_BEFORE,
-        start: slot?.start.getTime(),
-        end: slot?.end.getTime(),
-      });
+      const phase = data.phase === 'soon' || data.phase === 'ending' ? data.phase : 'start';
+      if (data.waqt !== 'tahajjud') useApp.getState().markAlert(`prayer:${dateKey(new Date())}:${String(data.waqt)}:${phase}`);
+      const ms = (v: unknown) => (v === undefined ? undefined : Number(v));
+      openPrayerCall({ waqt: data.waqt as CallWaqt, dua: String(data.dua), phase, start: ms(data.start), end: ms(data.end), azan: ms(data.azan), est: data.est === 1 });
     };
     // the web version has no system notifications: reminders there are the in-app pop-up only
     if (Platform.OS === 'web') return;

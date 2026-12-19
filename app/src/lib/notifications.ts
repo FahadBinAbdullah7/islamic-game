@@ -8,8 +8,8 @@ import { EVENT_GUIDE, REMIND_AT, upcomingEvents } from '@/content/events';
 import { OCCASION_NAMES } from '@/content/occasions';
 import { weekDua, type JarCat } from '@/content/jar';
 import { addDays, dateKey, fromKey, startOfDay, toHijri } from './hijri';
-import { named, translate, type Lang } from './i18n';
-import { slotsFor, WAQT_NAMES, type PrayerSettings } from './prayer';
+import { named, num, translate, type Lang } from './i18n';
+import { azanOf, fmtTime, slotsFor, WAQT_NAMES, type AzanTimes, type PrayerSettings } from './prayer';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -42,6 +42,10 @@ export type ReminderExtras = {
   name?: string;
   /** the prayer screen opens by itself at prayer time (default on) */
   popup?: boolean;
+  /** the mosque's Azan times, and which of the two reminders are on */
+  azan?: AzanTimes;
+  azanOn?: boolean;
+  endingOn?: boolean;
   /** prayers already done ("yyyy-mm-dd:waqt"): no reminder that their time is ending */
   done?: string[];
 };
@@ -115,32 +119,38 @@ export async function scheduleReminders(
         if (off.includes(slot.waqt)) return;
         if (slot.end <= now) return;
         const w = WAQT_NAMES[slot.waqt][lang];
-        const q = { waqt: slot.waqt, start: slot.start.getTime(), end: slot.end.getTime(), lead: REMIND_BEFORE };
-        // 1) ten minutes before the Azan
-        const soonAt = new Date(slot.start.getTime() - REMIND_BEFORE * 60_000);
+        // 1) ten minutes before the Azan (the mosque's call, not the start of the waqt)
+        const azan = azanOf(slot, s, extras.azan);
+        const q = { waqt: slot.waqt, start: slot.start.getTime(), end: slot.end.getTime(), azan: azan.at.getTime(), est: azan.est ? 1 : 0 };
+        const soonAt = new Date(azan.at.getTime() - REMIND_BEFORE * 60_000);
         const soonId = beforeLine(dayIndex, k);
         // 2) ten minutes before the time ends, unless it is already prayed. Isha runs until Fajr,
         //    so its "ending" reminder would come in the middle of the night: it is left out.
         const endAt = new Date(slot.end.getTime() - REMIND_BEFORE * 60_000);
         const endId = endingLine(dayIndex, k);
         const prayed = extras.done?.includes(`${dateKey(slot.start)}:${slot.waqt}`);
-        const ending = slot.waqt !== 'isha' && !prayed && endAt > now && endAt > slot.start;
-        const soonTitle = named(translate(lang, 'azanSoonTitle', { w, m: REMIND_BEFORE }), extras.name, lang);
-        const endTitle = named(translate(lang, 'waqtEndingTitle', { w, m: REMIND_BEFORE }), extras.name, lang);
+        const soon = extras.azanOn !== false && !prayed && soonAt > now;
+        const ending = extras.endingOn !== false && slot.waqt !== 'isha' && !prayed && endAt > now && endAt > slot.start;
+        const soonTitle = named(
+          azan.est ? translate(lang, 'azanAboutTitle', { w, a: num(fmtTime(azan.at, lang), lang) }) : translate(lang, 'azanSoonTitle', { w, m: num(REMIND_BEFORE, lang) }),
+          extras.name,
+          lang,
+        );
+        const endTitle = named(translate(lang, 'waqtEndingTitle', { w, m: num(REMIND_BEFORE, lang) }), extras.name, lang);
         if (hasPrayerAlarm) {
-          if (soonAt > now) alarm(soonAt, soonTitle, lineBody(soonId, lang), { ...q, dua: soonId, phase: 'soon' });
+          if (soon) alarm(soonAt, soonTitle, lineBody(soonId, lang), { ...q, dua: soonId, phase: 'soon' });
           if (ending) alarm(endAt, endTitle, lineBody(endId, lang), { ...q, dua: endId, phase: 'ending' });
           return;
         }
-        const push = (at: Date, title: string, id: string) =>
+        const push = (at: Date, title: string, id: string, phase: string) =>
           jobs.push(
             Notifications.scheduleNotificationAsync({
-              content: { title, body: lineBody(id, lang), data: { waqt: slot.waqt, dua: id }, color: '#E3B04B', priority: Notifications.AndroidNotificationPriority.MAX },
+              content: { title, body: lineBody(id, lang), data: { ...q, dua: id, phase }, color: '#E3B04B', priority: Notifications.AndroidNotificationPriority.MAX },
               trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: 'prayer_alert' },
             }),
           );
-        if (soonAt > now) push(soonAt, soonTitle, soonId);
-        if (ending) push(endAt, endTitle, endId);
+        if (soon) push(soonAt, soonTitle, soonId, 'soon');
+        if (ending) push(endAt, endTitle, endId, 'ending');
       });
     }
     for (let i = 0; i < 3; i++) {

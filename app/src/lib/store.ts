@@ -6,7 +6,7 @@ import type { JarCat, JarStatus } from '@/content/jar';
 import { weekFrom, type Week } from '@/content/routine';
 import { dayId } from '@/content/today';
 import type { Lang } from './i18n';
-import type { Completion, History, MethodId, PrayerSettings, WaqtId } from './prayer';
+import type { AzanTimes, Completion, History, MethodId, PrayerSettings, WaqtId } from './prayer';
 
 export type MoonView = 'location' | 'north' | 'south';
 export type GardenKind = 'tree' | 'flower' | 'lantern' | 'bench' | 'stream' | 'palm' | 'star' | 'crescent';
@@ -42,6 +42,12 @@ type State = {
   notify: boolean;
   /** minutes before the adhan to remind (0 = at the adhan) */
   remindLead: number;
+  /** the reminder 10 minutes before the Azan */
+  remindAzan: boolean;
+  /** the reminder 10 minutes before a prayer's time ends */
+  remindEnding: boolean;
+  /** the mosque's Azan times, where the user has set them */
+  azan: AzanTimes;
   /** prayers whose reminder is switched off */
   remindOff: WaqtId[];
   /** a reminder in the last third of the night */
@@ -97,6 +103,9 @@ type State = {
         | 'notify'
         | 'remindLead'
         | 'remindOff'
+        | 'remindAzan'
+        | 'remindEnding'
+        | 'azan'
         | 'remindTahajjud'
         | 'sound'
         | 'moonView'
@@ -186,6 +195,9 @@ export const useApp = create<State>()(
       notify: true,
       remindLead: 0,
       remindOff: [],
+      remindAzan: true,
+      remindEnding: true,
+      azan: {},
       remindTahajjud: false,
       sound: true,
       moonView: 'location',
@@ -351,8 +363,27 @@ export const usePrayerSettings = (): PrayerSettings | null => {
 /** a prayer reminder to show as an animated card inside the app (not saved) */
 export type CallWaqt = WaqtId | 'tahajjud';
 /** a prayer screen: 'soon' comes minutes before the Azan, 'start' when the time begins; start/end are the waqt's times (ms) */
-export type PrayerCallInfo = { waqt: CallWaqt; dua: string; phase?: 'soon' | 'start' | 'ending'; lead?: number; start?: number; end?: number };
+export type PrayerCallInfo = { waqt: CallWaqt; dua: string; phase?: 'soon' | 'start' | 'ending'; lead?: number; start?: number; end?: number; azan?: number; est?: boolean };
 export const usePrayerCall = create<{ call: PrayerCallInfo | null; show: (c: PrayerCallInfo | null) => void }>()((set) => ({
   call: null,
   show: (call) => set({ call }),
 }));
+
+/**
+ * Raise the prayer screen with the minutes that are really left (it may be opened late).
+ * Once the Azan time has come it says the prayer is due; once the waqt is over it shows nothing.
+ */
+export function openPrayerCall(c: PrayerCallInfo) {
+  const left = (ms?: number) => (ms === undefined ? undefined : Math.ceil((ms - Date.now()) / 60_000));
+  const show = usePrayerCall.getState().show;
+  if (c.phase === 'soon') {
+    const m = left(c.azan);
+    return show(m !== undefined && m <= 0 ? { ...c, phase: 'start' } : { ...c, lead: m });
+  }
+  if (c.phase === 'ending') {
+    const m = left(c.end);
+    if (m !== undefined && m <= 0) return;
+    return show({ ...c, lead: m });
+  }
+  show(c);
+}
